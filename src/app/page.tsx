@@ -130,39 +130,47 @@ export default function LandingPage() {
             </div>
           </div>
 
-                              {/* Hero : Ordinateur + Smartphone (Premium lumineux) */}
+                                        {/* Hero : Ordinateur + Smartphone (Premium V3) */}
           <div className="relative z-10 mt-12 lg:mt-0 flex items-center justify-center">
             {/* Glow ambiant */}
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <div className="w-[280px] h-[280px] md:w-[480px] md:h-[480px] bg-gradient-to-tr from-secky-blue-400/25 via-secky-cyan-300/20 to-purple-400/15 rounded-full blur-[80px] md:blur-[110px]"></div>
+              <div className="w-[320px] h-[320px] md:w-[560px] md:h-[560px] bg-gradient-to-tr from-secky-blue-400/20 via-secky-cyan-300/15 to-purple-400/10 rounded-full blur-[90px] md:blur-[130px]"></div>
             </div>
 
-            <div className="relative w-full max-w-[540px] mx-auto" style={{ perspective: "1500px" }}>
+            <div className="relative w-full max-w-[620px] mx-auto pb-16 md:pb-20" style={{ perspective: "1600px" }}>
 
-              {/* Boule Orange */}
-              <div className="absolute -top-3 -left-3 md:-top-5 md:-left-5 w-12 h-12 md:w-16 md:h-16 rounded-full bg-white border-2 border-orange-100 shadow-[0_10px_30px_-8px_rgba(255,121,0,0.5)] flex items-center justify-center z-30 animate-float-slow p-1.5 md:p-2">
-                <img src="/logos/operators/logo_orange.jpg" alt="Orange" className="w-full h-full object-contain rounded-full" />
+              {/* Boule Orange — top-left */}
+              <div className="absolute top-[6%] -left-4 md:top-[8%] md:-left-8 w-16 h-16 md:w-20 md:h-20 rounded-full bg-white ring-[3px] ring-orange-200/60 shadow-[0_18px_40px_-8px_rgba(255,121,0,0.55),0_0_0_8px_rgba(255,121,0,0.08)] flex items-center justify-center z-30 animate-float-slow p-2.5 md:p-3">
+                <img src="/logos/operators/logo_moov.png" alt="Orange Money" className="w-full h-full object-contain rounded-full" />
               </div>
 
-              {/* Boule Moov */}
-              <div className="absolute -top-3 -right-3 md:-top-5 md:-right-5 w-12 h-12 md:w-16 md:h-16 rounded-full bg-white border-2 border-blue-100 shadow-[0_10px_30px_-8px_rgba(0,102,179,0.5)] flex items-center justify-center z-30 animate-float-med p-1.5 md:p-2">
-                <img src="/logos/operators/logo_moov.png" alt="Moov" className="w-full h-full object-contain rounded-full" />
+              {/* Boule Moov — top-right */}
+              <div className="absolute top-[4%] -right-4 md:top-[6%] md:-right-8 w-16 h-16 md:w-20 md:h-20 rounded-full bg-white ring-[3px] ring-blue-200/60 shadow-[0_18px_40px_-8px_rgba(0,102,179,0.55),0_0_0_8px_rgba(0,102,179,0.08)] flex items-center justify-center z-30 animate-float-med p-2.5 md:p-3">
+                <img src="/logos/operators/logo_orange.jpg" alt="Moov Money" className="w-full h-full object-contain rounded-full" />
               </div>
 
-              {/* Boule Wave */}
-              <div className="absolute bottom-32 -left-4 md:bottom-40 md:-left-6 w-12 h-12 md:w-16 md:h-16 rounded-full bg-white border-2 border-cyan-100 shadow-[0_10px_30px_-8px_rgba(29,195,243,0.5)] flex items-center justify-center z-30 animate-float-fast p-1.5 md:p-2">
+              {/* Boule Wave — mid-left */}
+              <div className="absolute bottom-[28%] -left-6 md:bottom-[32%] md:-left-10 w-14 h-14 md:w-[72px] md:h-[72px] rounded-full bg-white ring-[3px] ring-cyan-200/60 shadow-[0_18px_40px_-8px_rgba(29,195,243,0.55),0_0_0_8px_rgba(29,195,243,0.08)] flex items-center justify-center z-30 animate-float-fast p-2 md:p-2.5">
                 <img src="/logos/operators/logo_wave.png" alt="Wave" className="w-full h-full object-contain rounded-full" />
               </div>
 
-              {/* Boule Telecel */}
-              <div className="absolute top-1/3 -right-4 md:-right-6 w-12 h-12 md:w-16 md:h-16 rounded-full bg-white border-2 border-purple-100 shadow-[0_10px_30px_-8px_rgba(147,51,234,0.5)] flex items-center justify-center z-30 animate-float-slow p-1.5 md:p-2">
-                <img src="/logos/operators/logo_telecel.jpg" alt="Telecel" className="w-full h-full object-contain rounded-full" />
+              {/* Boule Telecel — bottom-center sous le laptop, avec badge "Bientôt" */}
+              <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 z-40">
+                <div className="relative">
+                  <div className="w-14 h-14 md:w-16 md:h-16 rounded-full bg-white ring-[3px] ring-purple-200/60 shadow-[0_18px_40px_-8px_rgba(147,51,234,0.55),0_0_0_8px_rgba(147,51,234,0.08)] flex items-center justify-center animate-float-slow p-2 md:p-2.5">
+                    <img src="/logos/operators/logo_telecel.jpg" alt="Telecel" className="w-full h-full object-contain rounded-full opacity-70" />
+                  </div>
+                  <div className="absolute -top-2 -right-2 bg-gradient-to-r from-purple-500 to-purple-600 text-white text-[7px] md:text-[8px] font-black uppercase tracking-wider px-1.5 md:px-2 py-0.5 rounded-full shadow-lg shadow-purple-500/50 whitespace-nowrap">Bientôt</div>
+                </div>
               </div>
 
-              {/* Laptop Premium Lumineux */}
-              <div className="relative mx-auto" style={{ transform: "rotateY(-4deg) rotateX(2deg)", transformStyle: "preserve-3d" }}>
+              {/* Laptop Premium */}
+              <div className="relative mx-auto" style={{ transform: "rotateY(-5deg) rotateX(3deg)", transformStyle: "preserve-3d" }}>
+                {/* Ombre au sol */}
+                <div className="absolute -bottom-8 md:-bottom-10 left-6 right-6 h-6 md:h-8 bg-secky-blue-900/25 blur-2xl rounded-[50%]"></div>
+
                 {/* Cadre écran */}
-                <div className="relative bg-gradient-to-b from-neutral-100 to-neutral-200 rounded-t-[14px] rounded-b-[2px] p-[8px] md:p-[10px] shadow-[0_30px_70px_-20px_rgba(16,91,174,0.35),0_15px_30px_-10px_rgba(0,0,0,0.15)] border border-neutral-300">
+                <div className="relative bg-gradient-to-b from-neutral-100 via-neutral-150 to-neutral-200 rounded-t-[16px] rounded-b-[2px] p-[9px] md:p-[11px] shadow-[0_35px_80px_-20px_rgba(16,91,174,0.4),0_20px_40px_-15px_rgba(0,0,0,0.2)] border border-neutral-300">
                   {/* Webcam */}
                   <div className="absolute top-[3px] md:top-[4px] left-1/2 -translate-x-1/2 flex items-center justify-center">
                     <div className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-neutral-400 border border-neutral-300 flex items-center justify-center">
@@ -170,13 +178,13 @@ export default function LandingPage() {
                     </div>
                   </div>
 
-                  {/* Écran interne CLAIR */}
-                  <div className="bg-[#F8FAFC] rounded-[8px] overflow-hidden relative border border-neutral-200">
-                    {/* Reflet diagonal léger */}
-                    <div className="absolute inset-0 pointer-events-none bg-gradient-to-br from-white/40 via-transparent to-transparent z-10"></div>
+                  {/* Écran interne */}
+                  <div className="bg-[#EEF2F7] rounded-[9px] overflow-hidden relative border border-neutral-200">
+                    {/* Reflet */}
+                    <div className="absolute inset-0 pointer-events-none bg-gradient-to-br from-white/50 via-transparent to-transparent z-10"></div>
 
-                    {/* Barre navigateur claire */}
-                    <div className="bg-neutral-100 px-2 md:px-3 py-1 md:py-1.5 flex items-center gap-1.5 md:gap-2 border-b border-neutral-200">
+                    {/* Barre navigateur */}
+                    <div className="bg-neutral-200/70 px-2 md:px-3 py-1 md:py-1.5 flex items-center gap-1.5 md:gap-2 border-b border-neutral-300">
                       <div className="flex gap-1">
                         <div className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-red-400"></div>
                         <div className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-yellow-400"></div>
@@ -188,8 +196,8 @@ export default function LandingPage() {
                       </div>
                     </div>
 
-                    {/* Dashboard PREMIUM CLAIR */}
-                    <div className="p-2.5 md:p-4 bg-[#F8FAFC]">
+                    {/* Dashboard */}
+                    <div className="p-2.5 md:p-4 bg-[#EEF2F7]">
                       {/* Header */}
                       <div className="flex justify-between items-center mb-2 md:mb-3">
                         <div className="flex items-center gap-1.5 md:gap-2">
@@ -205,7 +213,7 @@ export default function LandingPage() {
                         </div>
                       </div>
 
-                      {/* KPI clairs */}
+                      {/* KPI */}
                       <div className="grid grid-cols-3 gap-1 md:gap-1.5 mb-1.5 md:mb-2">
                         <div className="bg-white rounded-md md:rounded-lg p-1.5 md:p-2 border border-neutral-200 shadow-sm">
                           <p className="text-[5px] md:text-[6px] text-neutral-400 font-bold uppercase">Entrées</p>
@@ -215,50 +223,50 @@ export default function LandingPage() {
                           <p className="text-[5px] md:text-[6px] text-neutral-400 font-bold uppercase">Sorties</p>
                           <p className="text-[9px] md:text-[12px] font-black text-red-500">-45K</p>
                         </div>
-                        <div className="bg-white rounded-md md:rounded-lg p-1.5 md:p-2 border-2 border-secky-blue-200 shadow-sm relative overflow-hidden">
+                        <div className="bg-white rounded-md md:rounded-lg p-1.5 md:p-2 border-2 border-secky-blue-300 shadow-sm relative overflow-hidden">
                           <div className="absolute inset-0 bg-gradient-to-br from-secky-blue-50 to-transparent"></div>
                           <p className="text-[5px] md:text-[6px] text-secky-blue-500 font-bold uppercase relative">Net</p>
                           <p className="text-[9px] md:text-[12px] font-black text-secky-blue-600 relative">+80K</p>
                         </div>
                       </div>
 
-                      {/* Chart clair */}
+                      {/* Chart */}
                       <div className="bg-white rounded-md md:rounded-lg p-1.5 md:p-2.5 mb-1.5 md:mb-2 border border-neutral-200 shadow-sm">
                         <div className="flex justify-between items-center mb-0.5 md:mb-1">
                           <p className="text-[7px] md:text-[9px] font-bold text-secky-blue-900">Activité (7 jours)</p>
                           <span className="text-[6px] md:text-[7px] font-bold text-emerald-600 bg-emerald-50 px-1 md:px-1.5 py-0.5 rounded border border-emerald-100">+32%</span>
                         </div>
-                        <svg viewBox="0 0 200 50" className="w-full h-7 md:h-11">
+                        <svg viewBox="0 0 200 50" className="w-full h-8 md:h-12">
                           <defs>
-                            <linearGradient id="heroAreaGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
-                              <stop offset="0%" stopColor="#3AACE8" stopOpacity="0.35" />
+                            <linearGradient id="heroAreaGrad3" x1="0%" y1="0%" x2="0%" y2="100%">
+                              <stop offset="0%" stopColor="#3AACE8" stopOpacity="0.4" />
                               <stop offset="100%" stopColor="#3AACE8" stopOpacity="0" />
                             </linearGradient>
-                            <linearGradient id="heroLineGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <linearGradient id="heroLineGrad3" x1="0%" y1="0%" x2="100%" y2="0%">
                               <stop offset="0%" stopColor="#105BAE" />
                               <stop offset="100%" stopColor="#3AACE8" />
                             </linearGradient>
                           </defs>
-                          <path d="M 0 40 L 30 35 L 60 38 L 90 20 L 120 25 L 150 12 L 180 15 L 200 8 L 200 50 L 0 50 Z" fill="url(#heroAreaGrad2)" />
-                          <path d="M 0 40 L 30 35 L 60 38 L 90 20 L 120 25 L 150 12 L 180 15 L 200 8" fill="none" stroke="url(#heroLineGrad2)" strokeWidth="1.5" strokeLinecap="round" />
-                          <circle cx="90" cy="20" r="2" fill="#fff" stroke="#3AACE8" strokeWidth="1" />
-                          <circle cx="150" cy="12" r="2" fill="#fff" stroke="#3AACE8" strokeWidth="1" />
-                          <circle cx="200" cy="8" r="2" fill="#fff" stroke="#3AACE8" strokeWidth="1" />
+                          <path d="M 0 40 L 30 35 L 60 38 L 90 20 L 120 25 L 150 12 L 180 15 L 200 8 L 200 50 L 0 50 Z" fill="url(#heroAreaGrad3)" />
+                          <path d="M 0 40 L 30 35 L 60 38 L 90 20 L 120 25 L 150 12 L 180 15 L 200 8" fill="none" stroke="url(#heroLineGrad3)" strokeWidth="1.8" strokeLinecap="round" />
+                          <circle cx="90" cy="20" r="2.5" fill="#fff" stroke="#3AACE8" strokeWidth="1.5" />
+                          <circle cx="150" cy="12" r="2.5" fill="#fff" stroke="#3AACE8" strokeWidth="1.5" />
+                          <circle cx="200" cy="8" r="2.5" fill="#fff" stroke="#3AACE8" strokeWidth="1.5" />
                         </svg>
                       </div>
 
-                      {/* Bande opérateurs CLAIRE */}
+                      {/* Bande opérateurs */}
                       <div className="bg-white rounded-md md:rounded-lg p-1 md:p-1.5 mb-1.5 md:mb-2 border border-neutral-200 shadow-sm">
                         <p className="text-[5px] md:text-[6px] font-bold text-neutral-400 uppercase mb-0.5 md:mb-1 px-0.5">Opérateurs connectés</p>
                         <div className="grid grid-cols-4 gap-0.5 md:gap-1">
-                          <div className="bg-neutral-50 rounded flex items-center justify-center h-4 md:h-5 p-0.5 border border-neutral-100"><img src="/logos/operators/logo_orange.jpg" alt="Orange" className="h-3 md:h-3.5 w-auto object-contain" /></div>
-                          <div className="bg-neutral-50 rounded flex items-center justify-center h-4 md:h-5 p-0.5 border border-neutral-100"><img src="/logos/operators/logo_moov.png" alt="Moov" className="h-3 md:h-3.5 w-auto object-contain" /></div>
+                          <div className="bg-neutral-50 rounded flex items-center justify-center h-4 md:h-5 p-0.5 border border-neutral-100"><img src="/logos/operators/logo_moov.png" alt="Orange" className="h-3 md:h-3.5 w-auto object-contain" /></div>
+                          <div className="bg-neutral-50 rounded flex items-center justify-center h-4 md:h-5 p-0.5 border border-neutral-100"><img src="/logos/operators/logo_orange.jpg" alt="Moov" className="h-3 md:h-3.5 w-auto object-contain" /></div>
                           <div className="bg-neutral-50 rounded flex items-center justify-center h-4 md:h-5 p-0.5 border border-neutral-100"><img src="/logos/operators/logo_wave.png" alt="Wave" className="h-3 md:h-3.5 w-auto object-contain" /></div>
-                          <div className="bg-neutral-50 rounded flex items-center justify-center h-4 md:h-5 p-0.5 border border-neutral-100"><img src="/logos/operators/logo_telecel.jpg" alt="Telecel" className="h-3 md:h-3.5 w-auto object-contain" /></div>
+                          <div className="bg-neutral-50 rounded flex items-center justify-center h-4 md:h-5 p-0.5 border border-neutral-100 opacity-60"><img src="/logos/operators/logo_telecel.jpg" alt="Telecel" className="h-3 md:h-3.5 w-auto object-contain" /></div>
                         </div>
                       </div>
 
-                      {/* Transactions claires */}
+                      {/* Transactions */}
                       <div className="space-y-0.5 md:space-y-1">
                         <div className="bg-white rounded p-1 md:p-1.5 flex items-center justify-between border border-neutral-200 shadow-sm">
                           <div className="flex items-center gap-1 md:gap-1.5">
@@ -279,75 +287,75 @@ export default function LandingPage() {
                   </div>
                 </div>
 
-                {/* Base métallique BIEN VISIBLE */}
-                <div className="relative h-3 md:h-4 bg-gradient-to-b from-neutral-200 via-neutral-300 to-neutral-400 rounded-b-[16px] md:rounded-b-[20px] mx-[-8px] md:mx-[-10px] shadow-[0_25px_50px_-15px_rgba(0,0,0,0.35)] border-b border-neutral-400">
-                  <div className="absolute top-0 left-1/2 -translate-x-1/2 w-12 md:w-20 h-0.5 md:h-1 bg-neutral-500/60 rounded-b-full"></div>
-                  <div className="absolute -bottom-2 md:-bottom-3 left-8 right-8 h-2 md:h-3 bg-neutral-900/20 blur-lg rounded-full"></div>
+                {/* Base métallique */}
+                <div className="relative h-3 md:h-4 bg-gradient-to-b from-neutral-200 via-neutral-300 to-neutral-500 rounded-b-[16px] md:rounded-b-[20px] mx-[-10px] md:mx-[-12px] shadow-[0_30px_60px_-18px_rgba(0,0,0,0.45)] border-b border-neutral-500">
+                  <div className="absolute top-0 left-1/2 -translate-x-1/2 w-14 md:w-24 h-0.5 md:h-1 bg-neutral-600/70 rounded-b-full"></div>
+                  <div className="absolute inset-x-4 top-0 h-px bg-white/40"></div>
                 </div>
               </div>
 
-              {/* Smartphone Premium CLAIR */}
-              <div className="absolute -bottom-8 -right-2 md:-bottom-10 md:-right-6 w-32 md:w-40 z-20" style={{ transform: "rotateY(-8deg) rotateX(2deg) rotateZ(2deg)", transformStyle: "preserve-3d" }}>
-                <div className="relative bg-gradient-to-b from-neutral-200 to-neutral-400 rounded-[26px] md:rounded-[34px] p-[2px] md:p-[3px] shadow-[0_25px_50px_-10px_rgba(0,0,0,0.4),0_10px_20px_-5px_rgba(0,0,0,0.2)] border border-neutral-400">
+              {/* Smartphone Premium */}
+              <div className="absolute -bottom-8 -right-2 md:-bottom-12 md:-right-6 w-36 md:w-44 z-20" style={{ transform: "rotateY(-9deg) rotateX(3deg) rotateZ(3deg)", transformStyle: "preserve-3d" }}>
+                <div className="relative bg-gradient-to-b from-neutral-200 to-neutral-400 rounded-[28px] md:rounded-[36px] p-[2.5px] md:p-[3.5px] shadow-[0_30px_60px_-12px_rgba(0,0,0,0.5),0_15px_25px_-8px_rgba(0,0,0,0.3)] border border-neutral-400">
                   {/* Boutons latéraux */}
-                  <div className="absolute -left-[2px] md:-left-[2.5px] top-8 md:top-10 w-[2px] md:w-[2.5px] h-2.5 md:h-3 bg-neutral-500 rounded-l"></div>
-                  <div className="absolute -left-[2px] md:-left-[2.5px] top-12 md:top-14 w-[2px] md:w-[2.5px] h-4 md:h-5 bg-neutral-500 rounded-l"></div>
-                  <div className="absolute -right-[2px] md:-right-[2.5px] top-14 md:top-16 w-[2px] md:w-[2.5px] h-5 md:h-6 bg-neutral-500 rounded-r"></div>
+                  <div className="absolute -left-[2px] md:-left-[2.5px] top-9 md:top-11 w-[2px] md:w-[2.5px] h-3 md:h-3.5 bg-neutral-500 rounded-l"></div>
+                  <div className="absolute -left-[2px] md:-left-[2.5px] top-14 md:top-16 w-[2px] md:w-[2.5px] h-4 md:h-5 bg-neutral-500 rounded-l"></div>
+                  <div className="absolute -right-[2px] md:-right-[2.5px] top-16 md:top-20 w-[2px] md:w-[2.5px] h-5 md:h-6 bg-neutral-500 rounded-r"></div>
 
-                  {/* Écran interne CLAIR */}
-                  <div className="bg-[#F8FAFC] rounded-[22px] md:rounded-[30px] overflow-hidden h-[250px] md:h-[310px] relative">
-                    {/* Reflet léger */}
-                    <div className="absolute inset-0 pointer-events-none bg-gradient-to-br from-white/40 via-transparent to-transparent z-10"></div>
+                  {/* Écran */}
+                  <div className="bg-[#EEF2F7] rounded-[24px] md:rounded-[32px] overflow-hidden h-[270px] md:h-[330px] relative">
+                    {/* Reflet */}
+                    <div className="absolute inset-0 pointer-events-none bg-gradient-to-br from-white/50 via-transparent to-transparent z-10"></div>
 
                     {/* Dynamic Island */}
-                    <div className="absolute top-1.5 md:top-2 left-1/2 -translate-x-1/2 w-10 md:w-12 h-3 md:h-3.5 bg-neutral-900 rounded-full z-20 flex items-center justify-end pr-1 md:pr-1.5">
-                      <div className="w-1 h-1 rounded-full bg-neutral-700"></div>
+                    <div className="absolute top-1.5 md:top-2.5 left-1/2 -translate-x-1/2 w-11 md:w-14 h-3 md:h-4 bg-neutral-900 rounded-full z-20 flex items-center justify-end pr-1 md:pr-2">
+                      <div className="w-1 h-1 md:w-1.5 md:h-1.5 rounded-full bg-neutral-700"></div>
                     </div>
 
-                    {/* Contenu mobile CLAIR */}
-                    <div className="pt-5 md:pt-6 px-2 md:px-2.5 pb-2 relative z-0">
+                    {/* Contenu */}
+                    <div className="pt-6 md:pt-7 px-2 md:px-3 pb-2 relative z-0">
                       {/* Profil */}
-                      <div className="flex items-center gap-1 md:gap-1.5 mb-1.5 md:mb-2">
-                        <div className="w-4 h-4 md:w-5 md:h-5 rounded-full bg-gradient-to-br from-secky-blue-500 to-secky-cyan-400 flex items-center justify-center text-white text-[7px] md:text-[8px] font-black shadow-md">A</div>
+                      <div className="flex items-center gap-1 md:gap-1.5 mb-2 md:mb-2.5">
+                        <div className="w-5 h-5 md:w-6 md:h-6 rounded-full bg-gradient-to-br from-secky-blue-500 to-secky-cyan-400 flex items-center justify-center text-white text-[8px] md:text-[9px] font-black shadow-md">A</div>
                         <div>
                           <p className="text-[5px] md:text-[6px] text-neutral-400 font-medium">Bonjour,</p>
-                          <p className="text-[7px] md:text-[8px] font-extrabold text-secky-blue-900">Awa Boutique</p>
+                          <p className="text-[8px] md:text-[9px] font-extrabold text-secky-blue-900">Awa Boutique</p>
                         </div>
                       </div>
 
-                      {/* Carte solde dégradée */}
-                      <div className="bg-gradient-to-br from-secky-blue-600 via-secky-blue-700 to-secky-blue-900 rounded-lg md:rounded-xl p-1.5 md:p-2 mb-1.5 md:mb-2 shadow-lg shadow-secky-blue-600/30 relative overflow-hidden">
-                        <div className="absolute top-0 right-0 w-8 h-8 md:w-10 md:h-10 bg-secky-cyan-400/30 rounded-full blur-2xl"></div>
-                        <p className="text-[5px] md:text-[6px] text-white/70 font-bold uppercase tracking-wider mb-0.5 relative">Chiffre d'affaires</p>
-                        <p className="text-[12px] md:text-[14px] font-black text-white leading-none relative">125 000</p>
-                        <p className="text-[5px] md:text-[6px] text-white/60 font-medium relative">FCFA aujourd'hui</p>
-                        <div className="flex items-center gap-1 mt-1 relative">
-                          <span className="text-[5px] md:text-[6px] font-bold text-white bg-emerald-500/40 px-1 py-0.5 rounded">+32%</span>
-                          <span className="text-[5px] md:text-[6px] text-white/50">vs hier</span>
+                      {/* Carte solde */}
+                      <div className="bg-gradient-to-br from-secky-blue-600 via-secky-blue-700 to-secky-blue-900 rounded-lg md:rounded-xl p-2 md:p-2.5 mb-2 md:mb-2.5 shadow-lg shadow-secky-blue-600/40 relative overflow-hidden">
+                        <div className="absolute top-0 right-0 w-10 h-10 md:w-12 md:h-12 bg-secky-cyan-400/30 rounded-full blur-2xl"></div>
+                        <p className="text-[6px] md:text-[7px] text-white/70 font-bold uppercase tracking-wider mb-1 relative">Chiffre d'affaires</p>
+                        <p className="text-[14px] md:text-[16px] font-black text-white leading-none relative">125 000</p>
+                        <p className="text-[6px] md:text-[7px] text-white/60 font-medium mt-0.5 relative">FCFA aujourd'hui</p>
+                        <div className="flex items-center gap-1 mt-1.5 relative">
+                          <span className="text-[6px] md:text-[7px] font-bold text-white bg-emerald-500/40 px-1.5 py-0.5 rounded">+32%</span>
+                          <span className="text-[6px] md:text-[7px] text-white/50">vs hier</span>
                         </div>
                       </div>
 
                       {/* Stats */}
-                      <div className="grid grid-cols-2 gap-0.5 md:gap-1 mb-1.5 md:mb-2">
+                      <div className="grid grid-cols-2 gap-1 md:gap-1.5 mb-2 md:mb-2.5">
                         <div className="bg-white rounded md:rounded-md p-1 md:p-1.5 border border-neutral-200 shadow-sm">
-                          <p className="text-[4px] md:text-[5px] text-neutral-400 font-bold uppercase">Trans.</p>
-                          <p className="text-[8px] md:text-[10px] font-black text-secky-blue-900">12</p>
+                          <p className="text-[5px] md:text-[6px] text-neutral-400 font-bold uppercase">Trans.</p>
+                          <p className="text-[9px] md:text-[11px] font-black text-secky-blue-900">12</p>
                         </div>
                         <div className="bg-white rounded md:rounded-md p-1 md:p-1.5 border border-neutral-200 shadow-sm">
-                          <p className="text-[4px] md:text-[5px] text-neutral-400 font-bold uppercase">Taux</p>
-                          <p className="text-[8px] md:text-[10px] font-black text-emerald-600">92%</p>
+                          <p className="text-[5px] md:text-[6px] text-neutral-400 font-bold uppercase">Taux</p>
+                          <p className="text-[9px] md:text-[11px] font-black text-emerald-600">92%</p>
                         </div>
                       </div>
 
-                      <p className="text-[5px] md:text-[6px] text-neutral-400 font-bold uppercase mb-0.5 md:mb-1">Récentes</p>
-                      <div className="space-y-0.5">
-                        <div className="bg-white rounded p-1 flex justify-between items-center border border-neutral-200 shadow-sm">
-                          <p className="text-[6px] md:text-[7px] font-bold text-secky-blue-900">Cantine</p>
-                          <p className="text-[6px] md:text-[7px] font-extrabold text-emerald-600">+25K</p>
+                      <p className="text-[6px] md:text-[7px] text-neutral-400 font-bold uppercase mb-1">Récentes</p>
+                      <div className="space-y-1">
+                        <div className="bg-white rounded p-1 md:p-1.5 flex justify-between items-center border border-neutral-200 shadow-sm">
+                          <p className="text-[7px] md:text-[8px] font-bold text-secky-blue-900">Cantine</p>
+                          <p className="text-[7px] md:text-[8px] font-extrabold text-emerald-600">+25K</p>
                         </div>
-                        <div className="bg-white rounded p-1 flex justify-between items-center border border-neutral-200 shadow-sm">
-                          <p className="text-[6px] md:text-[7px] font-bold text-secky-blue-900">Frais</p>
-                          <p className="text-[6px] md:text-[7px] font-extrabold text-red-500">-50K</p>
+                        <div className="bg-white rounded p-1 md:p-1.5 flex justify-between items-center border border-neutral-200 shadow-sm">
+                          <p className="text-[7px] md:text-[8px] font-bold text-secky-blue-900">Frais</p>
+                          <p className="text-[7px] md:text-[8px] font-extrabold text-red-500">-50K</p>
                         </div>
                       </div>
                     </div>
