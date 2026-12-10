@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { ArrowRight, ShieldCheck, Zap, BarChart3, Users, CheckCircle2, Menu, X, Lock, Smartphone, ChevronDown, Star, Coins, TrendingUp, CreditCard, Home, Receipt, Plus, PieChart, User, Globe, Link2, RefreshCw, Building2, Wallet, Send } from "lucide-react";
-import { OrangeMoneyLogo, MoovMoneyLogo, WaveLogo } from "@/components/landing/OperatorLogos";
 import { AnimatedCounter } from "@/components/landing/AnimatedCounter";
 import { CountryPoll } from "@/components/landing/CountryPoll";
 
@@ -215,6 +214,24 @@ export default function LandingPage() {
                     </svg>
                   </div>
 
+                  {/* Opérateurs supportés */}
+                  <div className="bg-white rounded-lg p-2 mb-3 border border-neutral-200">
+                    <p className="text-[7px] font-bold text-neutral-400 uppercase mb-1.5">Opérateurs connectés</p>
+                    <div className="grid grid-cols-4 gap-1.5">
+                      <div className="bg-white rounded-md p-1 flex items-center justify-center h-7 border border-neutral-100">
+                        <img src="/logos/operators/logo_orange.jpg" alt="Orange" className="h-4 w-auto object-contain" />
+                      </div>
+                      <div className="bg-white rounded-md p-1 flex items-center justify-center h-7 border border-neutral-100">
+                        <img src="/logos/operators/logo_moov.png" alt="Moov" className="h-4 w-auto object-contain" />
+                      </div>
+                      <div className="bg-white rounded-md p-1 flex items-center justify-center h-7 border border-neutral-100">
+                        <img src="/logos/operators/logo_wave.png" alt="Wave" className="h-4 w-auto object-contain" />
+                      </div>
+                      <div className="bg-white rounded-md p-1 flex items-center justify-center h-7 border border-neutral-100">
+                        <img src="/logos/operators/logo_telecel.jpg" alt="Telecel" className="h-4 w-auto object-contain" />
+                      </div>
+                    </div>
+                  </div>
                   {/* Transactions récentes */}
                   <div className="space-y-1.5">
                     {[
@@ -315,9 +332,10 @@ export default function LandingPage() {
             Intégré avec les leaders du marché
           </p>
           <div className="flex flex-wrap justify-center items-center gap-8 md:gap-16 opacity-80 hover:opacity-100 transition-all duration-500">
-            <OrangeMoneyLogo className="h-10 md:h-12" />
-            <MoovMoneyLogo className="h-10 md:h-12" />
-            <WaveLogo className="h-10 md:h-12" />
+            <div className="bg-white px-4 py-2 rounded-xl border border-neutral-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"><img src="/logos/operators/logo_orange.jpg" alt="Orange Money" className="h-8 md:h-10 w-auto object-contain" /></div>
+            <div className="bg-white px-4 py-2 rounded-xl border border-neutral-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"><img src="/logos/operators/logo_moov.png" alt="Moov Money" className="h-8 md:h-10 w-auto object-contain" /></div>
+            <div className="bg-white px-4 py-2 rounded-xl border border-neutral-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"><img src="/logos/operators/logo_wave.png" alt="Wave" className="h-8 md:h-10 w-auto object-contain" /></div>
+            <div className="bg-white px-4 py-2 rounded-xl border border-neutral-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"><img src="/logos/operators/logo_telecel.jpg" alt="Telecel" className="h-8 md:h-10 w-auto object-contain" /></div>
           </div>
         </div>
       </section>
