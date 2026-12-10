@@ -109,14 +109,14 @@ export default function LandingPage() {
         <div className="absolute inset-0 -z-10 [background-image:linear-gradient(to_right,rgba(16,91,174,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(16,91,174,0.06)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_30%,#000_30%,transparent_100%)]" />
         <div className="absolute -z-10 top-10 left-1/2 -translate-x-1/2 w-[340px] md:w-[900px] h-[300px] md:h-[420px] bg-gradient-to-r from-secky-blue-500/25 via-secky-cyan-400/25 to-purple-400/20 blur-[90px] rounded-full" />
 
-        <div className="max-w-7xl mx-auto grid lg:grid-cols-[1.05fr_1fr] gap-14 lg:gap-10 items-center">
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-[0.9fr_1.1fr] gap-16 lg:gap-8 items-center">
           <div className="text-center lg:text-left">
             <Link href="#features" className="inline-flex items-center gap-2 pl-2 pr-4 py-1.5 rounded-full bg-white border border-neutral-200 shadow-sm text-xs md:text-sm font-semibold text-neutral-600 hover:border-secky-blue-300 transition-colors">
               <span className="px-2 py-0.5 rounded-full bg-secky-blue-600 text-white text-[11px] font-bold">Nouveau</span>
               Rapprochement automatique Orange, Moov et Wave
             </Link>
 
-            <h1 className="mt-6 text-[2.6rem] leading-[1.02] md:text-7xl font-extrabold tracking-[-0.04em]">
+            <h1 className="mt-6 text-[2.6rem] leading-[1.02] md:text-6xl xl:text-7xl font-extrabold tracking-[-0.04em]">
               Encaissez plus vite.
               <span className="block bg-gradient-to-r from-secky-blue-600 via-secky-blue-500 to-secky-cyan-400 bg-clip-text text-transparent">Centralisez tout.</span>
             </h1>
@@ -139,54 +139,121 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Maquette produit */}
-          <div className="relative w-full max-w-[560px] mx-auto">
-            <div className="relative rounded-[28px] bg-white/85 backdrop-blur-xl border border-white shadow-[0_50px_100px_-30px_rgba(16,91,174,0.45),0_20px_40px_-20px_rgba(10,22,51,0.2)] p-4 md:p-6">
-              <div className="flex items-center justify-between mb-5">
-                <div className="flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-full bg-red-300" /><i className="w-2.5 h-2.5 rounded-full bg-yellow-300" /><i className="w-2.5 h-2.5 rounded-full bg-green-300" /></div>
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-neutral-400 bg-neutral-100 rounded-full px-3 py-1"><Lock size={10} /> app.seckypay.com</div>
-                <span className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-600"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />En direct</span>
-              </div>
+          {/* Maquette produit : MacBook + iPhone */}
+          <div className="relative w-full max-w-[720px] mx-auto pb-14 md:pb-16">
+            <div className="absolute inset-x-10 top-10 bottom-0 -z-10 bg-gradient-to-tr from-secky-blue-500/30 via-secky-cyan-400/20 to-purple-400/20 blur-[80px] rounded-full" />
 
-              <p className="text-xs font-semibold text-neutral-400">Encaissé ce mois</p>
-              <div className="flex items-end justify-between gap-3 mt-1">
-                <p className="text-3xl md:text-5xl font-extrabold tracking-tighter tabular-nums">2 480 000 <span className="text-sm md:text-base font-bold text-neutral-400 tracking-normal">FCFA</span></p>
-                <span className="mb-1 text-xs font-bold text-emerald-600 bg-emerald-50 border border-emerald-100 px-2 py-1 rounded-full">+32%</span>
-              </div>
-
-              <svg viewBox="0 0 300 80" className="w-full h-20 md:h-24 mt-3" preserveAspectRatio="none">
-                <defs>
-                  <linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#3AACE8" stopOpacity="0.35" /><stop offset="100%" stopColor="#3AACE8" stopOpacity="0" /></linearGradient>
-                  <linearGradient id="ln" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stopColor="#105BAE" /><stop offset="100%" stopColor="#3AACE8" /></linearGradient>
-                </defs>
-                <path d="M0 62 C30 58 45 64 70 48 S115 40 140 44 S190 22 220 26 S270 10 300 6 L300 80 L0 80Z" fill="url(#ar)" />
-                <path d="M0 62 C30 58 45 64 70 48 S115 40 140 44 S190 22 220 26 S270 10 300 6" fill="none" stroke="url(#ln)" strokeWidth="2.5" strokeLinecap="round" />
-              </svg>
-
-              <div className="mt-4 space-y-2.5">
-                {[{ n: "Orange Money", p: 54, c: "bg-orange-500" }, { n: "Moov Money", p: 31, c: "bg-secky-blue-600" }, { n: "Wave", p: 15, c: "bg-secky-cyan-400" }].map((o) => (
-                  <div key={o.n} className="flex items-center gap-3 text-xs font-semibold">
-                    <span className="w-24 text-neutral-500">{o.n}</span>
-                    <div className="flex-1 h-2 rounded-full bg-neutral-100 overflow-hidden"><div className={`h-full rounded-full ${o.c}`} style={{ width: `${o.p}%` }} /></div>
-                    <span className="w-9 text-right tabular-nums">{o.p}%</span>
+            {/* MacBook */}
+            <div className="relative">
+              <div className="rounded-t-[16px] md:rounded-t-[22px] bg-gradient-to-b from-[#2b2f3a] to-[#14171f] p-[6px] md:p-[10px] pb-0 shadow-[0_60px_100px_-40px_rgba(10,22,51,0.75)] ring-1 ring-black/40">
+                <div className="relative rounded-t-[8px] md:rounded-t-[12px] overflow-hidden bg-[#F6F8FB] aspect-[16/10]">
+                  <div className="absolute top-0 left-1/2 -translate-x-1/2 w-14 md:w-20 h-1.5 md:h-2.5 bg-[#14171f] rounded-b-lg z-20" />
+                  <div className="flex h-full">
+                    <div className="w-[19%] bg-[#0A1633] p-1.5 md:p-3 flex flex-col gap-0.5 md:gap-1">
+                      <div className="flex items-center gap-1 md:gap-1.5 mb-2 md:mb-4 mt-1">
+                        <span className="w-3 h-3 md:w-5 md:h-5 rounded md:rounded-md bg-gradient-to-br from-secky-blue-500 to-secky-cyan-400" />
+                        <span className="text-[6px] md:text-[10px] font-extrabold text-white">SeckyPay</span>
+                      </div>
+                      {["Accueil", "Paiements", "Liens", "Rapprochement", "Rapports"].map((x, i) => (
+                        <div key={x} className={`px-1 md:px-2 py-0.5 md:py-1.5 rounded md:rounded-md text-[5px] md:text-[9px] font-semibold ${i === 0 ? "bg-white/10 text-white" : "text-white/45"}`}>{x}</div>
+                      ))}
+                    </div>
+                    <div className="flex-1 p-1.5 md:p-4 min-w-0">
+                      <div className="flex items-center justify-between mb-1.5 md:mb-3">
+                        <div>
+                          <p className="text-[5px] md:text-[8px] text-neutral-400 font-semibold">Bonjour, Awa Boutique</p>
+                          <p className="text-[7px] md:text-[13px] font-extrabold tracking-tight">Vue d'ensemble</p>
+                        </div>
+                        <span className="text-[5px] md:text-[9px] font-bold text-white bg-secky-blue-600 rounded-full px-1.5 md:px-3 py-0.5 md:py-1">+ Nouveau lien</span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-1 md:gap-2">
+                        {[["Encaissé", "2 480 000", "+32%", "text-emerald-600"], ["Transactions", "1 248", "+18%", "text-emerald-600"], ["Réussite", "98,4%", "+0,6 pt", "text-emerald-600"]].map(([l, v, d, c]) => (
+                          <div key={l} className="bg-white rounded md:rounded-lg border border-neutral-200 p-1 md:p-2.5">
+                            <p className="text-[4.5px] md:text-[8px] text-neutral-400 font-semibold">{l}</p>
+                            <p className="text-[7px] md:text-[14px] font-extrabold tracking-tight tabular-nums leading-tight">{v}</p>
+                            <p className={`text-[4.5px] md:text-[8px] font-bold ${c}`}>{d}</p>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="mt-1 md:mt-2 grid grid-cols-5 gap-1 md:gap-2">
+                        <div className="col-span-3 bg-white rounded md:rounded-lg border border-neutral-200 p-1 md:p-2.5">
+                          <p className="text-[5px] md:text-[9px] font-bold mb-0.5">Activité sur 30 jours</p>
+                          <svg viewBox="0 0 200 60" className="w-full h-6 md:h-16" preserveAspectRatio="none">
+                            <defs><linearGradient id="mb" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#3AACE8" stopOpacity="0.35" /><stop offset="100%" stopColor="#3AACE8" stopOpacity="0" /></linearGradient></defs>
+                            <path d="M0 48 C20 44 30 50 50 38 S85 30 105 33 S140 14 160 18 S190 8 200 5 L200 60 L0 60Z" fill="url(#mb)" />
+                            <path d="M0 48 C20 44 30 50 50 38 S85 30 105 33 S140 14 160 18 S190 8 200 5" fill="none" stroke="#105BAE" strokeWidth="2" strokeLinecap="round" />
+                          </svg>
+                        </div>
+                        <div className="col-span-2 bg-white rounded md:rounded-lg border border-neutral-200 p-1 md:p-2.5">
+                          <p className="text-[5px] md:text-[9px] font-bold mb-0.5 md:mb-1.5">Opérateurs</p>
+                          {[["Orange", 54, "bg-orange-500"], ["Moov", 31, "bg-secky-blue-600"], ["Wave", 15, "bg-secky-cyan-400"]].map(([n, p, c]) => (
+                            <div key={n as string} className="flex items-center gap-1 mb-0.5 md:mb-1.5">
+                              <span className="text-[4.5px] md:text-[8px] text-neutral-500 w-4 md:w-9">{n}</span>
+                              <div className="flex-1 h-0.5 md:h-1.5 rounded-full bg-neutral-100"><div className={`h-full rounded-full ${c}`} style={{ width: `${p}%` }} /></div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="mt-1 md:mt-2 bg-white rounded md:rounded-lg border border-neutral-200 divide-y divide-neutral-100">
+                        {[["Cantine octobre", "Orange Money", "+25 000", "text-emerald-600"], ["Livraison Wend-Panga", "Wave", "+12 500", "text-emerald-600"], ["Salaire Aminata", "Moov Money", "-50 000", "text-red-500"]].map(([n, o, a, c]) => (
+                          <div key={n} className="flex items-center justify-between px-1 md:px-2.5 py-0.5 md:py-1.5">
+                            <div><p className="text-[5px] md:text-[9px] font-bold leading-tight">{n}</p><p className="text-[4px] md:text-[7.5px] text-neutral-400">{o}</p></div>
+                            <p className={`text-[5px] md:text-[9px] font-extrabold tabular-nums ${c}`}>{a}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   </div>
-                ))}
+                  <div className="absolute inset-0 pointer-events-none bg-gradient-to-br from-white/40 via-transparent to-transparent" />
+                </div>
+              </div>
+              <div className="relative h-2.5 md:h-4 -mx-[3%] rounded-b-[14px] md:rounded-b-[20px] bg-gradient-to-b from-[#d9dce3] via-[#c3c7d0] to-[#9a9fab] shadow-[0_30px_50px_-15px_rgba(10,22,51,0.5)]">
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-20 md:w-32 h-1 md:h-1.5 bg-[#8a8f9b] rounded-b-full" />
               </div>
             </div>
 
-            {/* Notifications flottantes */}
-            <div className="fa absolute -top-5 -right-2 md:-right-10 flex items-center gap-3 bg-white rounded-2xl pl-3 pr-4 py-3 border border-neutral-100 shadow-[0_24px_50px_-18px_rgba(10,22,51,0.35)]">
+            {/* iPhone */}
+            <div className="absolute -bottom-2 right-0 md:-right-4 w-[31%] max-w-[210px] min-w-[112px]">
+              <div className="rounded-[26px] md:rounded-[40px] bg-gradient-to-b from-[#d8d9dd] via-[#9ea0a8] to-[#5d5f66] p-[2.5px] md:p-[3.5px] shadow-[0_50px_80px_-20px_rgba(10,22,51,0.75)]">
+                <div className="rounded-[24px] md:rounded-[37px] bg-black p-[3px] md:p-[5px]">
+                  <div className="relative rounded-[21px] md:rounded-[32px] overflow-hidden bg-white aspect-[9/19]">
+                    <div className="absolute top-1.5 md:top-2.5 left-1/2 -translate-x-1/2 w-[34%] h-2.5 md:h-4 bg-black rounded-full z-20" />
+                    <div className="flex justify-between items-center px-3 md:px-5 pt-1.5 md:pt-3 text-[6px] md:text-[9px] font-bold relative z-10"><span>9:41</span><span className="flex items-center gap-0.5"><i className="w-2 md:w-3 h-1 md:h-1.5 rounded-sm bg-secky-blue-900" /></span></div>
+                    <div className="px-2.5 md:px-4 pt-3 md:pt-6 text-center">
+                      <div className="mx-auto w-6 h-6 md:w-10 md:h-10 rounded-full bg-gradient-to-br from-secky-blue-600 to-secky-cyan-400 text-white font-extrabold text-[9px] md:text-sm flex items-center justify-center">A</div>
+                      <p className="mt-1 md:mt-2 text-[7px] md:text-[11px] font-bold flex items-center justify-center gap-0.5 md:gap-1">Awa Boutique <CheckCircle2 size={9} className="text-secky-blue-600" /></p>
+                      <p className="text-[5px] md:text-[8px] text-neutral-400 font-medium">Cantine octobre</p>
+                      <p className="mt-1.5 md:mt-3 text-[15px] md:text-[26px] font-extrabold tracking-tighter leading-none tabular-nums">25 000</p>
+                      <p className="text-[6px] md:text-[10px] font-bold text-neutral-400">FCFA</p>
+                    </div>
+                    <div className="px-2 md:px-3.5 mt-2 md:mt-4 space-y-1 md:space-y-1.5">
+                      {[["Orange Money", "/logos/operators/logo_orange.jpg", true], ["Moov Money", "/logos/operators/logo_moov.png", false], ["Wave", "/logos/operators/logo_wave.png", false]].map(([n, s, on]) => (
+                        <div key={n as string} className={`flex items-center gap-1 md:gap-2 rounded-lg md:rounded-xl px-1.5 md:px-2.5 py-1 md:py-2 border ${on ? "border-secky-blue-600 bg-secky-blue-50" : "border-neutral-200"}`}>
+                          <img src={s as string} alt="" className="w-3 h-3 md:w-5 md:h-5 rounded-full object-contain bg-white" />
+                          <span className="text-[6px] md:text-[10px] font-bold flex-1">{n}</span>
+                          <span className={`w-2 h-2 md:w-3 md:h-3 rounded-full border ${on ? "border-4 border-secky-blue-600" : "border-neutral-300"}`} />
+                        </div>
+                      ))}
+                    </div>
+                    <div className="px-2 md:px-3.5 mt-2 md:mt-4">
+                      <div className="rounded-full bg-secky-blue-600 text-white text-[6px] md:text-[10px] font-bold text-center py-1.5 md:py-2.5 shadow-lg shadow-secky-blue-600/40">Payer 25 000 FCFA</div>
+                      <p className="mt-1 md:mt-2 text-center text-[4.5px] md:text-[8px] text-neutral-400 font-medium flex items-center justify-center gap-0.5"><Lock size={7} /> Paiement sécurisé</p>
+                    </div>
+                    <div className="absolute bottom-1 md:bottom-1.5 left-1/2 -translate-x-1/2 w-[34%] h-0.5 md:h-1 rounded-full bg-neutral-900" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Notifications */}
+            <div className="fa absolute -top-5 md:-top-6 right-2 md:-right-6 flex items-center gap-3 bg-white/95 backdrop-blur rounded-2xl pl-3 pr-4 py-2.5 md:py-3 border border-neutral-100 shadow-[0_24px_50px_-18px_rgba(10,22,51,0.4)] z-30">
               <span className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><ArrowDownLeft size={18} /></span>
               <div><p className="text-xs font-bold">Paiement reçu</p><p className="text-[11px] text-neutral-400 font-medium">Orange Money · à l'instant</p></div>
               <p className="text-sm font-extrabold text-emerald-600 tabular-nums">+25 000</p>
             </div>
-            <div className="fb absolute -bottom-6 -left-2 md:-left-10 flex items-center gap-3 bg-[#0A1633] text-white rounded-2xl pl-3 pr-4 py-3 shadow-[0_24px_50px_-18px_rgba(10,22,51,0.6)]">
+            <div className="fb absolute -bottom-4 left-0 md:-left-6 flex items-center gap-3 bg-[#0A1633] text-white rounded-2xl pl-3 pr-4 py-2.5 md:py-3 shadow-[0_24px_50px_-18px_rgba(10,22,51,0.6)] z-30">
               <span className="w-9 h-9 rounded-xl bg-white/10 text-secky-cyan-400 flex items-center justify-center"><RefreshCw size={16} /></span>
               <div><p className="text-xs font-bold">Rapprochement terminé</p><p className="text-[11px] text-white/50 font-medium">124 / 124 transactions</p></div>
-            </div>
-            <div className="fc absolute top-1/2 -left-3 md:-left-14 hidden sm:flex items-center gap-2 bg-white rounded-full pl-2 pr-4 py-2 border border-neutral-100 shadow-[0_20px_40px_-18px_rgba(10,22,51,0.35)]">
-              <span className="w-7 h-7 rounded-full bg-secky-blue-50 text-secky-blue-600 flex items-center justify-center"><Zap size={14} /></span>
-              <span className="text-xs font-bold">Lien payé en 28 s</span>
             </div>
           </div>
         </div>
