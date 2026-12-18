@@ -1,19 +1,34 @@
-﻿import type { Metadata, Viewport } from "next";
+import type { Metadata, Viewport } from "next";
+import { Poppins } from "next/font/google";
 import "./globals.css";
 
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-poppins",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "SeckyPay - Encaissement simple et sécurisé",
-  description: "La plateforme de paiement mobile pour les entreprises en Afrique de l'Ouest.",
+  title: "SeckyPay — One API. Multiple Payment Networks.",
+  description:
+    "Plateforme d'orchestration, d'intégration et de distribution d'API de paiement au Burkina Faso. Collect, Payout, Withdrawal. 0 abonnement, commission seule.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
     title: "SeckyPay",
   },
+  openGraph: {
+    title: "SeckyPay — One API. Multiple Payment Networks.",
+    description: "Collect, Payout, Withdrawal. Un seul endpoint pour tous vos flux de paiement.",
+    type: "website",
+    locale: "fr_FR",
+  },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#105BAE",
+  themeColor: "#0049F5",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -23,11 +38,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr" suppressHydrationWarning>
+    <html lang="fr" suppressHydrationWarning className={poppins.variable}>
       <head>
         <link rel="icon" href="/icon.png" type="image/png" />
         <link rel="apple-touch-icon" href="/icon.png" />
@@ -40,7 +53,7 @@ export default function RootLayout({
                   document.documentElement.classList.add('dark');
                 }
               } catch (e) {}
-              
+
               if ('serviceWorker' in navigator) {
                 window.addEventListener('load', () => {
                   navigator.serviceWorker.register('/sw.js').catch(() => {});
