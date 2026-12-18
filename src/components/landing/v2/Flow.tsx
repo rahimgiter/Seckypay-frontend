@@ -1,4 +1,4 @@
-import { Link2, GitBranch, ShieldCheck, BookOpenCheck } from "lucide-react";
+import { Link2, GitBranch, ShieldCheck, BookOpenCheck, CheckCircle2 } from "lucide-react";
 import { Reveal } from "./Reveal";
 
 const STEPS = [
@@ -47,19 +47,44 @@ export default function Flow() {
           </div>
         </Reveal>
 
-        <div className="grid md:grid-cols-4 gap-4">
-          {STEPS.map((s, i) => (
-            <Reveal key={s.n} delay={i * 80}>
-              <div className="relative rounded-2xl border border-secky-blue-100 bg-white p-5 h-full hover:border-secky-blue-600/30 hover:shadow-lg hover:shadow-secky-blue-900/5 transition-all">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold tracking-widest text-secky-cyan-400">{s.n}</span>
-                  <s.icon size={18} className="text-secky-blue-600" />
+        <div className="grid lg:grid-cols-12 gap-8 items-stretch">
+          <div className="lg:col-span-7 grid sm:grid-cols-2 gap-4">
+            {STEPS.map((s, i) => (
+              <Reveal key={s.n} delay={i * 80}>
+                <div className="relative rounded-2xl border border-secky-blue-100 bg-white p-5 h-full hover:border-secky-blue-600/30 hover:shadow-lg hover:shadow-secky-blue-900/5 transition-all">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold tracking-widest text-secky-cyan-400">
+                      {s.n}
+                    </span>
+                    <s.icon size={18} className="text-secky-blue-600" />
+                  </div>
+                  <h3 className="mt-4 text-base font-bold text-secky-blue-900">{s.t}</h3>
+                  <p className="mt-2 text-sm text-ink/70 leading-relaxed">{s.d}</p>
                 </div>
-                <h3 className="mt-4 text-base font-bold text-secky-blue-900">{s.t}</h3>
-                <p className="mt-2 text-sm text-ink/70 leading-relaxed">{s.d}</p>
+              </Reveal>
+            ))}
+          </div>
+
+          <div className="lg:col-span-5">
+            <Reveal delay={160}>
+              <div className="relative h-full min-h-[320px] rounded-3xl overflow-hidden border border-secky-blue-100 shadow-[0_24px_60px_-30px_rgba(11,31,90,0.28)]">
+                <img
+                  src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=900&auto=format&fit=crop"
+                  alt="Paiement mobile sécurisé"
+                  className="absolute inset-0 w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-secky-blue-900/85 via-secky-blue-900/25 to-transparent" />
+                <div className="absolute inset-x-5 bottom-5 text-white">
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur border border-white/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-secky-cyan-400 mb-2">
+                    <CheckCircle2 size={12} /> Confirmation serveur
+                  </div>
+                  <p className="text-sm md:text-base font-bold leading-snug">
+                    Le paiement n&apos;est validé que lorsque le serveur confirme le statut réel.
+                  </p>
+                </div>
               </div>
             </Reveal>
-          ))}
+          </div>
         </div>
       </div>
     </section>

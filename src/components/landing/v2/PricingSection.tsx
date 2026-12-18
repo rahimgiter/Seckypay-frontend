@@ -12,15 +12,18 @@ const INCLUDED = [
 ];
 
 const TRANSPARENCY = [
-  { label: "Transaction client",        value: "15 000 XOF", tone: "text-secky-blue-900" },
-  { label: "Frais partenaires",         value: "− 450 XOF",  tone: "text-ink/60" },
-  { label: "Commission SeckyPay",       value: "− 150 XOF",  tone: "text-ink/60" },
-  { label: "Montant net réglé",         value: "14 400 XOF", tone: "text-status-success" },
+  { label: "Transaction client", value: "15 000 XOF", tone: "text-secky-blue-900" },
+  { label: "Frais partenaires", value: "− 450 XOF", tone: "text-ink/60" },
+  { label: "Commission SeckyPay", value: "− 150 XOF", tone: "text-ink/60" },
+  { label: "Montant net réglé", value: "14 400 XOF", tone: "text-status-success" },
 ];
 
 export default function PricingSection() {
   return (
-    <section id="pricing" className="px-5 md:px-6 py-16 md:py-24 bg-white border-y border-secky-blue-100">
+    <section
+      id="pricing"
+      className="px-5 md:px-6 py-16 md:py-24 bg-white border-y border-secky-blue-100"
+    >
       <div className="max-w-7xl mx-auto">
         <Reveal>
           <div className="max-w-2xl mb-12">
@@ -46,8 +49,12 @@ export default function PricingSection() {
                   Modèle unique
                 </div>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-5xl md:text-6xl font-bold text-secky-blue-900 tracking-tight">0</span>
-                  <span className="text-sm font-semibold text-ink/65">FCFA / mois</span>
+                  <span className="text-5xl md:text-6xl font-bold text-secky-blue-900 tracking-tight">
+                    0
+                  </span>
+                  <span className="text-sm font-semibold text-ink/65">
+                    FCFA / mois
+                  </span>
                 </div>
                 <p className="mt-2 text-sm text-ink/70">
                   À l&apos;inscription, à vie, sans engagement.
@@ -55,8 +62,14 @@ export default function PricingSection() {
 
                 <ul className="mt-7 space-y-3">
                   {INCLUDED.map((item) => (
-                    <li key={item} className="flex items-start gap-2.5 text-sm text-ink/80">
-                      <CheckCircle2 size={16} className="text-status-success flex-shrink-0 mt-0.5" />
+                    <li
+                      key={item}
+                      className="flex items-start gap-2.5 text-sm text-ink/80"
+                    >
+                      <CheckCircle2
+                        size={16}
+                        className="text-status-success flex-shrink-0 mt-0.5"
+                      />
                       <span>{item}</span>
                     </li>
                   ))}
@@ -96,15 +109,21 @@ export default function PricingSection() {
                       className="flex items-center justify-between py-2.5 border-b border-secky-blue-100 last:border-0"
                     >
                       <span className="text-sm text-ink/70">{t.label}</span>
-                      <span className={`text-sm font-bold font-mono ${t.tone}`}>{t.value}</span>
+                      <span className={`text-sm font-bold font-mono ${t.tone}`}>
+                        {t.value}
+                      </span>
                     </div>
                   ))}
                 </div>
 
                 <div className="mt-5 rounded-xl bg-secky-blue-50 border border-secky-blue-100 p-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-secky-blue-900">Vous recevez</span>
-                    <span className="text-lg font-bold font-mono text-status-success">14 400 XOF</span>
+                    <span className="text-xs font-bold text-secky-blue-900">
+                      Vous recevez
+                    </span>
+                    <span className="text-lg font-bold font-mono text-status-success">
+                      14 400 XOF
+                    </span>
                   </div>
                 </div>
               </div>
@@ -118,7 +137,7 @@ export default function PricingSection() {
 
         <Reveal delay={180}>
           <p className="mt-8 text-center text-xs text-ink/50">
-            Aucun moyen de paiement n&apos;est activé sans contrat, tests et validation opérationnelle.
+            Wave et l&apos;expansion UEMOA seront activés progressivement après contractualisation et validation technique.
           </p>
         </Reveal>
       </div>

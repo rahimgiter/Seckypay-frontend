@@ -5,23 +5,44 @@ import {
   Lock,
   Zap,
   CheckCircle2,
-  Radio,
   Sparkles,
+  Clock,
 } from "lucide-react";
 import { Reveal } from "./Reveal";
-import ApiTerminal from "./ApiTerminal";
 
-const OPERATORS_PREVIEW = [
-  { name: "Orange Money", status: "BF · Prioritaire", tone: "text-secky-blue-600 bg-secky-blue-50 border-secky-blue-100" },
-  { name: "Moov Money",   status: "BF · Prioritaire", tone: "text-secky-blue-600 bg-secky-blue-50 border-secky-blue-100" },
-  { name: "Telecel Money", status: "Contractualisation", tone: "text-status-warning bg-amber-50 border-amber-200/60" },
-  { name: "Wave",         status: "Prévu 2027", tone: "text-ink/60 bg-white border-secky-blue-100" },
+const OPERATORS = [
+  {
+    name: "Orange Money",
+    logo: "/logos/operators/logo_orange.jpg",
+    status: "Intégré · BF",
+    live: true,
+  },
+  {
+    name: "Moov Money",
+    logo: "/logos/operators/logo_moov.png",
+    status: "Intégré · BF",
+    live: true,
+  },
+  {
+    name: "Telecel Money",
+    logo: "/logos/operators/logo_telecel.jpg",
+    status: "Intégré · BF",
+    live: true,
+  },
+  {
+    name: "Wave",
+    logo: "/logos/operators/logo_wave.png",
+    status: "Prévu 2027",
+    live: false,
+  },
 ];
+
+const HERO_IMAGE =
+  "https://images.unsplash.com/photo-1642165835095-528b68f00663?q=80&w=1200&auto=format&fit=crop";
 
 export default function Hero() {
   return (
     <section className="relative pt-28 md:pt-36 pb-16 md:pb-24 overflow-hidden">
-      {/* Fond grille + halos */}
       <div className="absolute inset-0 -z-10 bg-secky-blue-50">
         <div className="absolute inset-0 bg-tech-grid mask-fade-top" />
         <div className="absolute -top-24 left-1/4 w-[520px] h-[520px] rounded-full bg-secky-blue-600/12 blur-3xl" />
@@ -38,7 +59,7 @@ export default function Hero() {
                   <span className="animate-ping-slow absolute inline-flex h-full w-full rounded-full bg-status-success opacity-75" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-status-success" />
                 </span>
-                Déploiement progressif · Burkina Faso · XOF
+                Opérationnel au Burkina Faso · XOF
               </div>
             </Reveal>
 
@@ -49,8 +70,18 @@ export default function Hero() {
                 <br className="hidden md:block" /> pour vos flux au{" "}
                 <span className="relative inline-block">
                   Burkina Faso
-                  <svg className="absolute -bottom-1.5 left-0 w-full h-2.5 text-secky-cyan-400" viewBox="0 0 200 8" fill="none" preserveAspectRatio="none">
-                    <path d="M2 6C50 2 150 2 198 6" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+                  <svg
+                    className="absolute -bottom-1.5 left-0 w-full h-2.5 text-secky-cyan-400"
+                    viewBox="0 0 200 8"
+                    fill="none"
+                    preserveAspectRatio="none"
+                  >
+                    <path
+                      d="M2 6C50 2 150 2 198 6"
+                      stroke="currentColor"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                    />
                   </svg>
                 </span>
                 .
@@ -60,7 +91,9 @@ export default function Hero() {
             <Reveal delay={140}>
               <p className="mt-6 text-base md:text-lg text-ink/70 max-w-2xl leading-relaxed">
                 SeckyPay orchestre, intègre et distribue vos API de paiement.
-                Encaissement (<strong className="text-secky-blue-900">Collect</strong>), décaissement (<strong className="text-secky-blue-900">Payout</strong>) et retraits marchands via un point d&apos;intégration unique — sans abonnement.
+                Encaissement (<strong className="text-secky-blue-900">Collect</strong>),
+                décaissement (<strong className="text-secky-blue-900">Payout</strong>) et
+                retraits marchands via un point d&apos;intégration unique — sans abonnement.
               </p>
             </Reveal>
 
@@ -96,28 +129,61 @@ export default function Hero() {
               </div>
             </Reveal>
 
+            {/* Logos opérateurs réels */}
             <Reveal delay={340}>
-              <div className="mt-7 rounded-2xl border border-secky-blue-100 bg-white/85 backdrop-blur p-3">
-                <div className="text-[10px] font-bold tracking-widest text-ink/45 uppercase mb-2 px-1">
-                  Couverture réseaux — lancement progressif
+              <div className="mt-7 rounded-2xl border border-secky-blue-100 bg-white/90 backdrop-blur p-4">
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <div className="text-[10px] font-bold tracking-widest text-ink/45 uppercase">
+                    Réseaux intégrés — Burkina Faso
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-ink/45">
+                    <Clock size={11} /> Wave : 2027
+                  </span>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  {OPERATORS_PREVIEW.map((op) => (
-                    <span
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  {OPERATORS.map((op) => (
+                    <div
                       key={op.name}
-                      className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-lg border ${op.tone}`}
+                      className={`rounded-xl border p-2.5 flex flex-col gap-2 bg-white ${
+                        op.live
+                          ? "border-secky-blue-100"
+                          : "border-amber-200/70 bg-amber-50/30"
+                      }`}
                     >
-                      <span className="w-1.5 h-1.5 rounded-full bg-current opacity-70" />
-                      {op.name}
-                      <span className="opacity-70 font-normal">· {op.status}</span>
-                    </span>
+                      <div className="h-10 w-full rounded-lg bg-white border border-secky-blue-100/70 flex items-center justify-center px-2 overflow-hidden">
+                        <img
+                          src={op.logo}
+                          alt={op.name}
+                          className="max-h-8 max-w-full object-contain"
+                        />
+                      </div>
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-[10px] font-bold text-secky-blue-900 truncate">
+                          {op.name.replace(" Money", "")}
+                        </span>
+                        <span
+                          className={`inline-flex items-center gap-1 text-[9px] font-bold px-1.5 py-0.5 rounded ${
+                            op.live
+                              ? "bg-emerald-50 text-status-success"
+                              : "bg-amber-100/70 text-status-warning"
+                          }`}
+                        >
+                          <span
+                            className={`w-1 h-1 rounded-full ${
+                              op.live ? "bg-status-success" : "bg-status-warning"
+                            }`}
+                          />
+                          {op.status}
+                        </span>
+                      </div>
+                    </div>
                   ))}
                 </div>
               </div>
             </Reveal>
           </div>
 
-          {/* Colonne visuel API */}
+          {/* Colonne visuel image */}
           <div className="lg:col-span-5 relative">
             <Reveal delay={180}>
               <div className="relative">
@@ -129,21 +195,69 @@ export default function Hero() {
                     <CheckCircle2 size={16} className="text-status-success" />
                   </div>
                   <div>
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-ink/45">Webhook vérifié</div>
-                    <div className="text-xs font-bold text-secky-blue-900">payment.confirmed · 200 OK</div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-ink/45">
+                      3 réseaux intégrés
+                    </div>
+                    <div className="text-xs font-bold text-secky-blue-900">
+                      Orange · Moov · Telecel
+                    </div>
                   </div>
                 </div>
 
-                <ApiTerminal />
+                {/* Image principale cadre arrondi */}
+                <div className="relative overflow-hidden rounded-3xl border border-secky-blue-100 bg-secky-blue-900 shadow-[0_30px_80px_-30px_rgba(11,31,90,0.38)]">
+                  <div className="relative h-[460px] sm:h-[520px] w-full">
+                    <img
+                      src={HERO_IMAGE}
+                      alt="Infrastructure de paiement SeckyPay au Burkina Faso"
+                      className="absolute inset-0 w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-secky-blue-900/85 via-secky-blue-900/20 to-secky-blue-900/10" />
+
+                    {/* Overlay haut droite */}
+                    <div className="absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-white/90 backdrop-blur px-3 py-1.5 text-[11px] font-bold text-secky-blue-900 shadow-md">
+                      <Sparkles size={13} className="text-secky-blue-600" />
+                      One API · Multiple Networks
+                    </div>
+
+                    {/* Overlay bas */}
+                    <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-3">
+                      <div className="rounded-2xl bg-white/95 backdrop-blur border border-white/60 px-4 py-3 shadow-xl">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-ink/45">
+                          Flux couverts
+                        </div>
+                        <div className="mt-1 flex items-center gap-1.5 text-xs font-bold text-secky-blue-900">
+                          <span>Collect</span>
+                          <span className="text-ink/30">·</span>
+                          <span>Payout</span>
+                          <span className="text-ink/30">·</span>
+                          <span>Withdrawal</span>
+                        </div>
+                      </div>
+                      <div className="rounded-2xl bg-secky-blue-900/90 backdrop-blur border border-white/15 px-4 py-3 shadow-xl text-white hidden sm:block">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-secky-cyan-400">
+                          Statut serveur
+                        </div>
+                        <div className="mt-0.5 text-xs font-bold">
+                          payment.confirmed · 200 OK
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
 
                 {/* Carte flottante bas */}
-                <div className="animate-float-delayed absolute -bottom-6 -right-3 z-20 hidden sm:flex items-center gap-3 rounded-xl border border-secky-blue-100 bg-white/95 backdrop-blur px-4 py-3 shadow-xl">
-                  <div className="w-8 h-8 rounded-lg bg-secky-blue-50 border border-secky-blue-100 flex items-center justify-center">
-                    <Sparkles size={15} className="text-secky-blue-600" />
+                <div className="animate-float-delayed absolute -bottom-6 -right-3 z-20 hidden sm:flex items-center gap-3 rounded-xl border border-amber-200/70 bg-white/95 backdrop-blur px-4 py-3 shadow-xl">
+                  <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200/60 flex items-center justify-center">
+                    <Clock size={15} className="text-status-warning" />
                   </div>
                   <div>
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-ink/45">Routage intelligent</div>
-                    <div className="text-xs font-bold text-secky-blue-900">Bascule contrôlée · Multi-connecteurs</div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-ink/45">
+                      Prochaine ouverture
+                    </div>
+                    <div className="text-xs font-bold text-secky-blue-900">
+                      Wave · Prévu en 2027
+                    </div>
                   </div>
                 </div>
               </div>

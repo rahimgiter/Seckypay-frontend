@@ -1,4 +1,13 @@
-import { ShieldCheck, KeyRound, Webhook, Server, Code2, Terminal, Layers, ArrowRight } from "lucide-react";
+import {
+  ShieldCheck,
+  KeyRound,
+  Webhook,
+  Server,
+  Code2,
+  Terminal,
+  Layers,
+  ArrowRight,
+} from "lucide-react";
 import Link from "next/link";
 import { Reveal } from "./Reveal";
 import { SpotlightCard } from "./SpotlightCard";
@@ -27,15 +36,42 @@ const POINTS = [
 ];
 
 const INTEGRATIONS = [
-  { name: "REST / cURL", lang: "HTTP · JSON", badge: "Sandbox", cmd: "POST /v1/collect", stable: true },
-  { name: "TypeScript / Next.js", lang: "Node 20+ · React 19", badge: "Bêta", cmd: "npm i @seckypay/sdk", stable: false },
-  { name: "PHP / Laravel", lang: "PHP 8.2+ · Laravel 11+", badge: "Bêta", cmd: "composer require seckypay/sdk", stable: false },
-  { name: "Python", lang: "Python 3.11+", badge: "Bêta", cmd: "pip install seckypay", stable: false },
+  {
+    name: "REST / cURL",
+    lang: "HTTP · JSON",
+    badge: "Sandbox",
+    cmd: "POST /v1/collect",
+    stable: true,
+  },
+  {
+    name: "TypeScript / Next.js",
+    lang: "Node 20+ · React 19",
+    badge: "Bêta",
+    cmd: "npm i @seckypay/sdk",
+    stable: false,
+  },
+  {
+    name: "PHP / Laravel",
+    lang: "PHP 8.2+ · Laravel 11+",
+    badge: "Bêta",
+    cmd: "composer require seckypay/sdk",
+    stable: false,
+  },
+  {
+    name: "Python",
+    lang: "Python 3.11+",
+    badge: "Bêta",
+    cmd: "pip install seckypay",
+    stable: false,
+  },
 ];
 
 export default function DevSection() {
   return (
-    <section id="dev" className="px-5 md:px-6 py-16 md:py-24 bg-secky-blue-900 text-white relative overflow-hidden">
+    <section
+      id="dev"
+      className="px-5 md:px-6 py-16 md:py-24 bg-secky-blue-900 text-white relative overflow-hidden"
+    >
       <div className="absolute inset-0 bg-dark-grid opacity-70 pointer-events-none" />
       <div className="absolute -top-24 right-1/4 w-[420px] h-[420px] rounded-full bg-secky-cyan-400/15 blur-3xl pointer-events-none" />
 
@@ -89,12 +125,32 @@ export default function DevSection() {
           <div className="lg:col-span-7">
             <Reveal delay={100}>
               <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-5 md:p-6">
-                <div className="flex items-center justify-between gap-4 mb-5">
+                {/* Image développeur */}
+                <div className="relative h-44 md:h-52 rounded-2xl overflow-hidden border border-white/10 mb-5">
+                  <img
+                    src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=900&auto=format&fit=crop"
+                    alt="Espace développeur SeckyPay"
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#08142B]/90 via-[#08142B]/30 to-transparent" />
+                  <div className="absolute left-4 bottom-3 flex items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-secky-blue-600 px-3 py-1 text-[10px] font-bold text-white">
+                      <Terminal size={12} /> Sandbox prête en 5 min
+                    </span>
+                    <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur border border-white/20 px-3 py-1 text-[10px] font-semibold text-white/80">
+                      API REST · Webhooks · Logs
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-4 mb-4">
                   <div>
                     <div className="text-xs font-bold uppercase tracking-widest text-secky-cyan-400">
                       Intégrations &amp; Starters
                     </div>
-                    <h3 className="text-lg font-bold mt-1">Un écosystème progressif</h3>
+                    <h3 className="text-lg font-bold mt-1">
+                      Un écosystème progressif
+                    </h3>
                   </div>
                   <span className="text-[11px] px-2.5 py-1 rounded-full bg-white/10 text-white/75 border border-white/15 whitespace-nowrap">
                     Roadmap SDK
@@ -107,8 +163,12 @@ export default function DevSection() {
                       <SpotlightCard className="!bg-[#0A193B] !border-white/10 p-4 h-full">
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <div className="text-sm font-bold text-white">{item.name}</div>
-                            <div className="text-[11px] text-white/50 mt-0.5">{item.lang}</div>
+                            <div className="text-sm font-bold text-white">
+                              {item.name}
+                            </div>
+                            <div className="text-[11px] text-white/50 mt-0.5">
+                              {item.lang}
+                            </div>
                           </div>
                           <span
                             className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${
@@ -134,7 +194,10 @@ export default function DevSection() {
                     <Layers size={14} className="text-secky-cyan-400" />
                     API REST native disponible dès la Sandbox
                   </span>
-                  <Link href="/aide" className="text-secky-cyan-400 hover:underline font-semibold">
+                  <Link
+                    href="/aide"
+                    className="text-secky-cyan-400 hover:underline font-semibold"
+                  >
                     Voir les endpoints →
                   </Link>
                 </div>

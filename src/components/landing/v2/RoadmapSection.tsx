@@ -11,18 +11,11 @@ const ITEMS = [
     icon: CheckCircle2,
   },
   {
-    title: "Orange Money & Moov Money BF",
-    desc: "Intégration prioritaire au Burkina Faso, validation technique et opérationnelle.",
-    status: "DÉPLOIEMENT",
-    tone: "bg-secky-blue-50 text-secky-blue-800 border-secky-blue-100",
-    icon: Hammer,
-  },
-  {
-    title: "Telecel Money BF",
-    desc: "Contractualisation et tests en cours avant activation progressive.",
-    status: "CONTRACTUALISATION",
-    tone: "bg-amber-50 text-status-warning border-amber-200/60",
-    icon: Clock,
+    title: "Orange, Moov & Telecel BF",
+    desc: "Encaissement et décaissement opérationnels au Burkina Faso.",
+    status: "INTÉGRÉ · LIVE",
+    tone: "bg-emerald-50 text-status-success border-emerald-200/60",
+    icon: CheckCircle2,
   },
   {
     title: "Wave",
@@ -39,17 +32,27 @@ const ITEMS = [
     icon: Clock,
   },
   {
-    title: "SDKs & Outils avancés",
+    title: "SDKs & Outils développeurs",
     desc: "SDK TypeScript, PHP/Laravel, Python, outils de rapprochement et exports.",
     status: "BÊTA",
     tone: "bg-purple-50 text-status-info border-purple-200/60",
     icon: Vote,
   },
+  {
+    title: "Console & Rapprochement",
+    desc: "Suivi des transactions, exports, relevés et réconciliation.",
+    status: "DÉPLOIEMENT",
+    tone: "bg-secky-blue-50 text-secky-blue-800 border-secky-blue-100",
+    icon: Hammer,
+  },
 ];
 
 export default function RoadmapSection() {
   return (
-    <section id="roadmap" className="px-5 md:px-6 py-16 md:py-24 bg-white border-y border-secky-blue-100">
+    <section
+      id="roadmap"
+      className="px-5 md:px-6 py-16 md:py-24 bg-white border-y border-secky-blue-100"
+    >
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <Reveal>
@@ -84,12 +87,18 @@ export default function RoadmapSection() {
                   <div className="w-10 h-10 rounded-xl bg-secky-blue-50 border border-secky-blue-100 flex items-center justify-center">
                     <it.icon size={18} className="text-secky-blue-600" />
                   </div>
-                  <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full border ${it.tone}`}>
+                  <span
+                    className={`text-[10px] font-bold px-2.5 py-1 rounded-full border ${it.tone}`}
+                  >
                     {it.status}
                   </span>
                 </div>
-                <h3 className="mt-4 text-base font-bold text-secky-blue-900">{it.title}</h3>
-                <p className="mt-2 text-sm text-ink/70 leading-relaxed flex-1">{it.desc}</p>
+                <h3 className="mt-4 text-base font-bold text-secky-blue-900">
+                  {it.title}
+                </h3>
+                <p className="mt-2 text-sm text-ink/70 leading-relaxed flex-1">
+                  {it.desc}
+                </p>
               </article>
             </Reveal>
           ))}
