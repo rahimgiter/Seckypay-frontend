@@ -6,7 +6,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* ── Charte CDC V2.0 ─────────────────────────────────── */
+  /* â”€â”€ Charte CDC V2.0 â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   --color-secky-blue-900: var(--brand-900, #0B1F5A);
   --color-secky-blue-800: var(--brand-700, #193F92);
   --color-secky-blue-600: var(--brand-600, #0049F5);
@@ -182,4 +182,9 @@
   @media (prefers-reduced-motion: reduce) {
     .animate-float, .animate-float-delayed, .animate-marquee, .animate-ping-slow { animation: none !important; }
   }
+}
+
+/* Fix navbar overlap sur les ancres */
+html {
+  scroll-padding-top: 6rem;
 }

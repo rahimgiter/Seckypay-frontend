@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowUpRight, ShieldCheck } from "lucide-react";
 import { Reveal } from "./Reveal";
 import AfricaMap, { type MapView } from "./AfricaMap";
@@ -22,8 +22,18 @@ export default function Networks() {
   const [hovered, setHovered] = useState<string | null>(null);
   const active = hovered ?? selected;
 
+  // Sur mobile, cadrer par défaut sur l'Afrique de l'Ouest (zones utiles)
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches) {
+      setView("west");
+    }
+  }, []);
+
   return (
-    <section id="couverture" className="px-4 sm:px-5 md:px-6 py-14 sm:py-20 md:py-28">
+    <section
+      id="couverture"
+      className="scroll-mt-24 px-4 sm:px-5 md:px-6 py-14 sm:py-20 md:py-28"
+    >
       <div className="max-w-7xl mx-auto">
         <Reveal>
           <div className="grid lg:grid-cols-12 gap-4 md:gap-6 lg:gap-12 items-end">
@@ -63,7 +73,7 @@ export default function Networks() {
                       type="button"
                       aria-pressed={view === v.id}
                       onClick={() => setView(v.id)}
-                      className={`rounded-md sm:rounded-lg px-2.5 py-2 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secky-blue-600 ${
+                      className={`rounded-md sm:rounded-lg px-3 py-2.5 sm:px-3 sm:py-1.5 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-secky-blue-600 ${
                         view === v.id
                           ? "bg-white text-secky-blue-900 shadow-sm"
                           : "text-ink/60 hover:text-secky-blue-900"
@@ -112,7 +122,7 @@ export default function Networks() {
           <div className="lg:col-span-6 flex flex-col gap-4 sm:gap-5 md:gap-6">
             <Reveal delay={140}>
               <div className="rounded-2xl sm:rounded-3xl border border-secky-blue-100 bg-white overflow-hidden">
-                <div className="flex items-baseline justify-between px-3 sm:px-5 pt-3.5 sm:pt-5 pb-2.5 sm:pb-3">
+                <div className="flex items-baseline justify-between px-3.5 sm:px-5 pt-3.5 sm:pt-5 pb-2.5 sm:pb-3">
                   <h3 className="text-[13px] sm:text-sm font-semibold text-secky-blue-900">
                     Réseaux de paiement
                   </h3>
@@ -122,16 +132,22 @@ export default function Networks() {
                   {OPERATORS.map((op) => (
                     <li
                       key={op.name}
-                      className="flex items-center gap-2.5 sm:gap-4 px-3 sm:px-5 py-2.5 sm:py-3.5"
+                      className="flex items-center gap-3 sm:gap-4 px-3.5 sm:px-5 py-3 sm:py-3.5"
                     >
-                      <div className="h-9 w-16 sm:h-10 sm:w-20 shrink-0 rounded-lg border border-secky-blue-100 bg-white flex items-center justify-center px-1.5 sm:px-2 overflow-hidden">
-                        <img src={op.logo} alt="" className="max-h-6 sm:max-h-7 max-w-full object-contain" />
+                      <div className="h-11 w-20 sm:h-12 sm:w-24 shrink-0 rounded-lg border border-secky-blue-100 bg-white flex items-center justify-center p-1 overflow-hidden">
+                        <img
+                          src={op.logo}
+                          alt=""
+                          className="max-h-full max-w-full object-contain"
+                        />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="text-[13px] sm:text-sm font-semibold text-secky-blue-900">
+                        <div className="text-sm font-semibold text-secky-blue-900">
                           {op.name}
                         </div>
-                        <div className="text-[11px] sm:text-xs text-ink/55 truncate">{op.note}</div>
+                        <div className="hidden sm:block text-xs text-ink/55 truncate mt-0.5">
+                          {op.note}
+                        </div>
                       </div>
                       <span
                         className={`shrink-0 inline-flex items-center gap-1 sm:gap-1.5 rounded-full border px-2 sm:px-2.5 py-0.5 sm:py-1 text-[10px] sm:text-[11px] font-semibold ${
@@ -155,7 +171,7 @@ export default function Networks() {
 
             <Reveal delay={200} className="flex-1">
               <div className="h-full rounded-2xl sm:rounded-3xl border border-secky-blue-100 bg-white overflow-hidden">
-                <div className="px-3 sm:px-5 pt-3.5 sm:pt-5 pb-2.5 sm:pb-3">
+                <div className="px-3.5 sm:px-5 pt-3.5 sm:pt-5 pb-2.5 sm:pb-3">
                   <h3 className="text-[13px] sm:text-sm font-semibold text-secky-blue-900">
                     Feuille de route régionale
                   </h3>
@@ -173,7 +189,7 @@ export default function Networks() {
                           onMouseLeave={() => setHovered(null)}
                           onFocus={() => setHovered(c.code)}
                           onBlur={() => setHovered(null)}
-                          className={`w-full text-left px-3 sm:px-5 py-2.5 sm:py-3 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-secky-blue-600 ${
+                          className={`w-full text-left px-3.5 sm:px-5 py-3 sm:py-3 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-secky-blue-600 ${
                             isSel ? "bg-secky-blue-50/70" : "hover:bg-secky-blue-50/40"
                           }`}
                         >
@@ -198,7 +214,10 @@ export default function Networks() {
                           </div>
                           {isSel && (
                             <p className="mt-2 pl-10 sm:pl-12 text-[11px] sm:text-xs leading-relaxed text-ink/65">
-                              <span className="font-semibold text-secky-blue-900">Hub : {c.hub}.</span> {c.note}
+                              <span className="font-semibold text-secky-blue-900">
+                                Hub : {c.hub}.
+                              </span>{" "}
+                              {c.note}
                             </p>
                           )}
                         </button>
@@ -220,9 +239,10 @@ export default function Networks() {
             </p>
             <a
               href="#roadmap"
-              className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12px] sm:text-sm font-semibold text-secky-blue-600 hover:text-secky-blue-800 pl-8 sm:pl-0"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12px] sm:text-sm font-semibold text-secky-blue-600 hover:text-secky-blue-800"
             >
-              Voir la roadmap <ArrowUpRight size={14} className="sm:hidden" />
+              Voir la roadmap
+              <ArrowUpRight size={14} className="sm:hidden" />
               <ArrowUpRight size={15} className="hidden sm:inline" />
             </a>
           </div>
