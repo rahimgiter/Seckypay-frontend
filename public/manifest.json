@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "SeckyPay",
   "short_name": "SeckyPay",
   "description": "Encaissez et gérez vos paiements mobiles en Afrique de l'Ouest.",
@@ -7,7 +7,7 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#FFFFFF",
-  "theme_color": "#105BAE",
+  "theme_color": "#0049F5",
   "lang": "fr",
   "categories": ["finance", "business"],
   "icons": [
