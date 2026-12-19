@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Receipt, Wallet, Lock, LogOut, PieChart, Bell, Users, Palette, FileText, TrendingUp, Settings, HelpCircle, User, Building2, ArrowUpRight, Send, CreditCard } from "lucide-react";
+import { Home, Receipt, Key, Webhook, FileText, Code2, PieChart, TrendingUp, FileCheck, Users, Bell, Settings, Palette, HelpCircle, User, LogOut } from "lucide-react";
 import BrandAvatar from "./BrandAvatar";
 import { useBrand } from "@/contexts/BrandContext";
 
@@ -9,27 +9,26 @@ export default function Sidebar() {
   const pathname = usePathname();
   const { branding } = useBrand();
 
-  const mainMenu = [
+  const operationsMenu = [
     { name: "Tableau de bord", href: "/dashboard", icon: Home },
-    { name: "Encaisser", href: "/encaisser", icon: Wallet },
-    { name: "Envoyer", href: "/envoyer", icon: Send },
     { name: "Transactions", href: "/transactions", icon: Receipt },
-    { name: "Clôture", href: "/cloture", icon: Lock },
+    { name: "API Keys", href: "/api-keys", icon: Key },
+    { name: "Webhooks", href: "/webhooks", icon: Webhook },
+    { name: "Logs API", href: "/logs", icon: FileText },
+    { name: "Playground", href: "/playground", icon: Code2 },
   ];
 
   const businessMenu = [
-    { name: "Comptes", href: "/comptes", icon: CreditCard },
-    { name: "Bénéficiaires", href: "/beneficiaires", icon: User },
     { name: "Finances", href: "/finances", icon: PieChart },
-    { name: "Règlements", href: "/reglements", icon: TrendingUp },
-    { name: "Rapports", href: "/rapports", icon: FileText },
+    { name: "Rapports", href: "/rapports", icon: TrendingUp },
+    { name: "Conformit\u00e9", href: "/compliance", icon: FileCheck },
   ];
 
   const settingsMenu = [
-    { name: "Équipe", href: "/equipe", icon: Users },
+    { name: "\u00c9quipe", href: "/equipe", icon: Users },
     { name: "Ma Marque", href: "/marque", icon: Palette },
     { name: "Notifications", href: "/notifications", icon: Bell },
-    { name: "Paramètres", href: "/parametres", icon: Settings },
+    { name: "Param\u00e8tres", href: "/parametres", icon: Settings },
   ];
 
   const supportMenu = [
@@ -39,16 +38,9 @@ export default function Sidebar() {
 
   const renderLink = (item: any) => {
     const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href));
+    const cls = "flex items-center gap-3 px-4 py-2.5 rounded-xl font-semibold text-sm transition-all " + (isActive ? "bg-secky-blue-600 text-white shadow-md shadow-secky-blue-600/20" : "text-neutral-500 hover:bg-neutral-50 hover:text-secky-blue-900");
     return (
-      <Link
-        key={item.name}
-        href={item.href}
-        className={`flex items-center gap-3 px-4 py-2.5 rounded-xl font-semibold text-sm transition-all ${
-          isActive 
-            ? "bg-secky-blue-600 text-white shadow-md shadow-secky-blue-600/20" 
-            : "text-neutral-500 hover:bg-neutral-50 hover:text-secky-blue-900"
-        }`}
-      >
+      <Link key={item.name} href={item.href} className={cls}>
         <item.icon size={20} strokeWidth={isActive ? 2.5 : 2} />
         {item.name}
       </Link>
@@ -64,8 +56,8 @@ export default function Sidebar() {
 
       <div className="flex-1 overflow-y-auto py-4 px-3 space-y-6">
         <div>
-          <p className="px-4 mb-2 text-[10px] font-bold text-neutral-400 uppercase tracking-wider">Opérations</p>
-          <div className="space-y-1">{mainMenu.map(renderLink)}</div>
+          <p className="px-4 mb-2 text-[10px] font-bold text-neutral-400 uppercase tracking-wider">{"Op\u00e9rations API"}</p>
+          <div className="space-y-1">{operationsMenu.map(renderLink)}</div>
         </div>
         <div>
           <p className="px-4 mb-2 text-[10px] font-bold text-neutral-400 uppercase tracking-wider">Business</p>
@@ -91,7 +83,7 @@ export default function Sidebar() {
         </Link>
         <Link href="/login" className="mt-2 flex items-center gap-3 px-3 py-2 rounded-xl font-semibold text-xs text-neutral-500 hover:bg-red-50 hover:text-status-error transition-all">
           <LogOut size={16} />
-          Déconnexion
+          {"D\u00e9connexion"}
         </Link>
       </div>
     </aside>
