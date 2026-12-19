@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useEffect, Suspense } from "react";
 import { Bell, ArrowUpRight, ArrowDownLeft, Wallet, Receipt, Lock, PieChart, MoreHorizontal, Loader2, Monitor, RefreshCw, TrendingUp, TrendingDown, Coins, ArrowRightLeft, AlertTriangle } from "lucide-react";
@@ -256,7 +256,7 @@ export default function Dashboard() {
               {stats?.byOperator?.map((op: any) => (
                 <div key={op.operator} className="flex items-center justify-between p-3 rounded-xl bg-neutral-50">
                   <div className="flex items-center gap-3">
-                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold text-xs ${op.operator === "Orange Money" ? "bg-[#FF7900]" : op.operator === "Wave" ? "bg-[#1DC3F3]" : "bg-[#0066B3]"}`}>
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold text-xs ${op.operator === "Orange Money" ? "bg-[#FF7900]" : op.operator === "Telecel Money" ? "bg-[#E30613]" : op.operator === "Wave" ? "bg-[#1DC3F3]" : "bg-[#0066B3]"}`}>
                       {op.operator.substring(0, 2).toUpperCase()}
                     </div>
                     <div>
