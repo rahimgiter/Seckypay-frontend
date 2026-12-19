@@ -97,7 +97,7 @@ export default function Dashboard() {
                   Écart de {formatAmount(stats.cashRegister.gap)} FCFA sur la clôture. Vérifiez les opérations non enregistrées.
                 </p>
               </div>
-              <Link href="/cloture" className="text-xs font-bold text-orange-900 hover:underline shrink-0">Voir</Link>
+              <Link href="/logs" className="text-xs font-bold text-orange-900 hover:underline shrink-0">Voir</Link>
             </div>
           )}
 
@@ -202,10 +202,10 @@ export default function Dashboard() {
                   </div>
                   
                   <div className="hidden md:flex flex-col gap-2 shrink-0">
-                    <Link href="/encaisser" className="bg-white text-secky-blue-900 h-11 px-5 rounded-2xl font-bold text-sm flex items-center justify-center active:scale-95 transition-transform shadow-[0_8px_16px_rgba(0,0,0,0.2)]">
+                    <Link href="/api-keys" className="bg-white text-secky-blue-900 h-11 px-5 rounded-2xl font-bold text-sm flex items-center justify-center active:scale-95 transition-transform shadow-[0_8px_16px_rgba(0,0,0,0.2)]">
                       Encaisser
                     </Link>
-                    <Link href="/envoyer" className="bg-white/10 backdrop-blur-md border border-white/20 text-white h-11 px-5 rounded-2xl font-bold text-sm flex items-center justify-center active:scale-95 transition-transform hover:bg-white/20">
+                    <Link href="/webhooks" className="bg-white/10 backdrop-blur-md border border-white/20 text-white h-11 px-5 rounded-2xl font-bold text-sm flex items-center justify-center active:scale-95 transition-transform hover:bg-white/20">
                       Envoyer
                     </Link>
                   </div>
@@ -243,8 +243,8 @@ export default function Dashboard() {
                 )}
               </div>
 
-              <Link href="/cloture" className="mt-4 w-full h-10 bg-neutral-50 hover:bg-neutral-100 text-secky-blue-900 font-bold text-xs rounded-xl flex items-center justify-center transition-colors">
-                {stats?.cashRegister?.status === "closed" ? "Voir la clôture" : "Clôturer la journée"}
+              <Link href="/logs" className="mt-4 w-full h-10 bg-neutral-50 hover:bg-neutral-100 text-secky-blue-900 font-bold text-xs rounded-xl flex items-center justify-center transition-colors">
+                {stats?.cashRegister?.status === "closed" ? "Voir les logs" : "Journal API"}
               </Link>
             </div>
           </div>
@@ -277,21 +277,21 @@ export default function Dashboard() {
           <div>
             <h3 className="text-lg font-bold text-secky-blue-900 mb-4">Actions rapides</h3>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-              <Link href="/encaisser" className="card-3d p-4 md:p-5 rounded-2xl flex flex-col md:flex-row items-start md:items-center gap-3 hover:-translate-y-1 transition-transform cursor-pointer">
+              <Link href="/api-keys" className="card-3d p-4 md:p-5 rounded-2xl flex flex-col md:flex-row items-start md:items-center gap-3 hover:-translate-y-1 transition-transform cursor-pointer">
                 <div className="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-blue-50 flex items-center justify-center text-secky-blue-600 shrink-0"><Wallet size={20} /></div>
-                <div><p className="font-bold text-secky-blue-900 text-sm">Encaisser</p><p className="text-[10px] md:text-xs text-neutral-500">Créer un lien</p></div>
+                <div><p className="font-bold text-secky-blue-900 text-sm">API Keys</p><p className="text-[10px] md:text-xs text-neutral-500">Créer un lien</p></div>
               </Link>
-              <Link href="/envoyer" className="card-3d p-4 md:p-5 rounded-2xl flex flex-col md:flex-row items-start md:items-center gap-3 hover:-translate-y-1 transition-transform cursor-pointer">
+              <Link href="/webhooks" className="card-3d p-4 md:p-5 rounded-2xl flex flex-col md:flex-row items-start md:items-center gap-3 hover:-translate-y-1 transition-transform cursor-pointer">
                 <div className="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-red-50 flex items-center justify-center text-status-error shrink-0"><ArrowUpRight size={20} /></div>
-                <div><p className="font-bold text-secky-blue-900 text-sm">Envoyer</p><p className="text-[10px] md:text-xs text-neutral-500">Transfert</p></div>
+                <div><p className="font-bold text-secky-blue-900 text-sm">Webhooks</p><p className="text-[10px] md:text-xs text-neutral-500">Transfert</p></div>
               </Link>
               <Link href="/transactions" className="card-3d p-4 md:p-5 rounded-2xl flex flex-col md:flex-row items-start md:items-center gap-3 hover:-translate-y-1 transition-transform cursor-pointer">
                 <div className="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-purple-50 flex items-center justify-center text-purple-500 shrink-0"><Receipt size={20} /></div>
                 <div><p className="font-bold text-secky-blue-900 text-sm">Transactions</p><p className="text-[10px] md:text-xs text-neutral-500">Historique</p></div>
               </Link>
-              <Link href="/cloture" className="card-3d p-4 md:p-5 rounded-2xl flex flex-col md:flex-row items-start md:items-center gap-3 hover:-translate-y-1 transition-transform cursor-pointer">
+              <Link href="/logs" className="card-3d p-4 md:p-5 rounded-2xl flex flex-col md:flex-row items-start md:items-center gap-3 hover:-translate-y-1 transition-transform cursor-pointer">
                 <div className="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-orange-50 flex items-center justify-center text-orange-500 shrink-0"><Lock size={20} /></div>
-                <div><p className="font-bold text-secky-blue-900 text-sm">Clôture</p><p className="text-[10px] md:text-xs text-neutral-500">Fermer</p></div>
+                <div><p className="font-bold text-secky-blue-900 text-sm">Logs API</p><p className="text-[10px] md:text-xs text-neutral-500">Fermer</p></div>
               </Link>
             </div>
           </div>
