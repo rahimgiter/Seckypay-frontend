@@ -14,25 +14,31 @@ const OPERATORS = [
   {
     name: "Orange Money",
     logo: "/logos/operators/logo_orange.jpg",
-    status: "Intégré · BF",
+    status: "Live",
     live: true,
   },
   {
     name: "Moov Money",
     logo: "/logos/operators/logo_moov.png",
-    status: "Intégré · BF",
+    status: "Live",
     live: true,
   },
   {
     name: "Telecel Money",
     logo: "/logos/operators/logo_telecel.jpg",
-    status: "Intégré · BF",
+    status: "Live",
     live: true,
   },
   {
     name: "Wave",
     logo: "/logos/operators/logo_wave.png",
     status: "Prévu 2027",
+    live: false,
+  },
+  {
+    name: "Carte",
+    logo: "/logos/operators/logo_cards.svg",
+    status: "En cours",
     live: false,
   },
 ];
@@ -234,7 +240,7 @@ export default function Hero() {
                           <span>Withdrawal</span>
                         </div>
                       </div>
-                      <div className="rounded-2xl bg-secky-blue-900/90 backdrop-blur border border-white/15 px-4 py-3 shadow-xl text-white hidden sm:block">
+                      <div className="rounded-2xl bg-secky-blue-900/90 backdrop-blur border border-white/15 px-4 py-3 shadow-xl text-white hidden">
                         <div className="text-[10px] font-bold uppercase tracking-wider text-secky-cyan-400">
                           Statut serveur
                         </div>
