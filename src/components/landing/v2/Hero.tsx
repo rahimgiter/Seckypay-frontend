@@ -137,10 +137,10 @@ export default function Hero() {
                     Réseaux intégrés — Burkina Faso
                   </div>
                   <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-ink/45">
-                    <Clock size={11} /> Wave : 2027
+                    <Clock size={11} /> Wave 2027 / Cartes en cours
                   </span>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
                   {OPERATORS.map((op) => (
                     <div
                       key={op.name}

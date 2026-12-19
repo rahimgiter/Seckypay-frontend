@@ -31,6 +31,7 @@ function ParametresContent() {
     { name: "Orange Money", code: "orange", active: true },
     { name: "Moov Money", code: "moov", active: true },
     { name: "Telecel Money", code: "telecel", active: true },
+    { name: "Carte bancaire", code: "cards", active: false }, 
     { name: "Wave", code: "wave", active: false },
   ]);
 
@@ -145,13 +146,13 @@ function ParametresContent() {
               {operators.map((op) => (
                 <div key={op.code} className="p-5 flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold text-xs shadow-sm ${op.code === "orange" ? "bg-[#FF7900]" : op.code === "moov" ? "bg-[#0066B3]" : op.code === "telecel" ? "bg-[#E30613]" : "bg-[#1DC3F3]"}`}>
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold text-xs shadow-sm ${op.code === "orange" ? "bg-[#FF7900]" : op.code === "moov" ? "bg-[#0066B3]" : op.code === "telecel" ? "bg-[#E30613]" : op.code === "cards" ? "bg-[#1A1F71]" : "bg-[#1DC3F3]"}`}>
                       {op.name.substring(0, 2).toUpperCase()}
                     </div>
                     <div>
                       <p className="font-bold text-sm text-secky-blue-900">{op.name}</p>
                       <p className={`text-[10px] font-bold uppercase tracking-wider ${op.active ? "text-status-success" : "text-neutral-400"}`}>
-                        {op.active ? "● Actif" : "○ Inactif"}
+                        {op.active ? "● Actif" : op.code === "wave" ? "○ Pr\u00e9vu 2027" : op.code === "cards" ? "○ En cours" : "○ Inactif"}
                       </p>
                     </div>
                   </div>

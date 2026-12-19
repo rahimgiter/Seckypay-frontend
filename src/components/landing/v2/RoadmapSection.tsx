@@ -45,6 +45,13 @@ const ITEMS = [
     tone: "bg-secky-blue-50 text-secky-blue-800 border-secky-blue-100",
     icon: Hammer,
   },
+  {
+    title: "Cartes bancaires",
+    desc: "Acceptation Visa et Mastercard via un acquereur partenaire agree.",
+    status: "EN COURS",
+    tone: "bg-amber-50 text-status-warning border-amber-200/60",
+    icon: Clock,
+  },
 ];
 
 export default function RoadmapSection() {
