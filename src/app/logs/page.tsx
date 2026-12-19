@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, FileText, Search, Filter, Loader2, AlertTriangle, CheckCircle2, XCircle, Clock } from "lucide-react";
 import Sidebar from "@/components/Sidebar";
@@ -18,10 +19,11 @@ type Log = {
   createdAt: string;
 };
 
-export default function LogsPage() {
+function LogsContent() {
+  const searchParams = useSearchParams();
   const [logs, setLogs] = useState<Log[]>([]);
   const [loading, setLoading] = useState(true);
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(searchParams.get("q") || "");
   const [method, setMethod] = useState("all");
   const [env, setEnv] = useState("all");
   const [statusClass, setStatusClass] = useState("all");
@@ -179,5 +181,12 @@ export default function LogsPage() {
       </main>
       <BottomNav />
     </div>
+  );
+}
+export default function LogsPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-[#F8FAFC]"><Loader2 size={28} className="animate-spin text-secky-blue-600" /></div>}>
+      <LogsContent />
+    </Suspense>
   );
 }
