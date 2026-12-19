@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useState, Suspense } from "react";
 import Link from "next/link";
 import { ArrowLeft, HelpCircle, MessageCircle, Mail, ChevronDown, Send, CheckCircle2, BookOpen, LifeBuoy, Loader2 } from "lucide-react";
@@ -6,7 +6,7 @@ import Sidebar from "@/components/Sidebar";
 import BottomNav from "@/components/BottomNav";
 
 const faqs = [
-  { q: "Comment créer une demande de paiement ?", a: "Allez dans 'Encaisser', remplissez le montant et l'objet, puis cliquez sur 'Générer le lien'. Vous pourrez ensuite le partager avec votre client par WhatsApp, SMS ou tout autre moyen." },
+  { q: "Comment créer une demande de paiement ?", a: "Allez dans 'Encaisser', remplissez le montant et l'objet, puis cliquez sur 'Générer le lien'. Vous pourrez ensuite le partager avec votre client par email, WhatsApp ou tout autre moyen." },
   { q: "Quels sont les opérateurs supportés ?", a: "SeckyPay supporte actuellement Orange Money, Moov Money et Wave. D'autres opérateurs seront ajoutés prochainement." },
   { q: "Comment recevoir mon argent ?", a: "L'argent est versé directement sur votre compte marchand chez l'opérateur (Orange, Moov ou Wave). SeckyPay ne conserve jamais vos fonds." },
   { q: "Que faire si un client a payé mais que le statut reste 'En attente' ?", a: "Allez dans le détail de la transaction et cliquez sur 'Re-vérifier'. Notre système interroge l'opérateur pour obtenir le statut définitif. Si le problème persiste après 15 minutes, contactez le support." },

@@ -1,11 +1,11 @@
-﻿"use client";
+"use client";
 import { useState, Suspense } from "react";
 import { ArrowLeft, Building2, CreditCard, Shield, CheckCircle2, AlertCircle, Lock, Key, Smartphone, X, Loader2, Copy, Bell, Moon, Send, Info, Users, TrendingUp, Palette, FileText } from "lucide-react";
 import Link from "next/link";
 import Sidebar from "@/components/Sidebar";
 import BottomNav from "@/components/BottomNav";
 
-type Channel = "in_app" | "push" | "email" | "whatsapp";
+type Channel = "in_app" | "push" | "email";
 type Category = "payments" | "finance" | "team" | "brand" | "system" | "security";
 
 const categories: { id: Category; label: string; icon: any; locked?: boolean }[] = [
@@ -21,7 +21,6 @@ const channels: { id: Channel; label: string }[] = [
   { id: "in_app", label: "In-app" },
   { id: "push", label: "Push" },
   { id: "email", label: "Email" },
-  { id: "whatsapp", label: "WhatsApp" },
 ];
 
 function ParametresContent() {
@@ -36,12 +35,12 @@ function ParametresContent() {
 
   // Préférences notifications : matrice
   const [prefs, setPrefs] = useState<Record<Category, Record<Channel, boolean>>>({
-    payments: { in_app: true, push: true, email: false, whatsapp: true },
-    finance: { in_app: true, push: true, email: true, whatsapp: false },
-    team: { in_app: true, push: false, email: true, whatsapp: false },
-    brand: { in_app: true, push: false, email: true, whatsapp: false },
-    system: { in_app: true, push: false, email: false, whatsapp: false },
-    security: { in_app: true, push: true, email: true, whatsapp: true },
+    payments: { in_app: true, push: true, email: true },
+    finance: { in_app: true, push: true, email: true },
+    team: { in_app: true, push: false, email: true },
+    brand: { in_app: true, push: false, email: true },
+    system: { in_app: true, push: false, email: true },
+    security: { in_app: true, push: true, email: true },
   });
 
   // Heures calmes

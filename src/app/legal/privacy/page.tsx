@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
 export default function Privacy() {
@@ -23,14 +23,14 @@ export default function Privacy() {
             <p>Vos données sont utilisées pour :</p>
             <ul className="list-disc pl-5 mt-2 space-y-1">
               <li>Fournir le service d'encaissement et générer les reçus.</li>
-              <li>Assurer la sécurité de votre compte (vérification OTP).</li>
+              <li>Assurer la sécurité de votre compte (vérification par email).</li>
               <li>Respecter nos obligations légales et comptables (SYSCOHADA).</li>
             </ul>
           </section>
 
           <section>
             <h2 className="text-xl font-bold text-secky-blue-900 mb-3">3. Partage des données</h2>
-            <p>Vos données ne sont jamais vendues à des tiers. Elles sont partagées uniquement avec les opérateurs de paiement (Orange, Moov, Wave) dans le cadre strict de l'exécution des transactions, et avec nos prestataires techniques (hébergement, envoi de SMS).</p>
+            <p>Vos données ne sont jamais vendues à des tiers. Elles sont partagées uniquement avec les opérateurs de paiement (Orange, Moov, Wave) dans le cadre strict de l'exécution des transactions, et avec nos prestataires techniques (hébergement, envoi d'emails).</p>
           </section>
 
           <section>

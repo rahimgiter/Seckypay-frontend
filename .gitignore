@@ -47,3 +47,7 @@ _audit_*.txt
 _inspect_*.txt
 
 seckypay_landing_code.txt
+
+*.backup-*
+
+*.backup-*
