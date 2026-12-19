@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useState, useEffect, Suspense } from "react";
 import { ArrowLeft, Plus, CreditCard, CheckCircle2, Clock, Trash2, Star, X, Loader2, AlertTriangle } from "lucide-react";
 import Link from "next/link";
@@ -63,7 +63,7 @@ function ComptesContent() {
 
   const getOperatorColor = (op: string) => {
     if (op === "Orange Money") return "bg-[#FF7900]";
-    if (op === "Wave") return "bg-[#1DC3F3]";
+    if (op === "Telecel Money") return "bg-[#E30613]";
     return "bg-[#0066B3]";
   };
 
@@ -82,7 +82,7 @@ function ComptesContent() {
             </Link>
             <div>
               <h1 className="text-2xl font-extrabold text-secky-blue-900 tracking-tight">Mes comptes mobile money</h1>
-              <p className="text-sm text-neutral-500 font-medium mt-1">Déclarez vos comptes Orange, Wave et Moov.</p>
+              <p className="text-sm text-neutral-500 font-medium mt-1">Déclarez vos comptes Orange, Moov ou Telecel.</p>
             </div>
           </div>
           <button 
@@ -185,7 +185,7 @@ function ComptesContent() {
               <div>
                 <label className="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2">Opérateur</label>
                 <div className="grid grid-cols-3 gap-2">
-                  {["Orange Money", "Wave", "Moov Money"].map(op => (
+                  {["Orange Money", "Moov Money", "Telecel Money"].map(op => (
                     <button 
                       key={op}
                       type="button"

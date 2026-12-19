@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useState, useEffect, Suspense } from "react";
 import { ArrowLeft, Plus, User, X, Loader2, Phone, Send } from "lucide-react";
 import Link from "next/link";
@@ -48,7 +48,7 @@ function BeneficiairesContent() {
 
   const getOperatorColor = (op: string) => {
     if (op === "Orange Money") return "bg-[#FF7900]";
-    if (op === "Wave") return "bg-[#1DC3F3]";
+    if (op === "Telecel Money") return "bg-[#E30613]";
     return "bg-[#0066B3]";
   };
 
@@ -164,7 +164,7 @@ function BeneficiairesContent() {
               <div>
                 <label className="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2">Opérateur</label>
                 <div className="grid grid-cols-3 gap-2">
-                  {["Orange Money", "Wave", "Moov Money"].map(op => (
+                  {["Orange Money", "Moov Money", "Telecel Money"].map(op => (
                     <button 
                       key={op}
                       type="button"
