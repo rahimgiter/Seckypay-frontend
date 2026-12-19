@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { Suspense, useState } from "react";
 import { MessageCircle, Mail, Smartphone, Edit, CheckCircle2, Clock, Send } from "lucide-react";
 import AdminSidebar from "@/components/AdminSidebar";
@@ -6,17 +6,15 @@ import AdminMobileWarning from "@/components/AdminMobileWarning";
 
 const mockTemplates = [
   { id: 1, event: "N-01 Paiement confirmé (Marchand)", channel: "push", status: "approved", content: "Paiement reçu : {{montant}} FCFA. {{objet}} ({{operateur}})" },
-  { id: 2, event: "N-02 Reçu client", channel: "whatsapp", status: "approved", content: "Bonjour, votre paiement de {{montant}} FCFA à {{marchand}} est confirmé. Référence : {{ref}}. Vérifier : {{lien}}" },
-  { id: 3, event: "N-08 OTP", channel: "sms", status: "approved", content: "SeckyPay : votre code est {{code}}. Il expire dans 10 minutes. Ne le partagez avec personne." },
+  { id: 2, event: "N-02 Reçu client", channel: "email", status: "approved", content: "Bonjour, votre paiement de {{montant}} FCFA à {{marchand}} est confirmé. Référence : {{ref}}. Vérifier : {{lien}}" },
+  { id: 3, event: "N-08 Vérification email", channel: "email", status: "approved", content: "SeckyPay : votre code est {{code}}. Il expire dans 10 minutes. Ne le partagez avec personne." },
   { id: 4, event: "N-16 Écart détecté", channel: "email", status: "pending", content: "Un écart de rapprochement a été détecté sur votre compte {{operateur}}." },
 ];
 
 export default function AdminNotifications() {
   const getChannelIcon = (channel: string) => {
     switch(channel) {
-      case "whatsapp": return <MessageCircle size={16} className="text-[#25D366]" />;
       case "email": return <Mail size={16} className="text-secky-blue-600" />;
-      case "sms": return <Smartphone size={16} className="text-neutral-500" />;
       case "push": return <Send size={16} className="text-purple-500" />;
       default: return null;
     }

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import Link from "next/link";
 import { Clock, CheckCircle2, FileText, MessageCircle, ArrowRight } from "lucide-react";
 
@@ -62,7 +62,7 @@ export default function AccountPending() {
           </div>
 
           <p className="text-[11px] text-neutral-400 font-medium mt-6">
-            Vous recevrez une notification par email et WhatsApp dès que votre compte sera validé.
+            Vous recevrez une email dès que votre compte sera validé.
           </p>
 
         </div>

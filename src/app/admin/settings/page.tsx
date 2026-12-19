@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { Suspense, useState } from "react";
 import { Settings, Shield, Server, Save } from "lucide-react";
 import AdminSidebar from "@/components/AdminSidebar";
@@ -24,13 +24,13 @@ export default function AdminSettings() {
 
           <div className="space-y-6">
             
-            {/* Règles OTP */}
+            {/* Règles de vérification par email */}
             <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-6">
               <div className="flex items-center gap-3 mb-6">
                 <div className="w-10 h-10 rounded-xl bg-secky-blue-50 flex items-center justify-center text-secky-blue-600">
                   <Shield size={20} />
                 </div>
-                <h3 className="font-bold text-secky-blue-900">Règles OTP</h3>
+                <h3 className="font-bold text-secky-blue-900">Règles de vérification par email</h3>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>

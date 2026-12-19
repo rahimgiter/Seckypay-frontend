@@ -1,50 +1,51 @@
-﻿"use client";
-import { useState, useRef, useEffect, Suspense } from "react";
-import { useRouter } from "next/navigation";
+"use client";
+import { Suspense, useEffect, useState, useRef } from "react";
 import Link from "next/link";
-import { ArrowLeft, ShieldCheck, CheckCircle2, MessageCircle, Smartphone, Mail, ChevronRight } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  ArrowRight,
+  Mail,
+  RefreshCw,
+  ShieldCheck,
+} from "lucide-react";
 
-function VerifyContent() {
+function VerifyInner() {
   const router = useRouter();
-  const [code, setCode] = useState(["", "", "", "", "", ""]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [channel, setChannel] = useState("whatsapp");
-  const [showChannelSelector, setShowChannelSelector] = useState(false);
+  const searchParams = useSearchParams();
+  const queryProfil = searchParams.get("profil");
+  const queryEmail = searchParams.get("email");
+
+  const [email, setEmail] = useState(queryEmail || "");
+  const [code, setCode] = useState<string[]>(["", "", "", "", "", ""]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [cooldown, setCooldown] = useState(0);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
+  // Récupérer l'email depuis localStorage (stocké par signup)
   useEffect(() => {
-    if (inputRefs.current[0]) {
-      inputRefs.current[0].focus();
+    if (!email) {
+      try {
+        const stored = localStorage.getItem("seckypay_signup_email");
+        if (stored) setEmail(stored);
+      } catch {}
     }
-  }, []);
+  }, [email]);
+
+  // Cooldown resend
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [cooldown]);
 
   const handleChange = (index: number, value: string) => {
-    if (value.length > 1) {
-      const pastedCode = value.slice(0, 6).split("");
-      const newCode = [...code];
-      pastedCode.forEach((digit, i) => {
-        if (index + i < 6) newCode[index + i] = digit;
-      });
-      setCode(newCode);
-      const lastFilledIndex = Math.min(index + pastedCode.length, 5);
-      inputRefs.current[lastFilledIndex]?.focus();
-      if (newCode.every(d => d !== "")) handleSubmit();
-      return;
-    }
-
     if (!/^\d*$/.test(value)) return;
-
     const newCode = [...code];
-    newCode[index] = value;
+    newCode[index] = value.slice(-1);
     setCode(newCode);
-
-    if (value && index < 5) {
-      inputRefs.current[index + 1]?.focus();
-    }
-
-    if (newCode.every(digit => digit !== "")) {
-      handleSubmit();
-    }
+    setError("");
+    if (value && index < 5) inputRefs.current[index + 1]?.focus();
   };
 
   const handleKeyDown = (index: number, e: React.KeyboardEvent) => {
@@ -53,143 +54,183 @@ function VerifyContent() {
     }
   };
 
-  const handleSubmit = () => {
-    setIsLoading(true);
-    setTimeout(() => {
-      router.push("/account-pending");
-    }, 1200);
+  const handlePaste = (e: React.ClipboardEvent) => {
+    const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+    if (!pasted) return;
+    e.preventDefault();
+    const newCode = [...code];
+    for (let i = 0; i < 6; i++) newCode[i] = pasted[i] || "";
+    setCode(newCode);
+    if (pasted.length === 6) inputRefs.current[5]?.focus();
   };
 
-  const getChannelIcon = (ch: string) => {
-    if (ch === "whatsapp") return MessageCircle;
-    if (ch === "sms") return Smartphone;
-    return Mail;
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const codeStr = code.join("");
+    if (codeStr.length !== 6) {
+      setError("Veuillez entrer les 6 chiffres.");
+      return;
+    }
+    setLoading(true);
+    setError("");
+    // TODO backend : POST /api/auth/verify-email { email, code }
+    await new Promise((r) => setTimeout(r, 800));
+    setLoading(false);
+    const q = queryProfil ? `?profil=${queryProfil}` : "";
+    router.push(`/account-pending${q}`);
   };
 
-  const ChannelIcon = getChannelIcon(channel);
+  const handleResend = async () => {
+    if (cooldown > 0) return;
+    setCooldown(60);
+    // TODO backend : POST /api/auth/resend-verification { email }
+  };
+
+  const displayEmail = email || "votre email";
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex justify-center py-8 px-4 md:py-12 relative overflow-hidden">
-      <div className="absolute top-0 right-0 w-96 h-96 bg-secky-blue-600/5 rounded-full blur-3xl -mr-20 -mt-20"></div>
-      
-      <div className="w-full max-w-[440px] relative z-10">
-        
-        <Link href="/signup" className="inline-flex items-center gap-2 text-sm font-bold text-neutral-500 hover:text-secky-blue-600 mb-8 transition-colors">
-          <ArrowLeft size={18} /> Retour
-        </Link>
+    <div className="min-h-screen flex bg-[#F8FAFC]">
 
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-secky-blue-50 rounded-[28px] mb-6 shadow-sm border border-secky-blue-100">
-            <ShieldCheck size={36} className="text-secky-blue-600" />
-          </div>
-          <h2 className="text-2xl font-extrabold text-secky-blue-900 mb-2">Vérifions votre identité</h2>
-          <p className="text-sm font-medium text-neutral-500 leading-relaxed">
-            Nous avons envoyé un code à 6 chiffres via{" "}
-            <span className="font-bold text-secky-blue-900">
-              {channel === "whatsapp" ? "WhatsApp" : channel === "sms" ? "SMS" : "Email"}
-            </span>{" "}
-            au <br />
-            <strong className="text-secky-blue-900">+226 70 • • • • 12</strong>
-          </p>
-        </div>
+      {/* Panneau gauche */}
+      <div className="hidden lg:flex w-1/2 relative overflow-hidden">
+        <img
+          src="https://images.unsplash.com/photo-1526628953301-3e589a6a8b74?q=80&w=1200&auto=format&fit=crop"
+          alt="SeckyPay"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0A1633] via-[#0A1633]/60 to-transparent" />
 
-        <div className="bg-white p-6 md:p-8 rounded-[32px] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white">
-          
-          {/* Champs OTP */}
-          <div className="flex justify-between gap-2 md:gap-3 mb-8">
-            {code.map((digit, index) => (
-              <input
-                key={index}
-                ref={(el) => { inputRefs.current[index] = el; }}
-                type="text"
-                inputMode="numeric"
-                value={digit}
-                onChange={(e) => handleChange(index, e.target.value)}
-                onKeyDown={(e) => handleKeyDown(index, e)}
-                maxLength={1}
-                disabled={isLoading}
-                className="w-full aspect-square text-center text-2xl md:text-3xl font-extrabold bg-neutral-50 border-2 border-neutral-200 rounded-2xl text-secky-blue-900 focus:outline-none focus:border-secky-blue-600 focus:bg-white focus:ring-4 focus:ring-secky-blue-600/10 transition-all disabled:opacity-50"
-              />
-            ))}
-          </div>
+        <div className="relative z-10 flex flex-col justify-between p-12 w-full">
+          <Link href="/">
+            <img src="/logo.png" alt="SeckyPay" className="h-12 w-auto object-contain bg-white p-2 rounded-xl shadow-lg" />
+          </Link>
 
-          {isLoading ? (
-            <div className="flex items-center justify-center gap-2 text-sm font-bold text-secky-blue-600 py-4">
-              <CheckCircle2 size={18} className="animate-pulse" /> Vérification en cours...
+          <div className="max-w-md">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white text-[10px] font-bold uppercase tracking-wider mb-4">
+              <span className="w-1.5 h-1.5 rounded-full bg-status-success animate-pulse" />
+              Vérification en cours
             </div>
-          ) : (
-            <div className="text-center py-2">
-              <p className="text-sm text-neutral-500 font-medium">
-                Vous n'avez rien reçu ? <button className="text-secky-blue-600 font-bold hover:underline">Renvoyer le code</button>
-              </p>
-              <p className="text-[10px] text-neutral-400 font-medium mt-1">Le code expire dans 10 minutes.</p>
+            <h1 className="text-4xl font-extrabold text-white leading-tight mb-4">
+              Vérifiez votre adresse email.
+            </h1>
+            <p className="text-white/80 text-base font-medium">
+              Un code à 6 chiffres vous a été envoyé par email pour sécuriser votre compte.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-4 text-white/60 text-xs">
+            <span>© 2026 Secky Tech SARL</span>
+            <span>•</span>
+            <span>Ouagadougou, Burkina Faso</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Panneau droit */}
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-6 md:p-12">
+        <div className="w-full max-w-md">
+
+          <div className="lg:hidden flex justify-center mb-8">
+            <Link href="/"><img src="/logo.png" alt="SeckyPay" className="h-10 w-auto" /></Link>
+          </div>
+
+          <div className="mb-8">
+            <div className="w-14 h-14 bg-secky-blue-50 rounded-2xl flex items-center justify-center text-secky-blue-600 mb-5">
+              <Mail size={26} />
+            </div>
+            <h2 className="text-3xl font-extrabold text-secky-blue-900">Vérifiez votre email</h2>
+            <p className="text-sm text-neutral-500 font-medium mt-2 leading-relaxed">
+              Nous avons envoyé un code à 6 chiffres à{" "}
+              <strong className="text-secky-blue-900">{displayEmail}</strong>.
+              <br />
+              Vérifiez aussi vos courriers indésirables.
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div>
+              <label className="block text-sm font-bold text-secky-blue-900 mb-3">
+                Code de vérification
+              </label>
+              <div className="grid grid-cols-6 gap-2">
+                {code.map((digit, i) => (
+                  <input
+                    key={i}
+                    ref={(el) => { inputRefs.current[i] = el; }}
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={1}
+                    value={digit}
+                    onChange={(e) => handleChange(i, e.target.value)}
+                    onKeyDown={(e) => handleKeyDown(i, e)}
+                    onPaste={i === 0 ? handlePaste : undefined}
+                    className="w-full aspect-square text-center text-2xl font-extrabold bg-white border-2 border-neutral-200 rounded-xl focus:outline-none focus:border-secky-blue-600 focus:ring-4 focus:ring-secky-blue-600/10 transition-all text-secky-blue-900"
+                  />
+                ))}
+              </div>
+              {error && <p className="text-xs text-red-500 font-medium mt-2">{error}</p>}
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading || code.join("").length !== 6}
+              className="w-full h-14 bg-secky-blue-600 text-white font-bold rounded-2xl flex items-center justify-center transition-all active:scale-95 shadow-lg shadow-secky-blue-600/30 hover:bg-secky-blue-800 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {loading ? "Vérification..." : "Vérifier mon email"}
+              {!loading && <ArrowRight size={18} className="ml-2" />}
+            </button>
+          </form>
+
+          <div className="mt-6 flex items-center justify-between text-sm">
+            <button
+              onClick={handleResend}
+              disabled={cooldown > 0}
+              className="inline-flex items-center gap-1.5 text-secky-blue-600 font-bold hover:underline disabled:opacity-50 disabled:no-underline disabled:cursor-not-allowed"
+            >
+              <RefreshCw size={14} className={cooldown > 0 ? "animate-spin" : ""} />
+              {cooldown > 0 ? `Renvoyer dans ${cooldown}s` : "Renvoyer le code"}
+            </button>
+            <Link href="/login" className="text-neutral-500 hover:text-secky-blue-600 font-medium">
+              Retour à la connexion
+            </Link>
+          </div>
+
+          <div className="mt-8 rounded-xl bg-secky-blue-50 border border-secky-blue-100 p-3.5">
+            <p className="text-xs text-neutral-600 leading-relaxed">
+              <strong className="text-secky-blue-900">Note :</strong> Toutes les notifications SeckyPay
+              (code de vérification, confirmation de transaction, alertes de sécurité) sont envoyées par{" "}
+              <strong>email</strong>. Aucun SMS ni message WhatsApp n&apos;est utilisé.
+            </p>
+          </div>
+
+          {queryProfil && (
+            <div className="mt-4 text-center text-xs text-neutral-400 font-medium">
+              Profil : <strong className="text-secky-blue-900 capitalize">{queryProfil}</strong>
             </div>
           )}
 
-          {/* Choix du canal */}
-          <div className="mt-8 pt-6 border-t border-neutral-100">
-            <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-3 text-center">Changer de canal</p>
-            
-            {!showChannelSelector ? (
-              <button 
-                onClick={() => setShowChannelSelector(true)}
-                className="w-full h-12 rounded-xl text-sm font-bold flex items-center justify-between px-4 bg-neutral-50 border-2 border-neutral-200 hover:border-secky-blue-300 transition-all"
-              >
-                <div className="flex items-center gap-2">
-                  <ChannelIcon size={18} className="text-secky-blue-600" />
-                  <span className="text-secky-blue-900">
-                    {channel === "whatsapp" ? "WhatsApp" : channel === "sms" ? "SMS" : "Email"}
-                  </span>
-                </div>
-                <ChevronRight size={18} className="text-neutral-400" />
-              </button>
-            ) : (
-              <div className="space-y-2">
-                {[
-                  { id: "whatsapp", label: "WhatsApp", icon: MessageCircle, desc: "Le plus rapide" },
-                  { id: "sms", label: "SMS", icon: Smartphone, desc: "Classique" },
-                  { id: "email", label: "Email", icon: Mail, desc: "Boîte mail" },
-                ].map((ch) => {
-                  const Icon = ch.icon;
-                  const isSelected = channel === ch.id;
-                  return (
-                    <button
-                      key={ch.id}
-                      onClick={() => { setChannel(ch.id); setShowChannelSelector(false); }}
-                      className={`w-full h-14 rounded-xl text-sm font-bold flex items-center justify-between px-4 transition-all border-2 ${
-                        isSelected 
-                          ? "bg-secky-blue-50 border-secky-blue-600" 
-                          : "bg-neutral-50 border-neutral-200 hover:border-secky-blue-300"
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${isSelected ? "bg-secky-blue-600 text-white" : "bg-white text-neutral-500"}`}>
-                          <Icon size={18} />
-                        </div>
-                        <div className="text-left">
-                          <p className="text-secky-blue-900">{ch.label}</p>
-                          <p className="text-[10px] text-neutral-500 font-medium">{ch.desc}</p>
-                        </div>
-                      </div>
-                      {isSelected && <CheckCircle2 size={20} className="text-secky-blue-600" />}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
+          <div className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-neutral-400">
+            <ShieldCheck size={12} />
+            <span>Vérification sécurisée · Code valable 10 minutes</span>
           </div>
 
         </div>
-
       </div>
     </div>
   );
 }
 
-export default function Verify() {
+export default function VerifyPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="animate-spin w-10 h-10 border-4 border-secky-blue-600 border-t-transparent rounded-full"></div></div>}>
-      <VerifyContent />
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC]">
+          <div className="text-sm text-neutral-500 font-medium">Chargement...</div>
+        </div>
+      }
+    >
+      <VerifyInner />
     </Suspense>
   );
 }

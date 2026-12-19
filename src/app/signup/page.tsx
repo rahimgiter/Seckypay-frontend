@@ -309,6 +309,7 @@ function SignupInner() {
     e.preventDefault();
     const query = profile ? `?profil=${profile}` : "";
     // TODO backend : envoyer formData + files via FormData multipart
+    try { if (formData.email) localStorage.setItem("seckypay_signup_email", formData.email); if (profile) localStorage.setItem("seckypay_signup_profil", profile); } catch {}
     router.push(`/verify${query}`);
   };
 
