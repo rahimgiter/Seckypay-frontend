@@ -1,48 +1,36 @@
-﻿"use client";
-import { useState, useEffect } from "react";
+"use client";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Lock, Mail, ChevronRight } from "lucide-react";
+import { ArrowRight, Lock, Mail, ShieldCheck } from "lucide-react";
 
 export default function Login() {
   const router = useRouter();
-  const [isSplash, setIsSplash] = useState(true);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setIsSplash(false), 1500);
-    return () => clearTimeout(timer);
-  }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+    // TODO backend : POST /api/auth/login { email, password }
     setTimeout(() => {
       router.push("/dashboard");
     }, 800);
   };
 
-  if (isSplash) {
-    return (
-      <div className="min-h-screen bg-white flex flex-col items-center justify-center">
-        <img src="/logo.png" alt="SeckyPay" className="w-64 h-auto object-contain animate-pulse" />
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen flex bg-[#F8FAFC]">
-      
+
       {/* Côté Gauche : Image + Overlay branding (Desktop) */}
       <div className="hidden lg:flex w-1/2 relative overflow-hidden">
-        <img 
-          src="https://images.unsplash.com/photo-1765648684630-ac9c15ac98d5?q=80&w=1200&auto=format&fit=crop" 
-          alt="Commerçant africain" 
+        <img
+          src="https://images.unsplash.com/photo-1765648684630-ac9c15ac98d5?q=80&w=1200&auto=format&fit=crop"
+          alt="Commerçant africain"
           className="absolute inset-0 w-full h-full object-cover"
         />
-        {/* Overlay dégradé */}
         <div className="absolute inset-0 bg-gradient-to-t from-[#0A1633] via-[#0A1633]/60 to-transparent"></div>
-        
+
         <div className="relative z-10 flex flex-col justify-between p-12 w-full">
           <Link href="/">
             <img src="/logo.png" alt="SeckyPay" className="h-12 w-auto object-contain bg-white p-2 rounded-xl shadow-lg" />
@@ -51,13 +39,13 @@ export default function Login() {
           <div className="max-w-md">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white text-[10px] font-bold uppercase tracking-wider mb-4">
               <span className="w-1.5 h-1.5 rounded-full bg-status-success animate-pulse"></span>
-              1 200+ commerçants nous font confiance
+              1 200+ marchands nous font confiance
             </div>
             <h1 className="text-4xl font-extrabold text-white leading-tight mb-4">
               Gérez vos encaissements mobiles en toute sérénité.
             </h1>
             <p className="text-white/80 text-base font-medium">
-              Centralisez Orange, Moov et Wave sur une seule plateforme sécurisée.
+              Centralisez Orange, Moov, Telecel et Wave sur une seule plateforme sécurisée.
             </p>
           </div>
 
@@ -74,7 +62,7 @@ export default function Login() {
         <div className="absolute top-0 right-0 w-64 h-64 bg-secky-blue-100/50 rounded-full blur-[80px]"></div>
 
         <div className="w-full max-w-md bg-white p-8 md:p-10 rounded-[32px] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.05)] border border-neutral-100 relative z-10">
-          
+
           <div className="lg:hidden flex justify-center mb-8">
             <img src="/logo.png" alt="SeckyPay" className="h-10 w-auto object-contain" />
           </div>
@@ -84,16 +72,18 @@ export default function Login() {
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="block text-sm font-bold text-secky-blue-900 mb-2">Identifiant</label>
+              <label className="block text-sm font-bold text-secky-blue-900 mb-2">Email professionnel</label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                   <Mail size={18} className="text-neutral-400" />
                 </div>
-                <input 
-                  type="text" 
-                  className="w-full h-14 pl-12 pr-4 bg-neutral-50 border border-neutral-200 rounded-2xl text-base focus:outline-none focus:border-secky-blue-600 focus:bg-white focus:ring-4 focus:ring-secky-blue-600/10 transition-all text-secky-blue-900 font-medium" 
-                  placeholder="Ex: 70 00 00 00" 
-                  required 
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full h-14 pl-12 pr-4 bg-neutral-50 border border-neutral-200 rounded-2xl text-base focus:outline-none focus:border-secky-blue-600 focus:bg-white focus:ring-4 focus:ring-secky-blue-600/10 transition-all text-secky-blue-900 font-medium"
+                  placeholder="nom@entreprise.com"
+                  required
                 />
               </div>
             </div>
@@ -104,11 +94,13 @@ export default function Login() {
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                   <Lock size={18} className="text-neutral-400" />
                 </div>
-                <input 
-                  type="password" 
-                  className="w-full h-14 pl-12 pr-4 bg-neutral-50 border border-neutral-200 rounded-2xl text-base focus:outline-none focus:border-secky-blue-600 focus:bg-white focus:ring-4 focus:ring-secky-blue-600/10 transition-all text-secky-blue-900 font-medium" 
-                  placeholder="••••••••••" 
-                  required 
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full h-14 pl-12 pr-4 bg-neutral-50 border border-neutral-200 rounded-2xl text-base focus:outline-none focus:border-secky-blue-600 focus:bg-white focus:ring-4 focus:ring-secky-blue-600/10 transition-all text-secky-blue-900 font-medium"
+                  placeholder="••••••••••"
+                  required
                 />
               </div>
             </div>
@@ -119,7 +111,7 @@ export default function Login() {
               </Link>
             </div>
 
-            <button type="submit" disabled={isLoading} className="w-full h-14 bg-secky-blue-600 text-white font-bold rounded-2xl flex items-center justify-center transition-all active:scale-95 shadow-[0_8px_20px_-6px_rgba(16,91,174,0.5)] hover:bg-secky-blue-800 mt-2 disabled:opacity-70">
+            <button type="submit" disabled={isLoading} className="w-full h-14 bg-secky-blue-600 text-white font-bold rounded-2xl flex items-center justify-center transition-all active:scale-95 shadow-[0_8px_20px_-6px_rgba(0,73,245,0.5)] hover:bg-secky-blue-800 mt-2 disabled:opacity-70">
               {isLoading ? "Connexion..." : "Se connecter"}
               {!isLoading && <ArrowRight size={20} className="ml-2" />}
             </button>
@@ -152,6 +144,18 @@ export default function Login() {
               Créer un compte professionnel
             </Link>
           </div>
+
+          <div className="mt-6 rounded-xl bg-secky-blue-50 border border-secky-blue-100 p-3.5">
+            <p className="text-xs text-neutral-600 leading-relaxed">
+              <strong className="text-secky-blue-900">Note :</strong> Toutes les notifications SeckyPay (code de vérification, confirmation de transaction, alertes de sécurité) sont envoyées par <strong>email</strong>. Aucun SMS ni message WhatsApp n&apos;est utilisé.
+            </p>
+          </div>
+
+          <div className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-neutral-400">
+            <ShieldCheck size={12} />
+            <span>Connexion sécurisée · Chiffrement de bout en bout</span>
+          </div>
+
         </div>
       </div>
     </div>
