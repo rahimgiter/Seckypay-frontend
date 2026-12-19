@@ -97,5 +97,12 @@ export const OPERATORS: Operator[] = [
     status: "Prévu · 2027",
     live: false,
     note: "Ouverture planifiée"
+  },
+  {
+    name: "Carte bancaire",
+    logo: "/logos/operators/cards.svg",
+    status: "En cours",
+    live: false,
+    note: "Visa / Mastercard via acquereur partenaire"
   }
 ];
