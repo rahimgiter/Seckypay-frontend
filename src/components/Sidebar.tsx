@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, Receipt, Wallet, Lock, LogOut, PieChart, Bell, Users, Palette, FileText, TrendingUp, Settings, HelpCircle, User, Building2, ArrowUpRight, Send, CreditCard } from "lucide-react";
@@ -28,7 +28,6 @@ export default function Sidebar() {
   const settingsMenu = [
     { name: "Équipe", href: "/equipe", icon: Users },
     { name: "Ma Marque", href: "/marque", icon: Palette },
-    { name: "Abonnement", href: "/abonnement", icon: Building2 },
     { name: "Notifications", href: "/notifications", icon: Bell },
     { name: "Paramètres", href: "/parametres", icon: Settings },
   ];
