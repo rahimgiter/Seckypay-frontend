@@ -1,0 +1,92 @@
+[
+  {
+    "id": "log_4c6963cd8c62",
+    "method": "POST",
+    "path": "/v1/collect",
+    "status": 200,
+    "latencyMs": 342,
+    "ip": "41.203.72.10",
+    "env": "sandbox",
+    "requestId": "req_8b71d1366daf",
+    "createdAt": "2026-12-19T23:34:35.833Z"
+  },
+  {
+    "id": "log_f18a9b309f34",
+    "method": "GET",
+    "path": "/v1/transactions/tx_8f3a2b",
+    "status": 200,
+    "latencyMs": 89,
+    "ip": "41.203.72.10",
+    "env": "sandbox",
+    "requestId": "req_92d41cd2cb65",
+    "createdAt": "2026-12-19T23:33:51.278Z"
+  },
+  {
+    "id": "log_47f3473e19c8",
+    "method": "POST",
+    "path": "/v1/payout",
+    "status": 422,
+    "latencyMs": 156,
+    "ip": "41.203.72.10",
+    "env": "sandbox",
+    "requestId": "req_b1840cd6d806",
+    "error": "INSUFFICIENT_BALANCE",
+    "createdAt": "2026-12-19T23:33:08.833Z"
+  },
+  {
+    "id": "log_8fb3f9311ce6",
+    "method": "POST",
+    "path": "/v1/collect",
+    "status": 201,
+    "latencyMs": 428,
+    "ip": "102.64.18.55",
+    "env": "live",
+    "requestId": "req_ea825f6e3359",
+    "createdAt": "2026-12-19T23:32:28.117Z"
+  },
+  {
+    "id": "log_7319113cfde6",
+    "method": "GET",
+    "path": "/v1/balance",
+    "status": 200,
+    "latencyMs": 64,
+    "ip": "102.64.18.55",
+    "env": "live",
+    "requestId": "req_56608f84f8ab",
+    "createdAt": "2026-12-19T23:31:42.405Z"
+  },
+  {
+    "id": "log_fa169e226835",
+    "method": "POST",
+    "path": "/v1/withdraw",
+    "status": 200,
+    "latencyMs": 512,
+    "ip": "41.203.72.10",
+    "env": "live",
+    "requestId": "req_31af9e007eb5",
+    "createdAt": "2026-12-19T23:31:01.692Z"
+  },
+  {
+    "id": "log_4742eab00d86",
+    "method": "GET",
+    "path": "/v1/transactions",
+    "status": 200,
+    "latencyMs": 178,
+    "ip": "102.64.18.55",
+    "env": "live",
+    "requestId": "req_f1933de06b6f",
+    "createdAt": "2026-12-19T23:30:23.151Z"
+  },
+  {
+    "id": "log_e4a69454f3f5",
+    "method": "POST",
+    "path": "/v1/collect",
+    "status": 400,
+    "latencyMs": 92,
+    "ip": "41.203.72.10",
+    "env": "sandbox",
+    "requestId": "req_632985ae0960",
+    "error": "INVALID_AMOUNT",
+    "createdAt": "2026-12-19T23:29:36.670Z"
+  }
+]
