@@ -1,0 +1,12 @@
+[
+  {
+    "id": "dlv_b22f82b631c5",
+    "webhookId": "wh_8753efc014ddefbd",
+    "event": "collect.confirmed",
+    "url": "https://www.seckytech.com/",
+    "status": 200,
+    "latencyMs": 2285,
+    "attempt": 1,
+    "createdAt": "2026-12-19T23:15:02.711Z"
+  }
+]

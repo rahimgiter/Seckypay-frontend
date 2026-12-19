@@ -1,0 +1,21 @@
+[
+  {
+    "id": "wh_8753efc014ddefbd",
+    "url": "https://www.seckytech.com/",
+    "secret": "whsec_a18fd827d871f364709a9aad49b539f935101ec81ca78bcb",
+    "events": [
+      "payout.failed",
+      "collect.confirmed",
+      "collect.failed",
+      "payout.confirmed",
+      "withdraw.confirmed",
+      "refund.created",
+      "settlement.completed",
+      "withdraw.failed"
+    ],
+    "active": true,
+    "createdAt": "2026-12-19T23:14:51.449Z",
+    "lastDeliveryAt": "2026-12-19T23:15:02.711Z",
+    "lastDeliveryStatus": 200
+  }
+]
