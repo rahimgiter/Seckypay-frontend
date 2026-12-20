@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { updateConnector } from "@/lib/connectors-store";
 import { createIncident, listIncidents, resolveAllForConnector } from "@/lib/incidents-store";
+import { addAuditLog } from "@/lib/audit-store";
+import { getAdminByEmail } from "@/lib/team-store";
 
 export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
@@ -20,8 +22,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
     const existing = listIncidents().find(i => i.connectorId === id && i.status !== "resolved");
     if (!existing) {
       createIncident(
-        id,
-        c.name,
+        id, c.name,
         reason || ("Connecteur en etat " + newStatus),
         reason || ("Le connecteur " + c.name + " est passe en etat " + newStatus),
         newStatus === "down" ? "critical" : "high"
@@ -30,6 +31,17 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
   } else if (newStatus === "active") {
     resolveAllForConnector(id);
   }
+
+  const actorEmail = req.headers.get("x-admin-email") || "admin@seckypay.bf";
+  const actor = getAdminByEmail(actorEmail);
+  addAuditLog({
+    actor: actorEmail,
+    actorRole: actor?.role || "unknown",
+    action: "connector_status",
+    targetId: c.id,
+    targetType: "connector",
+    details: c.name + " -> " + newStatus + (reason ? " (" + reason + ")" : ""),
+  });
 
   return NextResponse.json({ data: c });
 }
