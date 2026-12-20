@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2, Shield, Activity, AlertTriangle, Building2, FileCheck, Users, Zap, Settings, FileText, TrendingUp, ArrowRight, CheckCircle2, Clock } from "lucide-react";
+import { Loader2, Shield, Activity, AlertTriangle, Building2, FileCheck, Users, Zap, Settings, FileText, TrendingUp, ArrowRight, CheckCircle2, Clock, LogOut } from "lucide-react";
 
 type Company = { id: string; name: string; status: string; volume30d: number; profileType: string };
 type Connector = { id: string; name: string; status: string; successRate: number };
@@ -14,10 +14,12 @@ export default function AdminDashboard() {
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [pending, setPending] = useState<PendingItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [admin, setAdmin] = useState<{ email: string; name: string; role: string } | null>(null);
 
   async function load() {
     setLoading(true);
     try {
+      fetch("/api/auth/admin/me").then(r => r.ok ? r.json() : null).then(j => { if (j?.admin) setAdmin(j.admin); }).catch(() => {});
       const [co, cn, inc, pe] = await Promise.all([
         fetch("/api/admin/companies").then(r => r.json()),
         fetch("/api/admin/connectors").then(r => r.json()),
@@ -45,6 +47,11 @@ export default function AdminDashboard() {
   };
 
   const fmt = (n: number) => Math.round(n).toLocaleString("fr-FR");
+
+  async function handleLogout() {
+    await fetch("/api/auth/admin/logout", { method: "POST" });
+    window.location.href = "/admin-login";
+  }
 
   const navCards = [
     { href: "/admin/onboarding", label: "Onboarding", desc: "File d'attente KYC/KYB", icon: FileCheck, color: "text-blue-600 bg-blue-50", badge: stats.pendingOnboarding },
@@ -77,6 +84,20 @@ export default function AdminDashboard() {
           </div>
           <h1 className="text-2xl md:text-3xl font-extrabold text-secky-blue-900 tracking-tight">Tableau de bord plateforme</h1>
           <p className="text-sm text-neutral-500 font-medium mt-1">Vue globale equipe technique</p>
+          {admin && (
+            <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-white border border-neutral-100 p-3">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-lg bg-secky-blue-50 flex items-center justify-center text-secky-blue-600 text-xs font-bold">{admin.name.slice(0, 2).toUpperCase()}</div>
+                <div>
+                  <p className="text-xs font-bold text-secky-blue-900">{admin.name}</p>
+                  <p className="text-[10px] text-neutral-500 font-mono">{admin.email} &middot; {admin.role}</p>
+                </div>
+              </div>
+              <button onClick={handleLogout} className="inline-flex items-center gap-1.5 h-9 px-3 bg-red-50 text-status-error text-xs font-bold rounded-lg hover:bg-red-100">
+                <LogOut size={12} /> Deconnexion
+              </button>
+            </div>
+          )}
         </header>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
