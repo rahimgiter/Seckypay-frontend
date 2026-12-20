@@ -1,0 +1,44 @@
+[
+  {
+    "id": "inv_7ac71cab6d1e",
+    "number": "FAC-2026-11-001",
+    "period": "2026-11",
+    "totalTransactions": 540,
+    "totalVolume": 1954211,
+    "commissionRate": 0.01,
+    "commissionAmount": 19542,
+    "vatAmount": 3518,
+    "totalDue": 23060,
+    "status": "PENDING",
+    "issuedAt": "2026-12-01T00:00:00.000Z",
+    "paidAt": null
+  },
+  {
+    "id": "inv_5b1e901eb5c5",
+    "number": "FAC-2026-10-001",
+    "period": "2026-10",
+    "totalTransactions": 530,
+    "totalVolume": 3147102,
+    "commissionRate": 0.01,
+    "commissionAmount": 31471,
+    "vatAmount": 5665,
+    "totalDue": 37136,
+    "status": "PAID",
+    "issuedAt": "2026-11-01T00:00:00.000Z",
+    "paidAt": "2026-11-10T00:00:00.000Z"
+  },
+  {
+    "id": "inv_fc9c8097d1c7",
+    "number": "FAC-2026-09-001",
+    "period": "2026-09",
+    "totalTransactions": 596,
+    "totalVolume": 3533061,
+    "commissionRate": 0.01,
+    "commissionAmount": 35331,
+    "vatAmount": 6360,
+    "totalDue": 41691,
+    "status": "PAID",
+    "issuedAt": "2026-10-01T00:00:00.000Z",
+    "paidAt": "2026-10-10T00:00:00.000Z"
+  }
+]

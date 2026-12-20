@@ -21,6 +21,7 @@ export default function Sidebar() {
   const businessMenu = [
     { name: "Finances", href: "/finances", icon: PieChart },
     { name: "Rapports", href: "/rapports", icon: TrendingUp },
+    { name: "Facturation", href: "/facturation", icon: FileText },
     { name: "Conformit\u00e9", href: "/compliance", icon: FileCheck },
   ];
 
