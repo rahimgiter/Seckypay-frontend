@@ -1,3 +1,5 @@
+import { writeFileSync, mkdirSync, existsSync } from "fs";
+import { join } from "path";
 import { NextResponse } from "next/server";
 import { getAdminByEmail } from "@/lib/team-store";
 import { checkAdminPassword } from "@/lib/admin-passwords";
@@ -69,7 +71,25 @@ export async function POST(req: Request) {
     ip,
   });
 
-  // DEV: expose le code dans la reponse (en prod, envoyé par email!)
+  // Log serveur TOUJOURS (visible via pm2 logs)
+  console.log("============================================================");
+  console.log("[ADMIN 2FA] Code pour " + admin.email + " : " + code + " (valide 5 min)");
+  console.log("============================================================");
+
+  // Ecrit aussi dans un fichier pour lecture facile en SSH
+  try {
+    const dataDir = join(process.cwd(), "data");
+    if (!existsSync(dataDir)) mkdirSync(dataDir, { recursive: true });
+    writeFileSync(
+      join(dataDir, "last-2fa-code.txt"),
+      JSON.stringify({ email: admin.email, code, expiresAt: Date.now() + 5 * 60000, createdAt: new Date().toISOString() }, null, 2),
+      "utf8"
+    );
+  } catch (e) {
+    console.error("[ADMIN 2FA] Failed to write file:", e);
+  }
+
+  // DEV: expose le code dans la reponse (en prod, email pas encore branche)
   const devExpose = process.env.NODE_ENV !== "production";
 
   return NextResponse.json({
@@ -78,7 +98,7 @@ export async function POST(req: Request) {
     email: admin.email,
     dev2FACode: devExpose ? code : undefined,
     message: devExpose
-      ? "Mode DEV : code 2FA visible dans la reponse. En prod, il sera envoye par email."
-      : "Un code a 6 chiffres vous a ete envoye par email.",
+      ? "Mode DEV : code 2FA visible dans la reponse."
+      : "Code 2FA genere. Consultez les logs serveur (pm2 logs) ou data/last-2fa-code.txt. Envoyez-le par email sera branche prochainement.",
   });
 }
