@@ -1,0 +1,37 @@
+[
+  {
+    "id": "inc_e8ee159b299c",
+    "connectorId": "conn_orange",
+    "connectorName": "Orange Money",
+    "severity": "high",
+    "status": "resolved",
+    "title": "Connecteur en etat degraded",
+    "description": "Le connecteur Orange Money est passe en etat degraded",
+    "startedAt": "2026-12-20T20:32:25.296Z",
+    "resolvedAt": "2026-12-20T20:32:33.562Z"
+  },
+  {
+    "id": "inc_e7e9f14f6fc5",
+    "connectorId": "conn_telecel",
+    "connectorName": "Telecel Money",
+    "severity": "high",
+    "status": "resolved",
+    "title": "Latence anormalement elevee",
+    "description": "Temps de reponse > 500ms sur les 30 dernieres minutes. Impact partiel sur les collectes.",
+    "startedAt": "2026-12-20T19:31:52.620Z",
+    "affectedTransactions": 34,
+    "resolvedAt": "2026-12-20T20:32:35.483Z"
+  },
+  {
+    "id": "inc_9bd9d5760723",
+    "connectorId": "conn_orange",
+    "connectorName": "Orange Money",
+    "severity": "medium",
+    "status": "resolved",
+    "title": "Timeout sur payout",
+    "description": "Timeouts intermittents sur les appels payout vers l API Orange.",
+    "startedAt": "2026-12-17T20:31:52.620Z",
+    "resolvedAt": "2026-12-18T08:31:52.620Z",
+    "affectedTransactions": 12
+  }
+]

@@ -1,0 +1,52 @@
+[
+  {
+    "id": "rule_orange",
+    "operatorCode": "orange_money",
+    "operatorName": "Orange Money",
+    "primaryConnectorId": "conn_orange",
+    "fallbackConnectorId": "conn_moov",
+    "thresholdPct": 95,
+    "cooldownSeconds": 300,
+    "enabled": true
+  },
+  {
+    "id": "rule_moov",
+    "operatorCode": "moov_money",
+    "operatorName": "Moov Money",
+    "primaryConnectorId": "conn_moov",
+    "fallbackConnectorId": "conn_orange",
+    "thresholdPct": 95,
+    "cooldownSeconds": 300,
+    "enabled": true
+  },
+  {
+    "id": "rule_telecel",
+    "operatorCode": "telecel_money",
+    "operatorName": "Telecel Money",
+    "primaryConnectorId": "conn_telecel",
+    "fallbackConnectorId": "conn_orange",
+    "thresholdPct": 92,
+    "cooldownSeconds": 600,
+    "enabled": true
+  },
+  {
+    "id": "rule_visa",
+    "operatorCode": "card_visa",
+    "operatorName": "Carte bancaire",
+    "primaryConnectorId": "conn_visa",
+    "fallbackConnectorId": null,
+    "thresholdPct": 90,
+    "cooldownSeconds": 300,
+    "enabled": true
+  },
+  {
+    "id": "rule_wave",
+    "operatorCode": "wave",
+    "operatorName": "Wave",
+    "primaryConnectorId": "conn_wave",
+    "fallbackConnectorId": null,
+    "thresholdPct": 95,
+    "cooldownSeconds": 300,
+    "enabled": false
+  }
+]

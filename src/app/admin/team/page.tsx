@@ -1,364 +1,301 @@
-﻿"use client";
-import { Suspense, useState, useEffect } from "react";
-import { Search, Plus, MoreVertical, UserPlus, Shield, Building2, Store, Headphones, DollarSign, Server, Crown, Mail, CheckCircle2, X, Loader2, AlertTriangle, Users, Filter } from "lucide-react";
-import AdminSidebar from "@/components/AdminSidebar";
-import AdminMobileWarning from "@/components/AdminMobileWarning";
+"use client";
+import { useEffect, useState, useMemo } from "react";
+import Link from "next/link";
+import { ArrowLeft, Loader2, Plus, Users, Shield, X, CheckCircle2, AlertTriangle, Trash2, Edit3, Clock, Mail } from "lucide-react";
 
-type Role = "super_admin" | "b2b_manager" | "b2c_manager" | "support" | "finance" | "operations";
-
-const roleConfig: Record<Role, { label: string; icon: any; color: string; bg: string; desc: string }> = {
-  super_admin: { label: "Super Admin", icon: Crown, color: "text-purple-700", bg: "bg-purple-50 border-purple-200", desc: "Accès total à la plateforme" },
-  b2b_manager: { label: "Gestionnaire B2B", icon: Building2, color: "text-secky-blue-700", bg: "bg-secky-blue-50 border-secky-blue-200", desc: "Grandes entreprises et comptes pro" },
-  b2c_manager: { label: "Gestionnaire B2C", icon: Store, color: "text-green-700", bg: "bg-green-50 border-green-200", desc: "Petits commerces et indépendants" },
-  support: { label: "Support", icon: Headphones, color: "text-orange-700", bg: "bg-orange-50 border-orange-200", desc: "Assistance technique et client" },
-  finance: { label: "Finance", icon: DollarSign, color: "text-cyan-700", bg: "bg-cyan-50 border-cyan-200", desc: "Comptabilité et réconciliation" },
-  operations: { label: "Opérations", icon: Server, color: "text-neutral-700", bg: "bg-neutral-100 border-neutral-300", desc: "Monitoring et intégrations" },
+type AdminRole = "super_admin" | "compliance" | "financial" | "support";
+type Admin = {
+  id: string; email: string; name: string; role: AdminRole;
+  status: "active" | "suspended";
+  createdAt: string; lastLoginAt?: string;
 };
 
-function AdminTeamContent() {
-  const [members, setMembers] = useState<any[]>([]);
-  const [counts, setCounts] = useState<any>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [activeRole, setActiveRole] = useState<Role | "all">("all");
-  const [search, setSearch] = useState("");
-  const [showInviteModal, setShowInviteModal] = useState(false);
-  const [isInviting, setIsInviting] = useState(false);
-  const [inviteForm, setInviteForm] = useState({ name: "", email: "", role: "b2b_manager" as Role });
+const ROLES: Record<AdminRole, { label: string; desc: string; color: string }> = {
+  super_admin: { label: "Super admin", desc: "Acces complet", color: "bg-purple-50 text-purple-700" },
+  compliance:  { label: "Conformite",  desc: "Onboarding, marchands, KYC", color: "bg-blue-50 text-blue-700" },
+  financial:   { label: "Finance",     desc: "Transactions, finances", color: "bg-emerald-50 text-status-success" },
+  support:     { label: "Support",     desc: "Lecture seule", color: "bg-neutral-100 text-neutral-600" },
+};
 
-  async function fetchMembers() {
+function timeAgo(s?: string) {
+  if (!s) return "Jamais";
+  const d = Date.now() - new Date(s).getTime();
+  const m = Math.floor(d / 60000);
+  if (m < 1) return "a l'instant";
+  if (m < 60) return "il y a " + m + "min";
+  const h = Math.floor(m / 60);
+  if (h < 24) return "il y a " + h + "h";
+  return "il y a " + Math.floor(h / 24) + "j";
+}
+
+export default function AdminTeamPage() {
+  const [admins, setAdmins] = useState<Admin[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showAdd, setShowAdd] = useState(false);
+  const [newEmail, setNewEmail] = useState("");
+  const [newName, setNewName] = useState("");
+  const [newRole, setNewRole] = useState<AdminRole>("support");
+  const [creating, setCreating] = useState(false);
+  const [error, setError] = useState("");
+  const [editing, setEditing] = useState<Admin | null>(null);
+  const [editRole, setEditRole] = useState<AdminRole>("support");
+  const [editName, setEditName] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState<Admin | null>(null);
+  const [deletingInProgress, setDeletingInProgress] = useState(false);
+
+  async function load() {
+    setLoading(true);
     try {
-      const params = new URLSearchParams();
-      if (activeRole !== "all") params.append("role", activeRole);
-      const res = await fetch(`/api/admin/team?${params.toString()}`);
-      const json = await res.json();
-      setMembers(json.data);
-      setCounts(json.counts);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsLoading(false);
-    }
+      const res = await fetch("/api/admin/team");
+      const j = await res.json();
+      setAdmins(j.data || []);
+    } finally { setLoading(false); }
   }
+  useEffect(() => { load(); }, []);
 
-  useEffect(() => { fetchMembers(); }, [activeRole]);
+  const stats = useMemo(() => ({
+    total: admins.length,
+    active: admins.filter(a => a.status === "active").length,
+    byRole: admins.reduce((acc, a) => { acc[a.role] = (acc[a.role] || 0) + 1; return acc; }, {} as Record<string, number>),
+  }), [admins]);
 
-  const handleInvite = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsInviting(true);
+  async function handleAdd() {
+    setError("");
+    if (!newEmail.includes("@")) { setError("Email invalide"); return; }
+    setCreating(true);
     try {
       const res = await fetch("/api/admin/team", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(inviteForm),
+        body: JSON.stringify({ email: newEmail, name: newName, role: newRole }),
       });
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.error?.message || "Erreur");
-      }
-      await fetchMembers();
-      setShowInviteModal(false);
-      setInviteForm({ name: "", email: "", role: "b2b_manager" });
-    } catch (error: any) {
-      alert(error.message);
-    } finally {
-      setIsInviting(false);
-    }
-  };
+      const j = await res.json();
+      if (!res.ok) { setError(j.error || "Erreur"); return; }
+      setShowAdd(false); setNewEmail(""); setNewName(""); setNewRole("support");
+      await load();
+    } finally { setCreating(false); }
+  }
 
-  const handleStatusChange = async (id: string, status: string) => {
-    await fetch(`/api/admin/team/${id}`, {
+  async function handleEdit() {
+    if (!editing) return;
+    setSaving(true);
+    try {
+      await fetch("/api/admin/team/" + editing.id, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: editName, role: editRole }),
+      });
+      setEditing(null);
+      await load();
+    } finally { setSaving(false); }
+  }
+
+  async function handleToggleStatus(adm: Admin) {
+    await fetch("/api/admin/team/" + adm.id, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status }),
+      body: JSON.stringify({ status: adm.status === "active" ? "suspended" : "active" }),
     });
-    fetchMembers();
-  };
+    await load();
+  }
 
-  const filteredMembers = members.filter(m =>
-    m.name.toLowerCase().includes(search.toLowerCase()) ||
-    m.email.toLowerCase().includes(search.toLowerCase())
-  );
-
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case "active": return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-green-50 text-status-success uppercase"><CheckCircle2 size={10} /> Actif</span>;
-      case "inactive": return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-neutral-100 text-neutral-500 uppercase">Inactif</span>;
-      case "invited": return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-orange-50 text-status-warning uppercase"><AlertTriangle size={10} /> Invité</span>;
-      default: return null;
-    }
-  };
+  async function handleDelete() {
+    if (!deleting) return;
+    setDeletingInProgress(true);
+    try {
+      const res = await fetch("/api/admin/team/" + deleting.id, { method: "DELETE" });
+      const j = await res.json();
+      if (!res.ok) { setError(j.error || "Erreur"); return; }
+      setDeleting(null);
+      await load();
+    } finally { setDeletingInProgress(false); }
+  }
 
   return (
-    <>
-      <AdminMobileWarning />
-      <div className="hidden md:flex min-h-screen bg-[#F8FAFC]">
-        <Suspense fallback={<div className="hidden md:flex flex-col w-64 h-screen bg-[#0A1633] fixed left-0 top-0" />}>
-          <AdminSidebar />
-        </Suspense>
-
-        <main className="flex-1 md:ml-64 p-8 overflow-x-hidden w-full">
-          
-          <header className="mb-6 flex items-center justify-between gap-4">
+    <div className="min-h-screen bg-[#F8FAFC] p-4 md:p-8">
+      <div className="max-w-5xl mx-auto">
+        <header className="mb-6">
+          <Link href="/admin" className="inline-flex items-center gap-2 text-sm font-bold text-secky-blue-600 hover:underline mb-3">
+            <ArrowLeft size={16} /> Retour admin
+          </Link>
+          <div className="flex items-center justify-between gap-3 flex-wrap">
             <div>
-              <h1 className="text-2xl font-extrabold text-secky-blue-900 tracking-tight">Équipe Interne</h1>
-              <p className="text-sm text-neutral-500 font-medium mt-1">
-                {counts?.total || 0} membres · Gestion par pôle
-              </p>
+              <h1 className="text-2xl md:text-3xl font-extrabold text-secky-blue-900 tracking-tight">Equipe admin</h1>
+              <p className="text-sm text-neutral-500 font-medium mt-1">Admins internes SeckyPay &amp; permissions</p>
             </div>
-            <button
-              onClick={() => setShowInviteModal(true)}
-              className="h-11 px-5 bg-secky-blue-600 text-white font-bold text-sm rounded-xl flex items-center justify-center shadow-lg shadow-secky-blue-600/30 hover:bg-secky-blue-800 transition-all active:scale-95"
-            >
-              <UserPlus size={16} className="mr-2" /> Inviter un membre
+            <button onClick={() => setShowAdd(true)} className="inline-flex items-center gap-2 h-10 px-4 bg-secky-blue-600 text-white font-bold text-sm rounded-xl hover:bg-secky-blue-800 shadow-md shadow-secky-blue-600/20">
+              <Plus size={16} /> Nouvel admin
             </button>
-          </header>
-
-          {/* Filtres par pôle */}
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2 mb-6">
-            <button
-              onClick={() => setActiveRole("all")}
-              className={`p-3 rounded-xl border-2 transition-all text-left ${activeRole === "all" ? "bg-secky-blue-600 text-white border-secky-blue-600" : "bg-white border-neutral-200 hover:border-secky-blue-300"}`}
-            >
-              <div className="flex items-center justify-between mb-1">
-                <Users size={16} className={activeRole === "all" ? "text-white" : "text-neutral-400"} />
-                <span className={`text-lg font-extrabold ${activeRole === "all" ? "text-white" : "text-secky-blue-900"}`}>{counts?.total || 0}</span>
-              </div>
-              <p className={`text-[10px] font-bold uppercase ${activeRole === "all" ? "text-white/80" : "text-neutral-500"}`}>Tous</p>
-            </button>
-            {(Object.keys(roleConfig) as Role[]).map((role) => {
-              const cfg = roleConfig[role];
-              const Icon = cfg.icon;
-              const count = counts?.[role] || 0;
-              const isActive = activeRole === role;
-              return (
-                <button
-                  key={role}
-                  onClick={() => setActiveRole(role)}
-                  className={`p-3 rounded-xl border-2 transition-all text-left ${isActive ? "bg-secky-blue-600 text-white border-secky-blue-600" : "bg-white border-neutral-200 hover:border-secky-blue-300"}`}
-                >
-                  <div className="flex items-center justify-between mb-1">
-                    <Icon size={16} className={isActive ? "text-white" : cfg.color} />
-                    <span className={`text-lg font-extrabold ${isActive ? "text-white" : "text-secky-blue-900"}`}>{count}</span>
-                  </div>
-                  <p className={`text-[10px] font-bold uppercase ${isActive ? "text-white/80" : "text-neutral-500"}`}>{cfg.label}</p>
-                </button>
-              );
-            })}
           </div>
+        </header>
 
-          {/* Recherche */}
-          <div className="bg-white p-3 rounded-xl border border-neutral-200 shadow-sm mb-4">
-            <div className="relative">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
-              <input
-                type="text"
-                placeholder="Rechercher un membre..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full h-10 pl-10 pr-4 bg-neutral-50 border border-neutral-200 rounded-lg text-sm focus:outline-none focus:border-secky-blue-600"
-              />
-            </div>
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4">
+          <div className="bg-white rounded-xl border border-neutral-100 p-4">
+            <p className="text-[10px] font-bold text-neutral-400 uppercase">Total</p>
+            <p className="text-2xl font-extrabold text-secky-blue-900 mt-1">{stats.total}</p>
           </div>
-
-          {/* Liste des membres */}
-          <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm overflow-hidden w-full">
-            {isLoading ? (
-              <div className="flex justify-center py-20"><Loader2 size={32} className="animate-spin text-secky-blue-600" /></div>
-            ) : filteredMembers.length === 0 ? (
-              <div className="text-center py-16">
-                <Users size={48} className="mx-auto text-neutral-300 mb-3" />
-                <p className="text-sm font-bold text-secky-blue-900">Aucun membre trouvé</p>
-                <p className="text-xs text-neutral-500 mt-1">Modifiez la recherche ou invitez un nouveau membre.</p>
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse min-w-[800px]">
-                  <thead>
-                    <tr className="bg-neutral-50 border-b border-neutral-100">
-                      <th className="p-4 text-[11px] font-bold text-neutral-400 uppercase tracking-wider">Membre</th>
-                      <th className="p-4 text-[11px] font-bold text-neutral-400 uppercase tracking-wider">Pôle</th>
-                      <th className="p-4 text-[11px] font-bold text-neutral-400 uppercase tracking-wider">Statut</th>
-                      <th className="p-4 text-[11px] font-bold text-neutral-400 uppercase tracking-wider">2FA</th>
-                      <th className="p-4 text-[11px] font-bold text-neutral-400 uppercase tracking-wider">Dernière connexion</th>
-                      <th className="p-4 text-[11px] font-bold text-neutral-400 uppercase tracking-wider text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-neutral-50">
-                    {filteredMembers.map((member) => {
-                      const cfg = roleConfig[member.role as Role];
-                      const RoleIcon = cfg.icon;
-                      return (
-                        <tr key={member.id} className="hover:bg-neutral-50 transition-colors">
-                          <td className="p-4">
-                            <div className="flex items-center gap-3">
-                              <div className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs text-white shrink-0 ${member.role === "super_admin" ? "bg-purple-600" : member.role === "b2b_manager" ? "bg-secky-blue-600" : member.role === "b2c_manager" ? "bg-green-600" : member.role === "support" ? "bg-orange-500" : member.role === "finance" ? "bg-cyan-600" : "bg-neutral-500"}`}>
-                                {member.name.substring(0, 2).toUpperCase()}
-                              </div>
-                              <div>
-                                <p className="font-bold text-sm text-secky-blue-900">{member.name}</p>
-                                <p className="text-xs text-neutral-500">{member.email}</p>
-                              </div>
-                            </div>
-                          </td>
-                          <td className="p-4">
-                            <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-bold border ${cfg.bg} ${cfg.color}`}>
-                              <RoleIcon size={12} /> {cfg.label}
-                            </span>
-                          </td>
-                          <td className="p-4">{getStatusBadge(member.status)}</td>
-                          <td className="p-4">
-                            {member.twoFA ? (
-                              <Shield size={16} className="text-status-success" />
-                            ) : (
-                              <AlertTriangle size={16} className="text-status-warning" />
-                            )}
-                          </td>
-                          <td className="p-4 text-xs font-medium text-neutral-500">{member.lastLogin}</td>
-                          <td className="p-4 text-right">
-                            {member.status === "invited" && (
-                              <button
-                                onClick={() => handleStatusChange(member.id, "active")}
-                                className="text-xs font-bold text-status-success hover:underline mr-3"
-                              >
-                                Activer
-                              </button>
-                            )}
-                            {member.status === "active" && member.role !== "super_admin" && (
-                              <button
-                                onClick={() => handleStatusChange(member.id, "inactive")}
-                                className="text-xs font-bold text-status-error hover:underline mr-3"
-                              >
-                                Désactiver
-                              </button>
-                            )}
-                            <button className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-neutral-400 hover:bg-neutral-100">
-                              <MoreVertical size={16} />
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
+          <div className="bg-white rounded-xl border border-neutral-100 p-4">
+            <p className="text-[10px] font-bold text-neutral-400 uppercase">Actifs</p>
+            <p className="text-2xl font-extrabold text-status-success mt-1">{stats.active}</p>
           </div>
+          <div className="bg-white rounded-xl border border-neutral-100 p-4">
+            <p className="text-[10px] font-bold text-neutral-400 uppercase">Super admins</p>
+            <p className="text-2xl font-extrabold text-purple-600 mt-1">{stats.byRole.super_admin || 0}</p>
+          </div>
+          <div className="bg-white rounded-xl border border-neutral-100 p-4">
+            <p className="text-[10px] font-bold text-neutral-400 uppercase">Conformite</p>
+            <p className="text-2xl font-extrabold text-blue-700 mt-1">{stats.byRole.compliance || 0}</p>
+          </div>
+          <div className="bg-white rounded-xl border border-neutral-100 p-4">
+            <p className="text-[10px] font-bold text-neutral-400 uppercase">Finance</p>
+            <p className="text-2xl font-extrabold text-status-success mt-1">{stats.byRole.financial || 0}</p>
+          </div>
+        </div>
 
-          {/* Légende des pôles */}
-          <div className="mt-6 bg-white rounded-2xl border border-neutral-200 p-5">
-            <h3 className="font-bold text-secky-blue-900 mb-3 text-sm">Définition des pôles</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {(Object.keys(roleConfig) as Role[]).map((role) => {
-                const cfg = roleConfig[role];
-                const Icon = cfg.icon;
+        {loading ? (
+          <div className="bg-white rounded-2xl border border-neutral-100 p-12 text-center">
+            <Loader2 size={28} className="animate-spin mx-auto text-secky-blue-600" />
+          </div>
+        ) : (
+          <div className="bg-white rounded-2xl border border-neutral-100 overflow-hidden">
+            <div className="divide-y divide-neutral-100">
+              {admins.map(adm => {
+                const rm = ROLES[adm.role];
+                const isMain = adm.email === "admin@seckypay.bf";
                 return (
-                  <div key={role} className="flex items-start gap-3 p-3 rounded-xl bg-neutral-50">
-                    <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${cfg.bg}`}>
-                      <Icon size={16} className={cfg.color} />
+                  <div key={adm.id} className="p-4 flex flex-col md:flex-row md:items-center gap-3">
+                    <div className="flex items-center gap-3 flex-1 min-w-0">
+                      <div className={"w-10 h-10 rounded-xl flex items-center justify-center shrink-0 " + rm.color}>
+                        <Users size={18} />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <p className="font-bold text-secky-blue-900 truncate">{adm.name}</p>
+                          <span className={"inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold " + rm.color}>
+                            {rm.label}
+                          </span>
+                          {adm.status === "suspended" && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-status-error">
+                              <AlertTriangle size={10} /> Suspendu
+                            </span>
+                          )}
+                          {isMain && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-secky-blue-50 text-secky-blue-700 border border-secky-blue-100">
+                              <Shield size={10} /> Principal
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap gap-x-4 gap-y-0.5 mt-1 text-[11px] text-neutral-500 font-mono">
+                          <span className="flex items-center gap-1"><Mail size={11} /> {adm.email}</span>
+                          <span className="flex items-center gap-1"><Clock size={11} /> Dernier login: {timeAgo(adm.lastLoginAt)}</span>
+                        </div>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-xs font-bold text-secky-blue-900">{cfg.label}</p>
-                      <p className="text-[10px] text-neutral-500 mt-0.5">{cfg.desc}</p>
+                    <div className="flex gap-1.5 shrink-0">
+                      <button onClick={() => { setEditing(adm); setEditName(adm.name); setEditRole(adm.role); }} className="h-9 px-3 bg-neutral-100 text-neutral-700 text-xs font-bold rounded-lg hover:bg-neutral-200 inline-flex items-center gap-1.5">
+                        <Edit3 size={12} /> Modifier
+                      </button>
+                      {!isMain && (
+                        <>
+                          <button onClick={() => handleToggleStatus(adm)} className={"h-9 px-3 text-xs font-bold rounded-lg inline-flex items-center gap-1.5 " + (adm.status === "active" ? "bg-amber-50 text-amber-700 hover:bg-amber-100" : "bg-emerald-50 text-status-success hover:bg-emerald-100")}>
+                            {adm.status === "active" ? <AlertTriangle size={12} /> : <CheckCircle2 size={12} />}
+                            {adm.status === "active" ? "Suspendre" : "Reactiver"}
+                          </button>
+                          <button onClick={() => setDeleting(adm)} className="w-9 h-9 rounded-lg hover:bg-red-50 text-neutral-500 hover:text-status-error flex items-center justify-center transition-colors">
+                            <Trash2 size={14} />
+                          </button>
+                        </>
+                      )}
                     </div>
                   </div>
                 );
               })}
             </div>
           </div>
-
-        </main>
+        )}
       </div>
 
-      {/* Modal d'invitation */}
-      {showInviteModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm" onClick={() => setShowInviteModal(false)}>
-          <div className="bg-white w-full max-w-md rounded-2xl p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <div className="flex justify-between items-center mb-6">
-              <div>
-                <h3 className="text-xl font-extrabold text-secky-blue-900">Inviter un membre</h3>
-                <p className="text-xs text-neutral-500 mt-1">Choisissez le pôle et le rôle du nouveau membre</p>
-              </div>
-              <button onClick={() => setShowInviteModal(false)} className="text-neutral-400 hover:bg-neutral-100 p-2 rounded-full">
-                <X size={20} />
+      {/* Add modal */}
+      {showAdd && (
+        <div className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => !creating && setShowAdd(false)}>
+          <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl" onClick={e => e.stopPropagation()}>
+            <h3 className="text-xl font-extrabold text-secky-blue-900 mb-1">Nouvel admin</h3>
+            <p className="text-sm text-neutral-500 mb-5">L&apos;admin recevra un email d&apos;invitation.</p>
+            <label className="block text-xs font-bold text-secky-blue-900 uppercase mb-1.5">Email</label>
+            <input type="email" value={newEmail} onChange={e => setNewEmail(e.target.value)} placeholder="nom@seckypay.bf" autoFocus className="w-full h-11 px-4 bg-neutral-50 border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-secky-blue-600 font-medium text-secky-blue-900 mb-4" />
+            <label className="block text-xs font-bold text-secky-blue-900 uppercase mb-1.5">Nom</label>
+            <input type="text" value={newName} onChange={e => setNewName(e.target.value)} placeholder="Nom complet" className="w-full h-11 px-4 bg-neutral-50 border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-secky-blue-600 font-medium text-secky-blue-900 mb-4" />
+            <label className="block text-xs font-bold text-secky-blue-900 uppercase mb-1.5">Role</label>
+            <div className="space-y-2 mb-4">
+              {(Object.keys(ROLES) as AdminRole[]).map(r => (
+                <button key={r} onClick={() => setNewRole(r)} className={"w-full text-left p-3 rounded-xl border-2 transition-all " + (newRole === r ? "border-secky-blue-600 bg-secky-blue-50" : "border-neutral-200 bg-white hover:border-neutral-300")}>
+                  <p className="text-sm font-bold text-secky-blue-900">{ROLES[r].label}</p>
+                  <p className="text-[11px] text-neutral-500 mt-0.5">{ROLES[r].desc}</p>
+                </button>
+              ))}
+            </div>
+            {error && <p className="text-xs text-status-error font-bold mb-3">{error}</p>}
+            <div className="flex gap-2">
+              <button onClick={() => setShowAdd(false)} disabled={creating} className="flex-1 h-11 rounded-xl border border-neutral-200 font-bold text-sm text-neutral-600 hover:bg-neutral-50 disabled:opacity-50">Annuler</button>
+              <button onClick={handleAdd} disabled={creating} className="flex-1 h-11 rounded-xl bg-secky-blue-600 text-white font-bold text-sm hover:bg-secky-blue-800 disabled:opacity-50 flex items-center justify-center gap-2">
+                {creating ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
+                Ajouter
               </button>
             </div>
-
-            <form onSubmit={handleInvite} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2">Nom complet</label>
-                <input
-                  type="text"
-                  value={inviteForm.name}
-                  onChange={(e) => setInviteForm({...inviteForm, name: e.target.value})}
-                  required
-                  className="w-full h-11 px-4 bg-neutral-50 border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-secky-blue-600 font-medium"
-                  placeholder="Ex: Awa Ouédraogo"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2">Email professionnel</label>
-                <input
-                  type="email"
-                  value={inviteForm.email}
-                  onChange={(e) => setInviteForm({...inviteForm, email: e.target.value})}
-                  required
-                  className="w-full h-11 px-4 bg-neutral-50 border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-secky-blue-600 font-medium"
-                  placeholder="nom@seckytech.com"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2">Pôle / Rôle</label>
-                <div className="grid grid-cols-2 gap-2">
-                  {(Object.keys(roleConfig) as Role[]).filter(r => r !== "super_admin").map((role) => {
-                    const cfg = roleConfig[role];
-                    const Icon = cfg.icon;
-                    const isSelected = inviteForm.role === role;
-                    return (
-                      <button
-                        key={role}
-                        type="button"
-                        onClick={() => setInviteForm({...inviteForm, role})}
-                        className={`p-3 rounded-xl border-2 text-left transition-all ${isSelected ? "border-secky-blue-600 bg-secky-blue-50" : "border-neutral-200 hover:border-neutral-300"}`}
-                      >
-                        <div className="flex items-center gap-2 mb-1">
-                          <Icon size={14} className={isSelected ? "text-secky-blue-600" : cfg.color} />
-                          <p className={`text-[11px] font-bold ${isSelected ? "text-secky-blue-900" : "text-neutral-700"}`}>{cfg.label}</p>
-                        </div>
-                        <p className="text-[9px] text-neutral-500 leading-tight">{cfg.desc}</p>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="bg-blue-50 border border-blue-200 rounded-xl p-3">
-                <p className="text-[11px] font-medium text-secky-blue-900">
-                  <Mail size={12} className="inline mr-1" />
-                  Un email d'invitation sera envoyé. Le lien expire dans 72 heures.
-                </p>
-              </div>
-
-              <button
-                type="submit"
-                disabled={isInviting}
-                className="w-full h-12 bg-secky-blue-600 text-white font-bold rounded-xl hover:bg-secky-blue-800 transition-colors flex items-center justify-center"
-              >
-                {isInviting ? <><Loader2 size={16} className="mr-2 animate-spin" /> Envoi...</> : <><UserPlus size={16} className="mr-2" /> Envoyer l'invitation</>}
-              </button>
-            </form>
           </div>
         </div>
       )}
-    </>
-  );
-}
 
-export default function AdminTeam() {
-  return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><Loader2 className="animate-spin text-secky-blue-600" size={40} /></div>}>
-      <AdminTeamContent />
-    </Suspense>
+      {/* Edit modal */}
+      {editing && (
+        <div className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => !saving && setEditing(null)}>
+          <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl" onClick={e => e.stopPropagation()}>
+            <h3 className="text-xl font-extrabold text-secky-blue-900 mb-1">Modifier</h3>
+            <p className="text-xs text-neutral-500 font-mono mb-5">{editing.email}</p>
+            <label className="block text-xs font-bold text-secky-blue-900 uppercase mb-1.5">Nom</label>
+            <input type="text" value={editName} onChange={e => setEditName(e.target.value)} className="w-full h-11 px-4 bg-neutral-50 border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-secky-blue-600 font-medium text-secky-blue-900 mb-4" />
+            <label className="block text-xs font-bold text-secky-blue-900 uppercase mb-1.5">Role</label>
+            <div className="space-y-2 mb-4">
+              {(Object.keys(ROLES) as AdminRole[]).map(r => (
+                <button key={r} onClick={() => setEditRole(r)} className={"w-full text-left p-3 rounded-xl border-2 transition-all " + (editRole === r ? "border-secky-blue-600 bg-secky-blue-50" : "border-neutral-200 bg-white hover:border-neutral-300")}>
+                  <p className="text-sm font-bold text-secky-blue-900">{ROLES[r].label}</p>
+                  <p className="text-[11px] text-neutral-500 mt-0.5">{ROLES[r].desc}</p>
+                </button>
+              ))}
+            </div>
+            <div className="flex gap-2">
+              <button onClick={() => setEditing(null)} disabled={saving} className="flex-1 h-11 rounded-xl border border-neutral-200 font-bold text-sm text-neutral-600 hover:bg-neutral-50 disabled:opacity-50">Annuler</button>
+              <button onClick={handleEdit} disabled={saving} className="flex-1 h-11 rounded-xl bg-secky-blue-600 text-white font-bold text-sm hover:bg-secky-blue-800 disabled:opacity-50 flex items-center justify-center gap-2">
+                {saving ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14} />}
+                Enregistrer
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete modal */}
+      {deleting && (
+        <div className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => !deletingInProgress && setDeleting(null)}>
+          <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl" onClick={e => e.stopPropagation()}>
+            <div className="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center text-status-error mb-4">
+              <Trash2 size={24} />
+            </div>
+            <h3 className="text-xl font-extrabold text-secky-blue-900 mb-1">Supprimer cet admin ?</h3>
+            <p className="text-sm text-neutral-500 mb-1">{deleting.name}</p>
+            <p className="text-xs text-neutral-400 font-mono mb-5">{deleting.email}</p>
+            {error && <p className="text-xs text-status-error font-bold mb-3">{error}</p>}
+            <div className="flex gap-2">
+              <button onClick={() => setDeleting(null)} disabled={deletingInProgress} className="flex-1 h-11 rounded-xl border border-neutral-200 font-bold text-sm text-neutral-600 hover:bg-neutral-50 disabled:opacity-50">Annuler</button>
+              <button onClick={handleDelete} disabled={deletingInProgress} className="flex-1 h-11 rounded-xl bg-status-error text-white font-bold text-sm hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-2">
+                {deletingInProgress ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
+                Supprimer
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

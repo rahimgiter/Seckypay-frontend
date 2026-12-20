@@ -1,0 +1,68 @@
+[
+  {
+    "id": "conn_orange",
+    "code": "orange_money",
+    "name": "Orange Money",
+    "type": "mobile_money",
+    "status": "active",
+    "priority": 1,
+    "successRate": 99.2,
+    "avgLatencyMs": 245,
+    "tx24h": 1842,
+    "failures24h": 15,
+    "environment": "live"
+  },
+  {
+    "id": "conn_moov",
+    "code": "moov_money",
+    "name": "Moov Money",
+    "type": "mobile_money",
+    "status": "active",
+    "priority": 2,
+    "successRate": 98.1,
+    "avgLatencyMs": 312,
+    "tx24h": 847,
+    "failures24h": 16,
+    "environment": "live"
+  },
+  {
+    "id": "conn_telecel",
+    "code": "telecel_money",
+    "name": "Telecel Money",
+    "type": "mobile_money",
+    "status": "active",
+    "priority": 3,
+    "successRate": 94.5,
+    "avgLatencyMs": 512,
+    "tx24h": 623,
+    "failures24h": 34,
+    "environment": "live"
+  },
+  {
+    "id": "conn_wave",
+    "code": "wave",
+    "name": "Wave",
+    "type": "mobile_money",
+    "status": "down",
+    "priority": 4,
+    "successRate": 0,
+    "avgLatencyMs": 0,
+    "tx24h": 0,
+    "failures24h": 0,
+    "environment": "sandbox",
+    "lastIncidentReason": "Prevu pour 2027 - pas encore live"
+  },
+  {
+    "id": "conn_visa",
+    "code": "card_visa",
+    "name": "Visa / Mastercard",
+    "type": "card",
+    "status": "active",
+    "priority": 2,
+    "successRate": 96.8,
+    "avgLatencyMs": 1240,
+    "tx24h": 214,
+    "failures24h": 7,
+    "environment": "live"
+  }
+]

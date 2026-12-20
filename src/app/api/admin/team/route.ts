@@ -1,62 +1,31 @@
-﻿import { NextResponse } from "next/server";
-import { mockDb, InternalRole } from "../../db";
+import { NextResponse } from "next/server";
+import { listAdmins, addAdmin, getAdminByEmail, AdminRole } from "@/lib/team-store";
+import { addAuditLog } from "@/lib/audit-store";
 
-export async function GET(request: Request) {
-  await new Promise((resolve) => setTimeout(resolve, 300));
-
-  const { searchParams } = new URL(request.url);
-  const role = searchParams.get("role");
-
-  let members = mockDb.internalTeam;
-  if (role && role !== "all") {
-    members = members.filter(m => m.role === role);
-  }
-
-  // Compteurs par rôle
-  const counts = {
-    total: mockDb.internalTeam.length,
-    super_admin: mockDb.internalTeam.filter(m => m.role === "super_admin").length,
-    b2b_manager: mockDb.internalTeam.filter(m => m.role === "b2b_manager").length,
-    b2c_manager: mockDb.internalTeam.filter(m => m.role === "b2c_manager").length,
-    support: mockDb.internalTeam.filter(m => m.role === "support").length,
-    finance: mockDb.internalTeam.filter(m => m.role === "finance").length,
-    operations: mockDb.internalTeam.filter(m => m.role === "operations").length,
-  };
-
-  return NextResponse.json({ data: members, counts });
+export async function GET() {
+  const admins = listAdmins();
+  return NextResponse.json({ data: admins });
 }
 
-export async function POST(request: Request) {
-  try {
-    const body = await request.json();
+export async function POST(req: Request) {
+  const body = await req.json();
+  const email = String(body.email || "").trim().toLowerCase();
+  const name = String(body.name || "");
+  const role = body.role as AdminRole;
+  if (!email || !email.includes("@")) return NextResponse.json({ error: "invalid_email" }, { status: 400 });
+  if (!["super_admin", "compliance", "financial", "support"].includes(role)) return NextResponse.json({ error: "invalid_role" }, { status: 400 });
+  if (getAdminByEmail(email)) return NextResponse.json({ error: "email_exists" }, { status: 409 });
+  const adm = addAdmin(email, name, role);
 
-    if (!body.name || !body.email || !body.role) {
-      return NextResponse.json(
-        { error: { code: "INVALID_DATA", message: "Nom, email et rôle sont requis." } },
-        { status: 400 }
-      );
-    }
+  const actorEmail = req.headers.get("x-admin-email") || "admin@seckypay.bf";
+  addAuditLog({
+    actor: actorEmail,
+    actorRole: "super_admin",
+    action: "team_add",
+    targetId: adm.id,
+    targetType: "admin",
+    details: "Nouvel admin: " + adm.email + " (" + adm.role + ")",
+  });
 
-    await new Promise((resolve) => setTimeout(resolve, 500));
-
-    // Vérifier que l'email n'existe pas déjà
-    if (mockDb.internalTeam.some(m => m.email === body.email)) {
-      return NextResponse.json(
-        { error: { code: "EMAIL_EXISTS", message: "Cet email est déjà utilisé." } },
-        { status: 400 }
-      );
-    }
-
-    const newMember = mockDb.addInternalMember({
-      name: body.name,
-      email: body.email,
-      role: body.role as InternalRole,
-      status: "invited",
-      assignedCompanies: body.assignedCompanies || [],
-    });
-
-    return NextResponse.json({ data: newMember }, { status: 201 });
-  } catch (error) {
-    return NextResponse.json({ error: { code: "SERVER_ERROR" } }, { status: 500 });
-  }
+  return NextResponse.json({ data: adm }, { status: 201 });
 }
