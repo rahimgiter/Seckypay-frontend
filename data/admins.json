@@ -1,0 +1,38 @@
+[
+  {
+    "id": "adm_bc80b3d9a29f",
+    "email": "admin@seckypay.bf",
+    "name": "Admin principal",
+    "role": "super_admin",
+    "status": "active",
+    "createdAt": "2026-09-21T20:36:38.680Z",
+    "lastLoginAt": "2026-12-20T19:36:38.680Z"
+  },
+  {
+    "id": "adm_7227dcbdded7",
+    "email": "compliance@seckypay.bf",
+    "name": "Awa Conformite",
+    "role": "compliance",
+    "status": "active",
+    "createdAt": "2026-11-05T20:36:38.680Z",
+    "lastLoginAt": "2026-12-20T18:36:38.680Z"
+  },
+  {
+    "id": "adm_d356463399a1",
+    "email": "finance@seckypay.bf",
+    "name": "Ibrahim Finances",
+    "role": "financial",
+    "status": "active",
+    "createdAt": "2026-11-20T20:36:38.680Z",
+    "lastLoginAt": "2026-12-19T20:36:38.680Z"
+  },
+  {
+    "id": "adm_e57825525207",
+    "email": "support@seckypay.bf",
+    "name": "Aminata Support",
+    "role": "support",
+    "status": "active",
+    "createdAt": "2026-11-30T20:36:38.680Z",
+    "lastLoginAt": "2026-12-20T20:06:38.680Z"
+  }
+]

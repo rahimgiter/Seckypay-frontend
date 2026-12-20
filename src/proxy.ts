@@ -1,0 +1,76 @@
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+
+const SESSION_COOKIE = "seckypay_admin_session";
+
+// Routes accessibles SANS session admin
+const PUBLIC_ADMIN = ["/admin-login"];
+
+function decodePayload(token: string): { exp?: number; email?: string; role?: string } | null {
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3) return null;
+    const body = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const pad = body.length % 4 === 0 ? "" : "=".repeat(4 - (body.length % 4));
+    const json = atob(body + pad);
+    return JSON.parse(json);
+  } catch {
+    return null;
+  }
+}
+
+export function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  // ---- Protection admin pages ----
+  if (pathname.startsWith("/admin") && !PUBLIC_ADMIN.some(p => pathname === p || pathname.startsWith(p + "/"))) {
+    const session = request.cookies.get(SESSION_COOKIE)?.value;
+    if (!session) {
+      const url = new URL("/admin-login", request.url);
+      url.searchParams.set("next", pathname);
+      return NextResponse.redirect(url);
+    }
+    const payload = decodePayload(session);
+    if (!payload || !payload.exp || payload.exp < Date.now()) {
+      const url = new URL("/admin-login", request.url);
+      url.searchParams.set("next", pathname);
+      const res = NextResponse.redirect(url);
+      res.cookies.delete(SESSION_COOKIE);
+      return res;
+    }
+    // OK - continue
+  }
+
+  // ---- Security headers on every response ----
+  const response = NextResponse.next();
+
+  response.headers.set("X-Frame-Options", "DENY");
+  response.headers.set("X-Content-Type-Options", "nosniff");
+  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
+  response.headers.set("X-DNS-Prefetch-Control", "off");
+  response.headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload");
+  response.headers.set(
+    "Content-Security-Policy",
+    [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://images.unsplash.com",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' https://fonts.gstatic.com data:",
+      "img-src 'self' data: blob: https://images.unsplash.com https://plus.unsplash.com",
+      "connect-src 'self'",
+      "frame-ancestors 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+    ].join("; ")
+  );
+
+  return response;
+}
+
+export const config = {
+  matcher: [
+    // Run on admin pages + all pages for headers
+    "/((?!_next/static|_next/image|favicon.ico|logo.png|icon.png|logos|sw.js|manifest.json).*)",
+  ],
+};
