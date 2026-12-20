@@ -1,0 +1,143 @@
+{
+  "startup": {
+    "id": "dos_33865b75259a",
+    "profileType": "startup",
+    "status": "UNDER_REVIEW",
+    "companyName": "KofiPay",
+    "city": "Ouagadougou",
+    "sector": "Fintech",
+    "legalRepName": "Kofi Bakayoko",
+    "legalRepEmail": "kofi@kofipay.bf",
+    "legalRepPhone": "+22670000000",
+    "projectName": "KofiPay",
+    "projectDescription": "Application de paiement mobile pour les petits commerces du Burkina Faso.",
+    "projectUrl": "https://kofipay.bf",
+    "documents": [
+      {
+        "type": "cnib_recto",
+        "label": "CNIB - Recto",
+        "required": true,
+        "status": "verified",
+        "fileName": "cnib_recto.pdf",
+        "uploadedAt": "2026-12-15T07:35:54.894Z",
+        "verifiedAt": "2026-12-17T07:35:54.894Z"
+      },
+      {
+        "type": "cnib_verso",
+        "label": "CNIB - Verso",
+        "required": true,
+        "status": "verified",
+        "fileName": "cnib_verso.pdf",
+        "uploadedAt": "2026-12-15T07:35:54.894Z",
+        "verifiedAt": "2026-12-17T07:35:54.894Z"
+      },
+      {
+        "type": "business_plan",
+        "label": "Business plan",
+        "required": false,
+        "status": "uploaded",
+        "fileName": "kofipay_bp.pdf",
+        "uploadedAt": "2026-12-16T07:35:54.894Z"
+      },
+      {
+        "type": "project_screenshots",
+        "label": "Captures d'ecran projet",
+        "required": false,
+        "status": "uploaded",
+        "fileName": "screenshots.zip",
+        "uploadedAt": "2026-12-16T07:35:54.894Z"
+      }
+    ],
+    "createdAt": "2026-12-14T07:35:54.894Z",
+    "submittedAt": "2026-12-16T07:35:54.894Z",
+    "reviewedAt": "2026-12-18T07:35:54.894Z",
+    "expiresAt": "2027-12-20T00:00:00.000Z"
+  },
+  "entreprise": {
+    "id": "dos_68e9a1ad6f33",
+    "profileType": "entreprise",
+    "status": "MORE_INFO_REQUIRED",
+    "companyName": "SARL Ecole Les Lauriers",
+    "rccm": "BF-BB-01-2026-B13-00460",
+    "ifu": "00302321V",
+    "city": "Ouagadougou",
+    "sector": "Education",
+    "legalRepName": "Aminata Ouedraogo",
+    "legalRepEmail": "aminata@leslauriers.bf",
+    "legalRepPhone": "+22676000000",
+    "documents": [
+      {
+        "type": "rccm",
+        "label": "RCCM",
+        "required": true,
+        "status": "verified",
+        "fileName": "rccm.pdf",
+        "uploadedAt": "2026-12-10T07:35:54.894Z",
+        "verifiedAt": "2026-12-13T07:35:54.894Z"
+      },
+      {
+        "type": "ifu",
+        "label": "IFU",
+        "required": true,
+        "status": "verified",
+        "fileName": "ifu.pdf",
+        "uploadedAt": "2026-12-10T07:35:54.894Z",
+        "verifiedAt": "2026-12-13T07:35:54.894Z"
+      },
+      {
+        "type": "statuts",
+        "label": "Statuts de la societe",
+        "required": true,
+        "status": "uploaded",
+        "fileName": "statuts.pdf",
+        "uploadedAt": "2026-12-10T07:35:54.894Z"
+      },
+      {
+        "type": "legal_rep_id",
+        "label": "Piece d'identite - Representant legal",
+        "required": true,
+        "status": "rejected",
+        "fileName": "cnib_rep.pdf",
+        "uploadedAt": "2026-12-12T07:35:54.894Z",
+        "reason": "Document illisible. Merci de renvoyer une version plus nette."
+      },
+      {
+        "type": "bank_statement",
+        "label": "Releve bancaire",
+        "required": true,
+        "status": "missing"
+      },
+      {
+        "type": "proof_of_address",
+        "label": "Justificatif de domicile",
+        "required": false,
+        "status": "missing"
+      }
+    ],
+    "beneficialOwners": [
+      {
+        "id": "bo_dc337360",
+        "fullName": "Aminata Ouedraogo",
+        "role": "Gerante",
+        "ownershipPct": 60,
+        "nationality": "Burkinabe",
+        "idNumber": "B12345678",
+        "verified": true
+      },
+      {
+        "id": "bo_798d3b01",
+        "fullName": "Ibrahim Sawadogo",
+        "role": "Associe",
+        "ownershipPct": 40,
+        "nationality": "Burkinabe",
+        "idNumber": "B87654321",
+        "verified": false
+      }
+    ],
+    "createdAt": "2026-12-09T07:35:54.894Z",
+    "submittedAt": "2026-12-11T07:35:54.894Z",
+    "reviewedAt": "2026-12-14T07:35:54.894Z",
+    "notes": "Merci de fournir un releve bancaire recent (moins de 3 mois) et une piece d'identite du representant lisible.",
+    "expiresAt": "2027-12-20T00:00:00.000Z"
+  }
+}

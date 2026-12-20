@@ -1,7 +1,6 @@
-﻿import { NextResponse } from "next/server";
-import { mockDb } from "../../db";
+import { NextResponse } from "next/server";
+import { listCompanies } from "@/lib/admin-store";
 
 export async function GET() {
-  await new Promise((resolve) => setTimeout(resolve, 300));
-  return NextResponse.json({ data: mockDb.companies, total: mockDb.companies.length });
+  return NextResponse.json({ data: listCompanies() });
 }
