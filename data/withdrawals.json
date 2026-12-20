@@ -1,0 +1,32 @@
+[
+  {
+    "id": "wd_9eb7475ccd72",
+    "reference": "wd-2026-00088",
+    "amount": 100000,
+    "destination": {
+      "type": "mobile_money",
+      "operator": "Orange Money",
+      "number": "+22670000000",
+      "holder": "Secky Tech SARL"
+    },
+    "status": "COMPLETED",
+    "requestedAt": "2026-12-19T07:21:15.096Z",
+    "processedAt": "2026-12-19T08:21:15.096Z",
+    "completedAt": "2026-12-19T09:24:35.096Z"
+  },
+  {
+    "id": "wd_146453a4c912",
+    "reference": "wd-2026-00087",
+    "amount": 250000,
+    "destination": {
+      "type": "mobile_money",
+      "operator": "Moov Money",
+      "number": "+22676000000",
+      "holder": "Secky Tech SARL"
+    },
+    "status": "COMPLETED",
+    "requestedAt": "2026-12-17T07:21:15.096Z",
+    "processedAt": "2026-12-17T08:21:15.096Z",
+    "completedAt": "2026-12-17T09:54:35.096Z"
+  }
+]
