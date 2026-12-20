@@ -1,8 +1,8 @@
 "use client";
-import { useEffect, useState, useMemo, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState, useMemo } from "react";
 import Link from "next/link";
-import { ArrowLeft, FileText, Search, Filter, Loader2, AlertTriangle, CheckCircle2, XCircle, Clock } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { ArrowLeft, FileText, Search, Loader2, CheckCircle2, XCircle, Clock } from "lucide-react";
 import Sidebar from "@/components/Sidebar";
 import BottomNav from "@/components/BottomNav";
 
@@ -71,7 +71,6 @@ function LogsContent() {
 
         <div className="px-5 md:px-8 mt-4 max-w-6xl mx-auto space-y-4">
 
-          {/* KPI cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div className="bg-white rounded-xl border border-neutral-100 p-4">
               <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">Total</p>
@@ -91,7 +90,6 @@ function LogsContent() {
             </div>
           </div>
 
-          {/* Filters */}
           <div className="bg-white rounded-xl border border-neutral-100 p-4 flex flex-col md:flex-row gap-3">
             <div className="relative flex-1">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
@@ -122,7 +120,6 @@ function LogsContent() {
             </select>
           </div>
 
-          {/* Table */}
           {loading ? (
             <div className="bg-white rounded-2xl border border-neutral-100 p-12 text-center">
               <Loader2 size={28} className="animate-spin mx-auto text-secky-blue-600" />
@@ -183,6 +180,7 @@ function LogsContent() {
     </div>
   );
 }
+
 export default function LogsPage() {
   return (
     <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-[#F8FAFC]"><Loader2 size={28} className="animate-spin text-secky-blue-600" /></div>}>
