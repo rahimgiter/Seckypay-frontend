@@ -2,7 +2,7 @@
   "startup": {
     "id": "dos_33865b75259a",
     "profileType": "startup",
-    "status": "UNDER_REVIEW",
+    "status": "REJECTED",
     "companyName": "KofiPay",
     "city": "Ouagadougou",
     "sector": "Fintech",
@@ -51,7 +51,8 @@
     "createdAt": "2026-12-14T07:35:54.894Z",
     "submittedAt": "2026-12-16T07:35:54.894Z",
     "reviewedAt": "2026-12-18T07:35:54.894Z",
-    "expiresAt": "2027-12-20T00:00:00.000Z"
+    "expiresAt": "2027-12-20T00:00:00.000Z",
+    "decisionAt": "2026-12-20T20:25:20.694Z"
   },
   "entreprise": {
     "id": "dos_68e9a1ad6f33",
