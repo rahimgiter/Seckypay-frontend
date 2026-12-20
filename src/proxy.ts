@@ -19,7 +19,7 @@ function decodePayload(token: string): { exp?: number; email?: string; role?: st
   }
 }
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // ---- Protection admin pages ----
