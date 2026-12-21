@@ -190,7 +190,6 @@ function ensureBrands() {
     const now = new Date().toISOString();
     const list: Brand[] = [
       { id: "brd_" + randomBytes(4).toString("hex"), name: "SeckyPay", primaryColor: "#0049F5", secondaryColor: "#00C2FD", logoUrl: "/logo.png", domain: "seckypay.bf", emailFooter: "Secky Tech SARL - Ouagadougou, Burkina Faso", active: true, createdAt: now },
-      { id: "brd_" + randomBytes(4).toString("hex"), name: "KofiPay", primaryColor: "#00A86B", secondaryColor: "#7FE8B3", domain: "kofipay.bf", emailFooter: "KofiPay - Une solution SeckyPay", active: true, createdAt: now },
     ];
     writeFileSync(BRAND_FILE, JSON.stringify(list, null, 2), "utf8");
   }
