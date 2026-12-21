@@ -1,104 +1,198 @@
-﻿"use client";
-import { Suspense, useState } from "react";
-import { Search, Filter, Download, ExternalLink, RotateCcw, CheckCircle2, Clock, XCircle, AlertCircle } from "lucide-react";
-import AdminSidebar from "@/components/AdminSidebar";
-import AdminMobileWarning from "@/components/AdminMobileWarning";
+"use client";
+import { useEffect, useState, useMemo } from "react";
+import Link from "next/link";
+import { ArrowLeft, Loader2, Search, TrendingUp, Building2, Briefcase, Filter, ChevronDown, ChevronRight } from "lucide-react";
 
-const mockTransactions = [
-  { id: "TX-8821903", company: "École Les Lauriers", operator: "Orange Money", amount: "25 000", status: "succeeded", date: "26/10/2026 10:45" },
-  { id: "TX-8821904", company: "Secky Tech", operator: "Wave", amount: "150 000", status: "pending", date: "26/10/2026 10:40" },
-  { id: "TX-8821905", company: "Boutique Awa", operator: "Moov Money", amount: "12 500", status: "failed", date: "26/10/2026 10:35" },
-  { id: "TX-8821906", company: "Startup Faso", operator: "Orange Money", amount: "50 000", status: "to_verify", date: "26/10/2026 10:30" },
-  { id: "TX-8821907", company: "École Les Lauriers", operator: "Wave", amount: "75 000", status: "succeeded", date: "26/10/2026 10:15" },
-];
+type Tx = {
+  id: string; reference: string; date: string;
+  companyId: string; companyName: string; profileType: "startup" | "entreprise";
+  subject: string; operator: string;
+  amount: number; partnerFee: number; seckypayFee: number; net: number;
+  status: string;
+};
 
-export default function AdminTransactions() {
+function fmt(n: number) { return Math.round(n).toLocaleString("fr-FR"); }
+function fmtDate(s: string) { try { return new Date(s).toLocaleDateString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }); } catch { return s; } }
+
+const STATUS_STYLE: Record<string, string> = {
+  CONFIRMED: "bg-emerald-50 text-status-success",
+  PENDING: "bg-amber-50 text-amber-700",
+  FAILED: "bg-red-50 text-status-error",
+};
+const STATUS_LABEL: Record<string, string> = {
+  CONFIRMED: "Confirm\u00e9", PENDING: "En attente", FAILED: "\u00c9chou\u00e9",
+};
+function opColor(op: string) {
+  const o = op.toLowerCase();
+  if (o.includes("orange")) return "bg-[#FF7900]";
+  if (o.includes("moov")) return "bg-[#0066B3]";
+  if (o.includes("telecel")) return "bg-[#E30613]";
+  if (o.includes("wave")) return "bg-[#1DC3F3]";
+  return "bg-[#1A1F71]";
+}
+
+export default function AdminTransactionsPage() {
+  const [tx, setTx] = useState<Tx[]>([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [companyFilter, setCompanyFilter] = useState("all");
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
-  const getStatusBadge = (status: string) => {
-    switch(status) {
-      case "succeeded": return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-green-50 text-status-success uppercase whitespace-nowrap"><CheckCircle2 size={10} /> Réussi</span>;
-      case "pending": return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-orange-50 text-status-warning uppercase whitespace-nowrap"><Clock size={10} /> En attente</span>;
-      case "failed": return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-red-50 text-status-error uppercase whitespace-nowrap"><XCircle size={10} /> Échoué</span>;
-      case "to_verify": return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-purple-50 text-status-info uppercase whitespace-nowrap"><AlertCircle size={10} /> À vérifier</span>;
-      default: return null;
-    }
-  };
+  async function load() {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/admin/transactions");
+      const j = await res.json();
+      setTx(j.data || []);
+    } finally { setLoading(false); }
+  }
+  useEffect(() => { load(); }, []);
+
+  const companies = useMemo(() => {
+    const m = new Map<string, { id: string; name: string }>();
+    tx.forEach(t => { if (!m.has(t.companyId)) m.set(t.companyId, { id: t.companyId, name: t.companyName }); });
+    return Array.from(m.values()).sort((a, b) => a.name.localeCompare(b.name));
+  }, [tx]);
+
+  const filtered = useMemo(() => {
+    return tx.filter(t => {
+      if (statusFilter !== "all" && t.status !== statusFilter) return false;
+      if (companyFilter !== "all" && t.companyId !== companyFilter) return false;
+      if (search) {
+        const q = search.toLowerCase();
+        if (!t.reference.toLowerCase().includes(q) && !t.companyName.toLowerCase().includes(q) && !t.subject.toLowerCase().includes(q)) return false;
+      }
+      return true;
+    });
+  }, [tx, search, statusFilter, companyFilter]);
+
+  const stats = useMemo(() => ({
+    total: tx.length,
+    volume: tx.reduce((s, t) => s + t.amount, 0),
+    commission: tx.reduce((s, t) => s + t.seckypayFee, 0),
+    partners: tx.reduce((s, t) => s + t.partnerFee, 0),
+  }), [tx]);
 
   return (
-    <>
-      <AdminMobileWarning />
-      <div className="hidden md:flex min-h-screen bg-[#F8FAFC]">
-        <Suspense fallback={<div className="hidden md:flex flex-col w-64 h-screen bg-[#0A1633] fixed left-0 top-0" />}>
-          <AdminSidebar />
-        </Suspense>
-
-        <main className="flex-1 md:ml-64 p-8 overflow-x-hidden w-full">
-          
-          <header className="mb-6 flex items-center justify-between gap-4">
-            <div>
-              <h1 className="text-2xl font-extrabold text-secky-blue-900 tracking-tight">Transactions Globales</h1>
-              <p className="text-sm text-neutral-500 font-medium mt-1">Diagnostiquez n'importe quelle transaction sur la plateforme.</p>
-            </div>
-            <div className="flex gap-3">
-              <button className="h-10 px-4 bg-white border border-neutral-200 text-secky-blue-900 font-bold text-sm rounded-xl hover:bg-neutral-50 transition-colors flex items-center gap-2">
-                <Download size={16} /> Exporter
-              </button>
-            </div>
-          </header>
-
-          <div className="bg-white p-4 rounded-2xl border border-neutral-200 shadow-sm mb-6 flex gap-3">
-            <div className="relative flex-1">
-              <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
-              <input type="text" placeholder="Rechercher par Réf SeckyPay, Réf Opérateur, Entreprise, Montant..." value={search} onChange={(e) => setSearch(e.target.value)} className="w-full h-11 pl-10 pr-4 bg-neutral-50 border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-secky-blue-600 focus:bg-white transition-all" />
-            </div>
-            <button className="h-11 px-4 bg-white border border-neutral-200 rounded-xl flex items-center justify-center text-neutral-500 font-bold text-sm hover:bg-neutral-50 gap-2">
-              <Filter size={16} /> Filtres
-            </button>
+    <div className="min-h-screen bg-[#F8FAFC] p-4 md:p-8">
+      <div className="max-w-6xl mx-auto">
+        <header className="mb-6">
+          <Link href="/admin" className="inline-flex items-center gap-2 text-sm font-bold text-secky-blue-600 hover:underline mb-3">
+            <ArrowLeft size={16} /> Retour admin
+          </Link>
+          <div>
+            <h1 className="text-2xl md:text-3xl font-extrabold text-secky-blue-900 tracking-tight">Transactions cross-marchands</h1>
+            <p className="text-sm text-neutral-500 font-medium mt-1">Vue globale toutes enseignes</p>
           </div>
+        </header>
 
-          <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm overflow-hidden w-full">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse min-w-[900px]">
-                <thead>
-                  <tr className="bg-neutral-50 border-b border-neutral-100">
-                    <th className="p-4 text-[11px] font-bold text-neutral-400 uppercase tracking-wider">Réf SeckyPay</th>
-                    <th className="p-4 text-[11px] font-bold text-neutral-400 uppercase tracking-wider">Entreprise</th>
-                    <th className="p-4 text-[11px] font-bold text-neutral-400 uppercase tracking-wider">Opérateur</th>
-                    <th className="p-4 text-[11px] font-bold text-neutral-400 uppercase tracking-wider text-right">Montant</th>
-                    <th className="p-4 text-[11px] font-bold text-neutral-400 uppercase tracking-wider">Statut</th>
-                    <th className="p-4 text-[11px] font-bold text-neutral-400 uppercase tracking-wider">Date</th>
-                    <th className="p-4 text-[11px] font-bold text-neutral-400 uppercase tracking-wider text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-neutral-50">
-                  {mockTransactions.map((tx) => (
-                    <tr key={tx.id} className="hover:bg-neutral-50 transition-colors group">
-                      <td className="p-4 font-bold text-sm text-secky-blue-900 whitespace-nowrap">{tx.id}</td>
-                      <td className="p-4 text-sm font-medium text-neutral-600 whitespace-nowrap">{tx.company}</td>
-                      <td className="p-4 text-sm font-medium text-neutral-600 whitespace-nowrap">{tx.operator}</td>
-                      <td className="p-4 text-sm font-extrabold text-secky-blue-900 text-right tabular-nums whitespace-nowrap">{tx.amount} F</td>
-                      <td className="p-4">{getStatusBadge(tx.status)}</td>
-                      <td className="p-4 text-xs font-medium text-neutral-500 whitespace-nowrap">{tx.date}</td>
-                      <td className="p-4 text-right">
-                        <div className="flex justify-end gap-2">
-                          <button className="w-8 h-8 rounded-lg flex items-center justify-center text-neutral-400 hover:bg-secky-blue-50 hover:text-secky-blue-600 transition-colors" title="Voir le détail">
-                            <ExternalLink size={16} />
-                          </button>
-                          <button className="w-8 h-8 rounded-lg flex items-center justify-center text-neutral-400 hover:bg-orange-50 hover:text-orange-600 transition-colors" title="Re-vérifier auprès de l'opérateur">
-                            <RotateCcw size={16} />
-                          </button>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+          <div className="bg-secky-blue-900 text-white rounded-2xl p-5">
+            <p className="text-[10px] font-bold uppercase opacity-70">Volume total</p>
+            <p className="text-2xl font-extrabold mt-2 font-mono tabular-nums">{fmt(stats.volume)}</p>
+            <p className="text-xs opacity-70">XOF</p>
+          </div>
+          <div className="bg-white rounded-xl border border-neutral-100 p-4">
+            <p className="text-[10px] font-bold text-neutral-400 uppercase">Transactions</p>
+            <p className="text-2xl font-extrabold text-secky-blue-900 mt-1">{stats.total}</p>
+          </div>
+          <div className="bg-white rounded-xl border border-neutral-100 p-4">
+            <p className="text-[10px] font-bold text-neutral-400 uppercase">Commissions SeckyPay</p>
+            <p className="text-lg font-extrabold text-secky-blue-600 mt-1 font-mono tabular-nums">{fmt(stats.commission)}</p>
+            <p className="text-[10px] text-neutral-400">XOF</p>
+          </div>
+          <div className="bg-white rounded-xl border border-neutral-100 p-4">
+            <p className="text-[10px] font-bold text-neutral-400 uppercase">Frais partenaires</p>
+            <p className="text-lg font-extrabold text-neutral-600 mt-1 font-mono tabular-nums">{fmt(stats.partners)}</p>
+            <p className="text-[10px] text-neutral-400">XOF</p>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-neutral-100 p-3 mb-4 flex flex-col md:flex-row gap-2">
+          <div className="relative flex-1">
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
+            <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher reference, marchand..." className="w-full h-10 pl-10 pr-4 bg-neutral-50 border border-neutral-200 rounded-lg text-sm focus:outline-none focus:border-secky-blue-600 font-medium text-secky-blue-900" />
+          </div>
+          <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="h-10 px-3 bg-neutral-50 border border-neutral-200 rounded-lg text-sm font-medium text-secky-blue-900">
+            <option value="all">Tous statuts</option>
+            <option value="CONFIRMED">Confirm\u00e9</option>
+            <option value="PENDING">En attente</option>
+            <option value="FAILED">\u00c9chou\u00e9</option>
+          </select>
+          <select value={companyFilter} onChange={e => setCompanyFilter(e.target.value)} className="h-10 px-3 bg-neutral-50 border border-neutral-200 rounded-lg text-sm font-medium text-secky-blue-900">
+            <option value="all">Tous marchands</option>
+            {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        </div>
+
+        {loading ? (
+          <div className="bg-white rounded-2xl border border-neutral-100 p-12 text-center"><Loader2 size={28} className="animate-spin mx-auto text-secky-blue-600" /></div>
+        ) : filtered.length === 0 ? (
+          <div className="bg-white rounded-2xl border border-neutral-100 p-12 text-center">
+            <div className="w-16 h-16 bg-secky-blue-50 rounded-2xl flex items-center justify-center text-secky-blue-600 mx-auto mb-4"><TrendingUp size={32} /></div>
+            <h2 className="text-lg font-extrabold text-secky-blue-900 mb-2">Aucune transaction</h2>
+          </div>
+        ) : (
+          <div className="bg-white rounded-2xl border border-neutral-100 overflow-hidden">
+            <div className="divide-y divide-neutral-100">
+              {filtered.map(t => {
+                const isExp = expandedId === t.id;
+                return (
+                  <div key={t.id}>
+                    <button onClick={() => setExpandedId(isExp ? null : t.id)} className="w-full text-left grid grid-cols-1 md:grid-cols-12 gap-2 px-4 py-3 hover:bg-neutral-50/60 items-center">
+                      <div className="md:col-span-1 flex justify-center">{isExp ? <ChevronDown size={16} className="text-neutral-400" /> : <ChevronRight size={16} className="text-neutral-400" />}</div>
+                      <div className="md:col-span-2 text-[11px] text-neutral-500 font-mono">{fmtDate(t.date)}</div>
+                      <div className="md:col-span-3 min-w-0">
+                        <div className="flex items-center gap-2 mb-0.5">
+                          {t.profileType === "startup" ? <Briefcase size={11} className="text-purple-600" /> : <Building2 size={11} className="text-secky-blue-600" />}
+                          <p className="text-xs font-bold text-secky-blue-900 truncate">{t.companyName}</p>
                         </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                        <p className="text-[11px] text-neutral-400 font-mono truncate">{t.reference}</p>
+                      </div>
+                      <div className="md:col-span-2 flex items-center gap-2">
+                        <span className={"w-6 h-6 rounded-md flex items-center justify-center text-white text-[9px] font-bold shrink-0 " + opColor(t.operator)}>{t.operator.slice(0, 2).toUpperCase()}</span>
+                        <span className="text-xs font-medium text-secky-blue-900 truncate">{t.operator}</span>
+                      </div>
+                      <div className="md:col-span-2 text-right">
+                        <p className="text-sm font-extrabold text-secky-blue-900 font-mono tabular-nums">{fmt(t.amount)}</p>
+                        <p className="text-[10px] text-neutral-400 font-mono">XOF</p>
+                      </div>
+                      <div className="md:col-span-2 flex items-center">
+                        <span className={"inline-flex items-center px-2 py-1 rounded-full text-[10px] font-bold " + (STATUS_STYLE[t.status] || "bg-neutral-100 text-neutral-500")}>{STATUS_LABEL[t.status] || t.status}</span>
+                      </div>
+                    </button>
+                    {isExp && (
+                      <div className="px-4 pb-4 bg-neutral-50/40 border-t border-neutral-100 pt-4">
+                        <div className="grid md:grid-cols-2 gap-4">
+                          <div className="bg-white rounded-xl border border-neutral-100 p-4">
+                            <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-3">D\u00e9tail financier</p>
+                            <div className="space-y-2">
+                              <div className="flex justify-between"><span className="text-xs text-neutral-500">Montant brut</span><span className="text-sm font-bold font-mono text-secky-blue-900">{fmt(t.amount)} XOF</span></div>
+                              <div className="flex justify-between"><span className="text-xs text-neutral-500">Frais partenaires</span><span className="text-sm font-mono text-neutral-600">-{fmt(t.partnerFee)} XOF</span></div>
+                              <div className="flex justify-between"><span className="text-xs text-neutral-500">Commission SeckyPay</span><span className="text-sm font-mono text-secky-blue-600">-{fmt(t.seckypayFee)} XOF</span></div>
+                              <div className="pt-2 border-t border-neutral-100 flex justify-between"><span className="text-xs font-bold text-secky-blue-900">Net marchand</span><span className="text-base font-extrabold font-mono text-status-success">{fmt(t.net)} XOF</span></div>
+                            </div>
+                          </div>
+                          <div className="bg-white rounded-xl border border-neutral-100 p-4">
+                            <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-3">M\u00e9tadonn\u00e9es</p>
+                            <div className="space-y-1.5 text-xs">
+                              <div className="flex justify-between"><span className="text-neutral-500">Marchand</span><span className="font-bold text-secky-blue-900">{t.companyName}</span></div>
+                              <div className="flex justify-between"><span className="text-neutral-500">Profil</span><span className="font-mono capitalize text-secky-blue-900">{t.profileType}</span></div>
+                              <div className="flex justify-between"><span className="text-neutral-500">Objet</span><span className="text-secky-blue-900">{t.subject}</span></div>
+                              <div className="flex justify-between"><span className="text-neutral-500">R\u00e9f\u00e9rence</span><span className="font-mono text-secky-blue-900">{t.reference}</span></div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
-
-        </main>
+        )}
       </div>
-    </>
+    </div>
   );
 }
