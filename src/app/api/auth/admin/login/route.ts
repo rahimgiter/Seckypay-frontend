@@ -90,7 +90,7 @@ export async function POST(req: Request) {
   }
 
   // DEV: expose le code dans la reponse (en prod, email pas encore branche)
-  const devExpose = process.env.NODE_ENV !== "production";
+  const devExpose = process.env.ADMIN_2FA_DEV_MODE === "true" || process.env.NODE_ENV !== "production";
 
   return NextResponse.json({
     ok: true,
