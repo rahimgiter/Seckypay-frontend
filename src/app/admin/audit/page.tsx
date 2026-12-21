@@ -82,9 +82,6 @@ export default function AdminAuditPage() {
     <div className="min-h-screen bg-[#F8FAFC] p-4 md:p-8">
       <div className="max-w-6xl mx-auto">
         <header className="mb-6">
-          <Link href="/admin" className="inline-flex items-center gap-2 text-sm font-bold text-secky-blue-600 hover:underline mb-3">
-            <ArrowLeft size={16} /> Retour admin
-          </Link>
           <div>
             <h1 className="text-2xl md:text-3xl font-extrabold text-secky-blue-900 tracking-tight">Journal d&apos;audit</h1>
             <p className="text-sm text-neutral-500 font-medium mt-1">Historique complet des actions administrateurs</p>
