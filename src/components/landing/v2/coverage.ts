@@ -100,7 +100,7 @@ export const OPERATORS: Operator[] = [
   },
   {
     name: "Carte bancaire",
-    logo: "/logos/operators/cards.svg",
+    logo: "/logos/operators/logo_cards.svg",
     status: "En cours",
     live: false,
     note: "Visa / Mastercard via acquereur partenaire"
