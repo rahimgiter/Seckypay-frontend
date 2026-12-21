@@ -40,7 +40,7 @@ async function verifySignature(token: string): Promise<{ valid: boolean; payload
     );
     const data = enc.encode(headerB64 + "." + bodyB64);
     const sigBytes = b64urlDecode(sigB64);
-    const valid = await crypto.subtle.verify("HMAC", key, sigBytes, data);
+    const valid = await crypto.subtle.verify("HMAC", key, sigBytes.buffer as ArrayBuffer, data);
     if (!valid) return { valid: false };
 
     // 2. Décoder le payload et vérifier l'expiration

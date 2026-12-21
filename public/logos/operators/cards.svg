@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 60">
-  <text x="4" y="42" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="30" fill="#1A1F71" font-style="italic">VISA</text>
-  <circle cx="106" cy="30" r="15" fill="#EB001B"/>
-  <circle cx="126" cy="30" r="15" fill="#F79E1B" fill-opacity="0.85"/>
-  <text x="116" y="55" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="8" fill="#64748B">Mastercard</text>
-</svg>
