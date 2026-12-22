@@ -20,7 +20,7 @@ const STATUS_STYLE: Record<string, string> = {
   FAILED: "bg-red-50 text-status-error",
 };
 const STATUS_LABEL: Record<string, string> = {
-  CONFIRMED: "Confirm\u00e9", PENDING: "En attente", FAILED: "\u00c9chou\u00e9",
+  CONFIRMED: "Confirmé", PENDING: "En attente", FAILED: "Échoué",
 };
 function opColor(op: string) {
   const o = op.toLowerCase();
@@ -113,9 +113,9 @@ export default function AdminTransactionsPage() {
           </div>
           <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="h-10 px-3 bg-neutral-50 border border-neutral-200 rounded-lg text-sm font-medium text-secky-blue-900">
             <option value="all">Tous statuts</option>
-            <option value="CONFIRMED">Confirm\u00e9</option>
+            <option value="CONFIRMED">Confirmé</option>
             <option value="PENDING">En attente</option>
-            <option value="FAILED">\u00c9chou\u00e9</option>
+            <option value="FAILED">Échoué</option>
           </select>
           <select value={companyFilter} onChange={e => setCompanyFilter(e.target.value)} className="h-10 px-3 bg-neutral-50 border border-neutral-200 rounded-lg text-sm font-medium text-secky-blue-900">
             <option value="all">Tous marchands</option>
@@ -163,7 +163,7 @@ export default function AdminTransactionsPage() {
                       <div className="px-4 pb-4 bg-neutral-50/40 border-t border-neutral-100 pt-4">
                         <div className="grid md:grid-cols-2 gap-4">
                           <div className="bg-white rounded-xl border border-neutral-100 p-4">
-                            <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-3">D\u00e9tail financier</p>
+                            <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-3">Détail financier</p>
                             <div className="space-y-2">
                               <div className="flex justify-between"><span className="text-xs text-neutral-500">Montant brut</span><span className="text-sm font-bold font-mono text-secky-blue-900">{fmt(t.amount)} XOF</span></div>
                               <div className="flex justify-between"><span className="text-xs text-neutral-500">Frais partenaires</span><span className="text-sm font-mono text-neutral-600">-{fmt(t.partnerFee)} XOF</span></div>
@@ -172,12 +172,12 @@ export default function AdminTransactionsPage() {
                             </div>
                           </div>
                           <div className="bg-white rounded-xl border border-neutral-100 p-4">
-                            <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-3">M\u00e9tadonn\u00e9es</p>
+                            <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-3">Métadonnées</p>
                             <div className="space-y-1.5 text-xs">
                               <div className="flex justify-between"><span className="text-neutral-500">Marchand</span><span className="font-bold text-secky-blue-900">{t.companyName}</span></div>
                               <div className="flex justify-between"><span className="text-neutral-500">Profil</span><span className="font-mono capitalize text-secky-blue-900">{t.profileType}</span></div>
                               <div className="flex justify-between"><span className="text-neutral-500">Objet</span><span className="text-secky-blue-900">{t.subject}</span></div>
-                              <div className="flex justify-between"><span className="text-neutral-500">R\u00e9f\u00e9rence</span><span className="font-mono text-secky-blue-900">{t.reference}</span></div>
+                              <div className="flex justify-between"><span className="text-neutral-500">Référence</span><span className="font-mono text-secky-blue-900">{t.reference}</span></div>
                             </div>
                           </div>
                         </div>

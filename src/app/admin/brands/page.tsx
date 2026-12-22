@@ -170,7 +170,7 @@ export default function AdminBrandsPage() {
               <button onClick={() => { setEditing(null); setShowNew(false); }} disabled={saving || creating} className="flex-1 h-11 rounded-xl border border-neutral-200 font-bold text-sm text-neutral-600 hover:bg-neutral-50 disabled:opacity-50">Annuler</button>
               <button onClick={editing ? saveEdit : createBrand} disabled={saving || creating || !name.trim()} className="flex-1 h-11 rounded-xl bg-secky-blue-600 text-white font-bold text-sm hover:bg-secky-blue-800 disabled:opacity-50 flex items-center justify-center gap-2">
                 {(saving || creating) ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
-                {editing ? "Enregistrer" : "Cr\u00e9er"}
+                {editing ? "Enregistrer" : "Créer"}
               </button>
             </div>
           </div>

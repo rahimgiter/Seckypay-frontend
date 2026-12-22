@@ -59,7 +59,7 @@ export default function AdminSettingsPage() {
       <div className="max-w-3xl mx-auto">
         <header className="mb-6">
           <div>
-            <h1 className="text-2xl md:text-3xl font-extrabold text-secky-blue-900 tracking-tight">Param\u00e8tres plateforme</h1>
+            <h1 className="text-2xl md:text-3xl font-extrabold text-secky-blue-900 tracking-tight">Paramètres plateforme</h1>
             <p className="text-sm text-neutral-500 font-medium mt-1">Configuration globale SeckyPay</p>
           </div>
         </header>
@@ -95,7 +95,7 @@ export default function AdminSettingsPage() {
             </div>
             <div className="grid md:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-secky-blue-900 uppercase mb-1.5">Devise par d\u00e9faut</label>
+                <label className="block text-xs font-bold text-secky-blue-900 uppercase mb-1.5">Devise par défaut</label>
                 <select value={settings.defaultCurrency} onChange={e => update("defaultCurrency", e.target.value)} className="w-full h-11 px-3 bg-neutral-50 border border-neutral-200 rounded-xl text-sm font-medium text-secky-blue-900">
                   <option value="XOF">XOF</option>
                   <option value="EUR">EUR</option>
@@ -105,18 +105,18 @@ export default function AdminSettingsPage() {
               <div>
                 <label className="block text-xs font-bold text-secky-blue-900 uppercase mb-1.5">Locale</label>
                 <select value={settings.defaultLocale} onChange={e => update("defaultLocale", e.target.value)} className="w-full h-11 px-3 bg-neutral-50 border border-neutral-200 rounded-xl text-sm font-medium text-secky-blue-900">
-                  <option value="fr-FR">Fran\u00e7ais (FR)</option>
+                  <option value="fr-FR">Français (FR)</option>
                   <option value="en-US">English (US)</option>
                 </select>
               </div>
             </div>
           </div>
 
-          {/* Acc\u00e8s & mod\u00e8le */}
+          {/* Accès & modèle */}
           <div className="bg-white rounded-2xl border border-neutral-100 p-5">
             <div className="flex items-center gap-2 mb-4">
               <Shield size={18} className="text-secky-blue-600" />
-              <h3 className="text-sm font-extrabold text-secky-blue-900">Acc\u00e8s &amp; conformit\u00e9</h3>
+              <h3 className="text-sm font-extrabold text-secky-blue-900">Accès &amp; conformité</h3>
             </div>
             <div className="space-y-3">
               <label className="flex items-center justify-between gap-3 cursor-pointer">
@@ -152,7 +152,7 @@ export default function AdminSettingsPage() {
                 <input type="number" value={settings.maxWebhooksPerMerchant} onChange={e => update("maxWebhooksPerMerchant", Number(e.target.value))} className="w-full h-11 px-3 bg-neutral-50 border border-neutral-200 rounded-xl text-sm font-mono font-bold text-secky-blue-900" />
               </div>
               <div>
-                <label className="block text-xs font-bold text-secky-blue-900 uppercase mb-1.5">Rate limit / cl\u00e9 (req/s)</label>
+                <label className="block text-xs font-bold text-secky-blue-900 uppercase mb-1.5">Rate limit / clé (req/s)</label>
                 <input type="number" value={settings.rateLimitPerKey} onChange={e => update("rateLimitPerKey", Number(e.target.value))} className="w-full h-11 px-3 bg-neutral-50 border border-neutral-200 rounded-xl text-sm font-mono font-bold text-secky-blue-900" />
               </div>
             </div>
@@ -167,7 +167,7 @@ export default function AdminSettingsPage() {
             <label className="flex items-center justify-between gap-3 cursor-pointer mb-3">
               <div>
                 <p className="text-sm font-bold text-secky-blue-900">Activer la maintenance</p>
-                <p className="text-xs text-neutral-500">Bloquer temporairement l'acc\u00e8s public</p>
+                <p className="text-xs text-neutral-500">Bloquer temporairement l'accès public</p>
               </div>
               <input type="checkbox" checked={settings.maintenanceMode} onChange={e => update("maintenanceMode", e.target.checked)} className="w-10 h-6 appearance-none bg-neutral-300 rounded-full relative cursor-pointer checked:bg-status-error transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:bg-white after:rounded-full after:shadow after:transition-transform checked:after:translate-x-4" />
             </label>
@@ -177,7 +177,7 @@ export default function AdminSettingsPage() {
           <div className="flex items-center justify-between gap-3 sticky bottom-4">
             {saved && (
               <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-status-success">
-                <Save size={14} /> Modifications enregistr\u00e9es
+                <Save size={14} /> Modifications enregistrées
               </div>
             )}
             <button onClick={save} disabled={saving} className="ml-auto h-12 px-6 bg-secky-blue-600 text-white font-bold text-sm rounded-xl hover:bg-secky-blue-800 disabled:opacity-50 flex items-center gap-2 shadow-lg shadow-secky-blue-600/20">

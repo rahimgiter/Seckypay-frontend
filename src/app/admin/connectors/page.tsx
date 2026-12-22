@@ -17,7 +17,7 @@ type Rule = {
 
 const STATUS = {
   active:   { label: "Actif",     bg: "bg-emerald-50", text: "text-status-success", Icon: CheckCircle2 },
-  degraded: { label: "D\u00e9grad\u00e9",   bg: "bg-amber-50",   text: "text-amber-700",    Icon: AlertTriangle },
+  degraded: { label: "Dégradé",   bg: "bg-amber-50",   text: "text-amber-700",    Icon: AlertTriangle },
   down:     { label: "Down",      bg: "bg-red-50",     text: "text-status-error",  Icon: XCircle },
 };
 
@@ -87,7 +87,7 @@ export default function AdminConnectorsPage() {
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div>
               <h1 className="text-2xl md:text-3xl font-extrabold text-secky-blue-900 tracking-tight">Connecteurs &amp; Routage</h1>
-              <p className="text-sm text-neutral-500 font-medium mt-1">Prestataires de paiement et r\u00e8gles d&apos;orchestration (CDC \u00a712)</p>
+              <p className="text-sm text-neutral-500 font-medium mt-1">Prestataires de paiement et règles d&apos;orchestration (CDC §12)</p>
             </div>
           </div>
         </header>
@@ -105,7 +105,7 @@ export default function AdminConnectorsPage() {
                   <Activity size={18} className="text-secky-blue-600" />
                   <h3 className="text-sm font-extrabold text-secky-blue-900">Connecteurs ({conns.length})</h3>
                 </div>
-                <span className="text-[11px] text-neutral-400 font-medium">Statut en temps r\u00e9el</span>
+                <span className="text-[11px] text-neutral-400 font-medium">Statut en temps réel</span>
               </div>
               <div className="divide-y divide-neutral-100">
                 {conns.map(c => {
@@ -128,10 +128,10 @@ export default function AdminConnectorsPage() {
                             {c.environment === "sandbox" && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-50 text-purple-600">SANDBOX</span>}
                           </div>
                           <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1.5 text-[11px] font-mono">
-                            <span className="text-neutral-500">Succ\u00e8s <strong className="text-secky-blue-900">{c.successRate}%</strong></span>
+                            <span className="text-neutral-500">Succès <strong className="text-secky-blue-900">{c.successRate}%</strong></span>
                             <span className="text-neutral-500">Latence <strong className="text-secky-blue-900">{c.avgLatencyMs}ms</strong></span>
                             <span className="text-neutral-500">Tx 24h <strong className="text-secky-blue-900">{c.tx24h}</strong></span>
-                            <span className="text-neutral-500">\u00c9checs 24h <strong className="text-status-error">{c.failures24h}</strong></span>
+                            <span className="text-neutral-500">Échecs 24h <strong className="text-status-error">{c.failures24h}</strong></span>
                           </div>
                           {c.lastIncidentReason && c.status !== "active" && (
                             <p className="text-[11px] text-neutral-600 mt-1 italic">Incident : {c.lastIncidentReason}</p>
@@ -147,7 +147,7 @@ export default function AdminConnectorsPage() {
                         {c.status !== "degraded" && c.status !== "down" && (
                           <>
                             <button onClick={() => { setModal({ conn: c, target: "degraded" }); setReason(""); }} className="h-9 px-3 bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold rounded-lg hover:bg-amber-100 inline-flex items-center gap-1.5">
-                              <AlertTriangle size={12} /> D\u00e9grader
+                              <AlertTriangle size={12} /> Dégrader
                             </button>
                             <button onClick={() => { setModal({ conn: c, target: "down" }); setReason(""); }} className="h-9 px-3 bg-red-50 border border-red-200 text-status-error text-xs font-bold rounded-lg hover:bg-red-100 inline-flex items-center gap-1.5">
                               <XCircle size={12} /> Down
@@ -166,20 +166,20 @@ export default function AdminConnectorsPage() {
               <div className="p-5 border-b border-neutral-100 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <Settings2 size={18} className="text-secky-blue-600" />
-                  <h3 className="text-sm font-extrabold text-secky-blue-900">R\u00e8gles de routage ({rules.length})</h3>
+                  <h3 className="text-sm font-extrabold text-secky-blue-900">Règles de routage ({rules.length})</h3>
                 </div>
-                <span className="text-[11px] text-neutral-400 font-medium">Priorit\u00e9 + bascule + cooldown</span>
+                <span className="text-[11px] text-neutral-400 font-medium">Priorité + bascule + cooldown</span>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left min-w-[800px]">
                   <thead>
                     <tr className="bg-neutral-50 border-b border-neutral-100 text-[10px] font-bold text-neutral-400 uppercase tracking-wider">
-                      <th className="px-4 py-2.5">Op\u00e9rateur</th>
+                      <th className="px-4 py-2.5">Opérateur</th>
                       <th className="px-4 py-2.5">Primaire</th>
                       <th className="px-4 py-2.5">Fallback</th>
                       <th className="px-4 py-2.5 text-right">Seuil</th>
                       <th className="px-4 py-2.5 text-right">Cooldown</th>
-                      <th className="px-4 py-2.5">\u00c9tat</th>
+                      <th className="px-4 py-2.5">État</th>
                       <th className="px-4 py-2.5 text-right">Actions</th>
                     </tr>
                   </thead>
@@ -197,7 +197,7 @@ export default function AdminConnectorsPage() {
                           <td className="px-4 py-3">
                             {r.enabled
                               ? <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-status-success"><CheckCircle2 size={10} /> Active</span>
-                              : <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-neutral-100 text-neutral-500"><XCircle size={10} /> D\u00e9sactiv\u00e9e</span>
+                              : <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-neutral-100 text-neutral-500"><XCircle size={10} /> Désactivée</span>
                             }
                           </td>
                           <td className="px-4 py-3 text-right">
@@ -224,10 +224,10 @@ export default function AdminConnectorsPage() {
               {modal.target === "down" ? <XCircle size={24} /> : <AlertTriangle size={24} />}
             </div>
             <h3 className="text-xl font-extrabold text-secky-blue-900 mb-1">
-              Passer {modal.conn.name} en {modal.target === "down" ? "DOWN" : "D\u00c9GRAD\u00c9"} ?
+              Passer {modal.conn.name} en {modal.target === "down" ? "DOWN" : "DÉGRADÉ"} ?
             </h3>
             <p className="text-sm text-neutral-500 mb-4">
-              Un incident sera automatiquement cr\u00e9\u00e9. Le fallback sera activ\u00e9 si configur\u00e9.
+              Un incident sera automatiquement créé. Le fallback sera activé si configuré.
             </p>
             <label className="block text-xs font-bold text-secky-blue-900 uppercase mb-1.5">Raison de l&apos;incident</label>
             <textarea
@@ -252,7 +252,7 @@ export default function AdminConnectorsPage() {
       {editingRule && (
         <div className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => !savingRule && setEditingRule(null)}>
           <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl" onClick={e => e.stopPropagation()}>
-            <h3 className="text-xl font-extrabold text-secky-blue-900 mb-1">Modifier la r\u00e8gle</h3>
+            <h3 className="text-xl font-extrabold text-secky-blue-900 mb-1">Modifier la règle</h3>
             <p className="text-sm text-neutral-500 mb-5">{editingRule.operatorName}</p>
 
             <label className="block text-xs font-bold text-secky-blue-900 uppercase mb-1.5">Connecteur primaire</label>
@@ -304,7 +304,7 @@ export default function AdminConnectorsPage() {
                 onChange={e => setEditingRule({ ...editingRule, enabled: e.target.checked })}
                 className="w-4 h-4 rounded border-neutral-300 text-secky-blue-600"
               />
-              <span className="text-sm font-bold text-secky-blue-900">R\u00e8gle activ\u00e9e</span>
+              <span className="text-sm font-bold text-secky-blue-900">Règle activée</span>
             </label>
 
             <div className="flex gap-2">
