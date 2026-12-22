@@ -70,7 +70,7 @@ export default function AdminNotificationsPage() {
         <header className="mb-6">
           <div>
             <h1 className="text-2xl md:text-3xl font-extrabold text-secky-blue-900 tracking-tight">Templates notifications</h1>
-            <p className="text-sm text-neutral-500 font-medium mt-1">Emails syst\u00e8me envoy\u00e9s aux marchands et admin</p>
+            <p className="text-sm text-neutral-500 font-medium mt-1">Emails système envoyés aux marchands et admin</p>
           </div>
         </header>
 
@@ -94,7 +94,7 @@ export default function AdminNotificationsPage() {
                     <div className="flex items-center gap-2 flex-wrap mb-1">
                       <p className="text-sm font-bold text-secky-blue-900">{t.name}</p>
                       <span className={"text-[10px] font-bold px-2 py-0.5 rounded-full " + CATEGORY_STYLE[t.category]}>{CATEGORY_LABEL[t.category]}</span>
-                      {!t.active && <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-500">D\u00e9sactiv\u00e9</span>}
+                      {!t.active && <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-500">Désactivé</span>}
                     </div>
                     <code className="text-[10px] text-neutral-400 font-mono">{t.code}</code>
                     <p className="text-xs text-neutral-600 mt-1 truncate">{t.subject}</p>

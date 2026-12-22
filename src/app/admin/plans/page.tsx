@@ -75,8 +75,8 @@ export default function AdminPlansPage() {
         <div className="bg-secky-blue-50 border border-secky-blue-100 rounded-2xl p-4 mb-6 flex items-start gap-3">
           <TrendingUp size={18} className="text-secky-blue-600 mt-0.5 shrink-0" />
           <div>
-            <p className="text-sm font-bold text-secky-blue-900">Mod\u00e8le 0 abonnement, commission seule</p>
-            <p className="text-xs text-neutral-600 mt-1">Les plans ci-dessous d\u00e9finissent uniquement les commissions. Pas de frais mensuels, pas d'engagement.</p>
+            <p className="text-sm font-bold text-secky-blue-900">Modèle 0 abonnement, commission seule</p>
+            <p className="text-xs text-neutral-600 mt-1">Les plans ci-dessous définissent uniquement les commissions. Pas de frais mensuels, pas d'engagement.</p>
           </div>
         </div>
 
@@ -93,7 +93,7 @@ export default function AdminPlansPage() {
                       <div className="flex items-center gap-2 flex-wrap mb-1">
                         <h3 className="text-base font-extrabold text-secky-blue-900">{p.name}</h3>
                         <code className="text-[10px] text-neutral-400 font-mono">{p.code}</code>
-                        {p.active ? <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-status-success">Actif</span> : <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-500">D\u00e9sactiv\u00e9</span>}
+                        {p.active ? <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-status-success">Actif</span> : <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-500">Désactivé</span>}
                       </div>
                       <p className="text-xs text-neutral-500">{p.description}</p>
                     </div>
@@ -118,7 +118,7 @@ export default function AdminPlansPage() {
                   </div>
                   <div className="bg-neutral-50 rounded-lg p-3">
                     <p className="text-[9px] font-bold text-neutral-400 uppercase">Volume</p>
-                    <p className="text-[11px] font-mono text-secky-blue-900 mt-1">{fmt(p.minVolume)} - {p.maxVolume === -1 ? "illimit\u00e9" : fmt(p.maxVolume)}</p>
+                    <p className="text-[11px] font-mono text-secky-blue-900 mt-1">{fmt(p.minVolume)} - {p.maxVolume === -1 ? "illimité" : fmt(p.maxVolume)}</p>
                   </div>
                 </div>
 

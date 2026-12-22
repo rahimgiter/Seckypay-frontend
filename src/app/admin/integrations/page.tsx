@@ -77,7 +77,7 @@ export default function AdminIntegrationsPage() {
       <div className="max-w-5xl mx-auto">
         <header className="mb-6">
           <div>
-            <h1 className="text-2xl md:text-3xl font-extrabold text-secky-blue-900 tracking-tight">Int\u00e9grations tierces</h1>
+            <h1 className="text-2xl md:text-3xl font-extrabold text-secky-blue-900 tracking-tight">Intégrations tierces</h1>
             <p className="text-sm text-neutral-500 font-medium mt-1">Connecter des services externes</p>
           </div>
         </header>
@@ -111,15 +111,15 @@ export default function AdminIntegrationsPage() {
                   <div className="flex items-center justify-between gap-3">
                     <span className={"inline-flex items-center gap-1.5 text-xs font-bold " + (i.enabled ? "text-status-success" : "text-neutral-400")}>
                       {i.enabled ? <CheckCircle2 size={12} /> : <XCircle size={12} />}
-                      {i.enabled ? "Connect\u00e9" : "Non connect\u00e9"}
+                      {i.enabled ? "Connecté" : "Non connecté"}
                     </span>
                     <button onClick={() => toggleEnabled(i)} className={"h-9 px-3 text-xs font-bold rounded-lg inline-flex items-center gap-1.5 " + (i.enabled ? "bg-red-50 text-status-error hover:bg-red-100" : "bg-secky-blue-600 text-white hover:bg-secky-blue-800")}>
-                      {i.enabled ? "D\u00e9sactiver" : "Activer"}
+                      {i.enabled ? "Désactiver" : "Activer"}
                     </button>
                   </div>
 
                   {i.connectedAt && (
-                    <p className="text-[10px] text-neutral-400 font-mono mt-2">Connect\u00e9 le {new Date(i.connectedAt).toLocaleDateString("fr-FR")}</p>
+                    <p className="text-[10px] text-neutral-400 font-mono mt-2">Connecté le {new Date(i.connectedAt).toLocaleDateString("fr-FR")}</p>
                   )}
                 </div>
               );
@@ -152,7 +152,7 @@ export default function AdminIntegrationsPage() {
               ))}
               <label className="flex items-center gap-2 cursor-pointer">
                 <input type="checkbox" checked={enabled} onChange={e => setEnabled(e.target.checked)} className="w-4 h-4 rounded border-neutral-300 text-secky-blue-600" />
-                <span className="text-sm font-bold text-secky-blue-900">Activer l'int\u00e9gration</span>
+                <span className="text-sm font-bold text-secky-blue-900">Activer l'intégration</span>
               </label>
             </div>
             <div className="p-5 border-t border-neutral-100 flex gap-2">
