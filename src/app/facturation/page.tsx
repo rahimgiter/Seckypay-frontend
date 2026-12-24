@@ -56,7 +56,7 @@ export default function FacturationPage() {
   }
 
   const statusMeta = (s: string) => {
-    if (s === "PAID") return { label: "Pay\u00e9e", bg: "bg-emerald-50", text: "text-status-success", Icon: CheckCircle2 };
+    if (s === "PAID") return { label: "Payée", bg: "bg-emerald-50", text: "text-status-success", Icon: CheckCircle2 };
     if (s === "OVERDUE") return { label: "En retard", bg: "bg-red-50", text: "text-status-error", Icon: AlertTriangle };
     return { label: "En attente", bg: "bg-amber-50", text: "text-amber-600", Icon: Clock };
   };

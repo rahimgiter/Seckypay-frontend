@@ -25,12 +25,12 @@ type Tx = {
 };
 
 const STATUS_META: Record<string, { label: string; cdc: string; bg: string; text: string; Icon: any }> = {
-  succeeded: { label: "Confirm\u00e9", cdc: "CONFIRMED", bg: "bg-emerald-50", text: "text-status-success", Icon: CheckCircle2 },
-  confirmed: { label: "Confirm\u00e9", cdc: "CONFIRMED", bg: "bg-emerald-50", text: "text-status-success", Icon: CheckCircle2 },
+  succeeded: { label: "Confirmé", cdc: "CONFIRMED", bg: "bg-emerald-50", text: "text-status-success", Icon: CheckCircle2 },
+  confirmed: { label: "Confirmé", cdc: "CONFIRMED", bg: "bg-emerald-50", text: "text-status-success", Icon: CheckCircle2 },
   pending:   { label: "En attente", cdc: "PENDING", bg: "bg-amber-50", text: "text-amber-600", Icon: Clock },
   submitted: { label: "Soumis", cdc: "SUBMITTED", bg: "bg-blue-50", text: "text-blue-600", Icon: Clock },
-  failed:    { label: "\u00c9chou\u00e9", cdc: "FAILED", bg: "bg-red-50", text: "text-status-error", Icon: XCircle },
-  refunded:  { label: "Rembours\u00e9", cdc: "REFUNDED", bg: "bg-purple-50", text: "text-purple-600", Icon: CheckCircle2 },
+  failed:    { label: "Échoué", cdc: "FAILED", bg: "bg-red-50", text: "text-status-error", Icon: XCircle },
+  refunded:  { label: "Remboursé", cdc: "REFUNDED", bg: "bg-purple-50", text: "text-purple-600", Icon: CheckCircle2 },
   draft:     { label: "Brouillon", cdc: "DRAFT", bg: "bg-neutral-100", text: "text-neutral-500", Icon: FileText },
 };
 
@@ -214,9 +214,9 @@ export default function TransactionsPage() {
             <div className="flex gap-1 p-1 bg-neutral-50 border border-neutral-200 rounded-xl">
               {[
                 { id: "all", label: "Tout" },
-                { id: "succeeded", label: "Confirm\u00e9" },
+                { id: "succeeded", label: "Confirmé" },
                 { id: "pending", label: "En attente" },
-                { id: "failed", label: "\u00c9chou\u00e9" },
+                { id: "failed", label: "Échoué" },
               ].map(f => (
                 <button
                   key={f.id}

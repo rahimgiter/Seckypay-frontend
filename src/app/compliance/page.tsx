@@ -25,18 +25,18 @@ const STATUS_META: Record<string, { label: string; cdc: string; bg: string; text
   DRAFT:                { label: "Brouillon",             cdc: "DRAFT",                bg: "bg-neutral-100", text: "text-neutral-600",  Icon: FileText },
   SUBMITTED:            { label: "Soumis",                cdc: "SUBMITTED",            bg: "bg-blue-50",     text: "text-blue-700",     Icon: Send },
   UNDER_REVIEW:         { label: "En cours d'examen",     cdc: "UNDER_REVIEW",         bg: "bg-amber-50",    text: "text-amber-700",    Icon: Clock },
-  MORE_INFO_REQUIRED:   { label: "Compl\u00e9ment requis", cdc: "MORE_INFO_REQUIRED",  bg: "bg-orange-50",   text: "text-orange-700",   Icon: AlertTriangle },
-  APPROVED_SANDBOX:     { label: "Sandbox approuv\u00e9",  cdc: "APPROVED_SANDBOX",    bg: "bg-emerald-50",  text: "text-status-success", Icon: CheckCircle2 },
-  APPROVED_PRODUCTION:  { label: "Production approuv\u00e9e", cdc: "APPROVED_PRODUCTION", bg: "bg-emerald-50", text: "text-status-success", Icon: CheckCircle2 },
-  REJECTED:             { label: "Refus\u00e9",            cdc: "REJECTED",             bg: "bg-red-50",      text: "text-status-error", Icon: XCircle },
+  MORE_INFO_REQUIRED:   { label: "Complément requis", cdc: "MORE_INFO_REQUIRED",  bg: "bg-orange-50",   text: "text-orange-700",   Icon: AlertTriangle },
+  APPROVED_SANDBOX:     { label: "Sandbox approuvé",  cdc: "APPROVED_SANDBOX",    bg: "bg-emerald-50",  text: "text-status-success", Icon: CheckCircle2 },
+  APPROVED_PRODUCTION:  { label: "Production approuvée", cdc: "APPROVED_PRODUCTION", bg: "bg-emerald-50", text: "text-status-success", Icon: CheckCircle2 },
+  REJECTED:             { label: "Refusé",            cdc: "REJECTED",             bg: "bg-red-50",      text: "text-status-error", Icon: XCircle },
   SUSPENDED:            { label: "Suspendu",               cdc: "SUSPENDED",            bg: "bg-neutral-200", text: "text-neutral-700",  Icon: AlertTriangle },
 };
 
 const DOC_STATUS = {
   missing:   { label: "Manquant",  bg: "bg-neutral-100", text: "text-neutral-500",  Icon: FileText },
-  uploaded:  { label: "Envoy\u00e9", cdc: "uploaded", bg: "bg-blue-50", text: "text-blue-700", Icon: Upload },
-  verified:  { label: "V\u00e9rifi\u00e9", bg: "bg-emerald-50", text: "text-status-success", Icon: CheckCircle2 },
-  rejected:  { label: "Rejet\u00e9", bg: "bg-red-50", text: "text-status-error", Icon: XCircle },
+  uploaded:  { label: "Envoyé", cdc: "uploaded", bg: "bg-blue-50", text: "text-blue-700", Icon: Upload },
+  verified:  { label: "Vérifié", bg: "bg-emerald-50", text: "text-status-success", Icon: CheckCircle2 },
+  rejected:  { label: "Rejeté", bg: "bg-red-50", text: "text-status-error", Icon: XCircle },
 };
 
 function fmtDate(s?: string) {
@@ -118,7 +118,7 @@ export default function CompliancePage() {
     { id: "docs", label: "Documents", count: docs.length },
     { id: "info", label: "Informations" },
   ];
-  if (showBO) tabs.push({ id: "bo", label: "B\u00e9n\u00e9ficiaires effectifs", count: dossier.beneficialOwners?.length || 0 });
+  if (showBO) tabs.push({ id: "bo", label: "Bénéficiaires effectifs", count: dossier.beneficialOwners?.length || 0 });
   tabs.push({ id: "history", label: "Historique" });
 
   return (
@@ -225,13 +225,13 @@ export default function CompliancePage() {
                           </div>
                           <p className="text-[11px] text-neutral-500 mt-1 font-mono">
                             {doc.fileName ? doc.fileName : "Aucun fichier"}
-                            {doc.uploadedAt && " \u00b7 " + fmtDate(doc.uploadedAt)}
+                            {doc.uploadedAt && " · " + fmtDate(doc.uploadedAt)}
                           </p>
                           {doc.status === "rejected" && doc.reason && (
                             <p className="text-[11px] text-status-error font-medium mt-1.5 bg-red-50 rounded-lg px-2 py-1.5 border border-red-200">{doc.reason}</p>
                           )}
                           {doc.verifiedAt && (
-                            <p className="text-[11px] text-status-success font-medium mt-1">V\u00e9rifi\u00e9 le {fmtDate(doc.verifiedAt)}</p>
+                            <p className="text-[11px] text-status-success font-medium mt-1">Vérifié le {fmtDate(doc.verifiedAt)}</p>
                           )}
                         </div>
                       </div>
@@ -296,7 +296,7 @@ export default function CompliancePage() {
                     </div>
                     <span className={"inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold shrink-0 " + (bo.verified ? "bg-emerald-50 text-status-success" : "bg-amber-50 text-amber-700")}>
                       {bo.verified ? <CheckCircle2 size={10} /> : <Clock size={10} />}
-                      {bo.verified ? "V\u00e9rifi\u00e9" : "En attente"}
+                      {bo.verified ? "Vérifié" : "En attente"}
                     </span>
                   </div>
                 ))}
@@ -310,7 +310,7 @@ export default function CompliancePage() {
                     { label: "Inscription", date: dossier.createdAt, icon: FileText },
                     { label: "Soumission du dossier", date: dossier.submittedAt, icon: Send },
                     { label: "Examen en cours", date: dossier.reviewedAt, icon: Clock },
-                    { label: "D\u00e9cision", date: dossier.decisionAt, icon: ShieldCheck },
+                    { label: "Décision", date: dossier.decisionAt, icon: ShieldCheck },
                   ].filter(e => e.date).map((e, i) => {
                     const EIcon = e.icon;
                     return (

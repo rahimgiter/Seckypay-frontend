@@ -129,7 +129,7 @@ export default function ApiKeysPage() {
               <div className="w-16 h-16 bg-secky-blue-50 rounded-2xl flex items-center justify-center text-secky-blue-600 mx-auto mb-4">
                 <Key size={32} />
               </div>
-              <h2 className="text-lg font-extrabold text-secky-blue-900 mb-2">Aucune cl\u00e9 {env === "sandbox" ? "Sandbox" : "Production"}</h2>
+              <h2 className="text-lg font-extrabold text-secky-blue-900 mb-2">Aucune clé {env === "sandbox" ? "Sandbox" : "Production"}</h2>
               <p className="text-sm text-neutral-500 mb-6 max-w-md mx-auto">Cr&eacute;ez votre premi&egrave;re cl&eacute; pour commencer &agrave; int&eacute;grer l&apos;API SeckyPay.</p>
               <button onClick={() => setShowNew(true)} className="inline-flex items-center gap-2 h-11 px-5 bg-secky-blue-600 text-white font-bold text-sm rounded-xl hover:bg-secky-blue-800">
                 <Plus size={16} /> Cr&eacute;er une cl&eacute;
@@ -151,15 +151,15 @@ export default function ApiKeysPage() {
                           <p className="font-bold text-secky-blue-900 truncate">{k.name}</p>
                           <p className="text-[11px] text-neutral-400 font-medium">
                             Cr&eacute;&eacute;e le {new Date(k.createdAt).toLocaleDateString("fr-FR")}
-                            {k.lastUsedAt && " · Derni\u00e8re utilisation il y a " + Math.round((Date.now() - new Date(k.lastUsedAt).getTime()) / 3600000) + "h"}
+                            {k.lastUsedAt && " · Dernière utilisation il y a " + Math.round((Date.now() - new Date(k.lastUsedAt).getTime()) / 3600000) + "h"}
                           </p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <button onClick={() => handleRegenerate(k.id)} title="R\u00e9g\u00e9n\u00e9rer le secret" className="w-9 h-9 rounded-lg hover:bg-neutral-100 text-neutral-500 hover:text-secky-blue-600 flex items-center justify-center transition-colors">
+                        <button onClick={() => handleRegenerate(k.id)} title="Régénérer le secret" className="w-9 h-9 rounded-lg hover:bg-neutral-100 text-neutral-500 hover:text-secky-blue-600 flex items-center justify-center transition-colors">
                           <RefreshCw size={15} />
                         </button>
-                        <button onClick={() => setRevokeId(k.id)} title="R\u00e9voquer" className="w-9 h-9 rounded-lg hover:bg-red-50 text-neutral-500 hover:text-status-error flex items-center justify-center transition-colors">
+                        <button onClick={() => setRevokeId(k.id)} title="Révoquer" className="w-9 h-9 rounded-lg hover:bg-red-50 text-neutral-500 hover:text-status-error flex items-center justify-center transition-colors">
                           <Trash2 size={15} />
                         </button>
                       </div>
@@ -180,7 +180,7 @@ export default function ApiKeysPage() {
                         <label className="block text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-1.5">Cl&eacute; secr&egrave;te</label>
                         <div className="flex items-center gap-2 bg-neutral-50 rounded-xl px-3 py-2.5">
                           <code className="flex-1 text-xs md:text-sm font-mono text-secky-blue-900 truncate">{secretToShow}</code>
-                          <button onClick={() => { if (isRevealed) { setReveal(prev => { const n = {...prev}; delete n[k.id]; return n; }); } else { handleRegenerate(k.id); } }} className="p-1.5 rounded-md hover:bg-white text-neutral-400 hover:text-secky-blue-600 transition-colors shrink-0" title={isRevealed ? "Masquer" : "R\u00e9v\u00e9ler"}>
+                          <button onClick={() => { if (isRevealed) { setReveal(prev => { const n = {...prev}; delete n[k.id]; return n; }); } else { handleRegenerate(k.id); } }} className="p-1.5 rounded-md hover:bg-white text-neutral-400 hover:text-secky-blue-600 transition-colors shrink-0" title={isRevealed ? "Masquer" : "Révéler"}>
                             {isRevealed ? <EyeOff size={14} /> : <Eye size={14} />}
                           </button>
                           {isRevealed && (

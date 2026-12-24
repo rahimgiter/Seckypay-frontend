@@ -27,14 +27,14 @@ export default function MobileDrawer({ isOpen, onClose }: { isOpen: boolean; onC
   const businessMenu = [
     { name: "Finances", href: "/finances", icon: PieChart },
     { name: "Rapports", href: "/rapports", icon: TrendingUp },
-    { name: "Conformit\u00e9", href: "/compliance", icon: FileCheck },
+    { name: "Conformité", href: "/compliance", icon: FileCheck },
   ];
 
   const settingsMenu = [
-    { name: "\u00c9quipe", href: "/equipe", icon: Users },
+    { name: "Équipe", href: "/equipe", icon: Users },
     { name: "Ma Marque", href: "/marque", icon: Palette },
     { name: "Notifications", href: "/notifications", icon: Bell },
-    { name: "Param\u00e8tres", href: "/parametres", icon: Settings },
+    { name: "Paramètres", href: "/parametres", icon: Settings },
   ];
 
   const supportMenu = [
@@ -82,7 +82,7 @@ export default function MobileDrawer({ isOpen, onClose }: { isOpen: boolean; onC
 
         <div className="flex-1 overflow-y-auto py-4 px-3 space-y-6">
           <div>
-            <p className="px-3 mb-2 text-[10px] font-bold text-neutral-400 uppercase tracking-wider">{"Op\u00e9rations API"}</p>
+            <p className="px-3 mb-2 text-[10px] font-bold text-neutral-400 uppercase tracking-wider">{"Opérations API"}</p>
             <div className="space-y-1">{operationsMenu.map(renderLink)}</div>
           </div>
           <div>
@@ -102,10 +102,10 @@ export default function MobileDrawer({ isOpen, onClose }: { isOpen: boolean; onC
         <div className="p-4 border-t border-neutral-100 bg-white">
           <Link href="/login" onClick={onClose} className="w-full flex items-center justify-center gap-2 h-12 bg-red-50 text-status-error font-bold rounded-xl hover:bg-red-100 transition-colors text-sm">
             <LogOut size={18} />
-            {"D\u00e9connexion"}
+            {"Déconnexion"}
           </Link>
           <p className="text-center text-[10px] text-neutral-400 font-medium mt-3">
-            {branding.brandName} {"\u00b7"} Propuls{"\u00e9"} par SeckyPay
+            {branding.brandName} {"·"} Propuls{"é"} par SeckyPay
           </p>
         </div>
       </div>
