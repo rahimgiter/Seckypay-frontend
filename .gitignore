@@ -51,3 +51,10 @@ seckypay_landing_code.txt
 *.backup-*
 
 *.backup-*
+
+# Runtime data (ne pas commit - contient sessions, passwords, logs)
+data/*.json
+data/*.txt
+
+# Backups
+*.bak
