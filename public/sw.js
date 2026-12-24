@@ -1,4 +1,4 @@
-﻿// Service Worker SeckyPay - v1.0
+// Service Worker SeckyPay - v1.0
 const CACHE_NAME = 'seckypay-v1';
 const STATIC_ASSETS = [
   '/',
@@ -30,6 +30,8 @@ self.addEventListener('activate', (event) => {
 
 // Fetch : Stratégie "Network First, Cache Fallback"
 self.addEventListener('fetch', (event) => {
+  try { var _u = new URL(event.request.url); if (_u.protocol !== 'http:' && _u.protocol !== 'https:') return; } catch(_e) { return; }
+
   // Ne pas intercepter les requêtes POST ou les APIs
   if (event.request.method !== 'GET' || event.request.url.includes('/api/')) {
     return;

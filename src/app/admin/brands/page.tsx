@@ -139,7 +139,7 @@ export default function AdminBrandsPage() {
             <div className="p-5 space-y-4">
               <div>
                 <label className="block text-xs font-bold text-secky-blue-900 uppercase mb-1.5">Nom</label>
-                <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder="Ex: KofiPay" className="w-full h-11 px-3 bg-neutral-50 border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-secky-blue-600 font-medium text-secky-blue-900" />
+                <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder="Ex: Ma marque" className="w-full h-11 px-3 bg-neutral-50 border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-secky-blue-600 font-medium text-secky-blue-900" />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -159,11 +159,11 @@ export default function AdminBrandsPage() {
               </div>
               <div>
                 <label className="block text-xs font-bold text-secky-blue-900 uppercase mb-1.5">Domaine (optionnel)</label>
-                <input type="text" value={domain} onChange={e => setDomain(e.target.value)} placeholder="kofipay.bf" className="w-full h-11 px-3 bg-neutral-50 border border-neutral-200 rounded-xl text-sm font-mono focus:outline-none focus:border-secky-blue-600 text-secky-blue-900" />
+                <input type="text" value={domain} onChange={e => setDomain(e.target.value)} placeholder="mamarque.bf" className="w-full h-11 px-3 bg-neutral-50 border border-neutral-200 rounded-xl text-sm font-mono focus:outline-none focus:border-secky-blue-600 text-secky-blue-900" />
               </div>
               <div>
                 <label className="block text-xs font-bold text-secky-blue-900 uppercase mb-1.5">Footer email</label>
-                <input type="text" value={emailFooter} onChange={e => setEmailFooter(e.target.value)} placeholder="KofiPay - Une solution SeckyPay" className="w-full h-11 px-3 bg-neutral-50 border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-secky-blue-600 font-medium text-secky-blue-900" />
+                <input type="text" value={emailFooter} onChange={e => setEmailFooter(e.target.value)} placeholder="Ma marque - Une solution SeckyPay" className="w-full h-11 px-3 bg-neutral-50 border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-secky-blue-600 font-medium text-secky-blue-900" />
               </div>
             </div>
             <div className="p-5 border-t border-neutral-100 flex gap-2">
