@@ -36,7 +36,19 @@ export default function Navbar() {
             ))}
           </ul>
 
-          <div className="hidden md:flex items-center gap-2.5">
+          <div className="hidden md:flex items-center gap-1">
+            <Link
+              href="/status"
+              className="text-sm font-medium text-ink/70 hover:text-secky-blue-600 px-3 py-2 transition-colors"
+            >
+              État des services
+            </Link>
+            <Link
+              href="/support"
+              className="text-sm font-medium text-ink/70 hover:text-secky-blue-600 px-3 py-2 transition-colors"
+            >
+              Support
+            </Link>
             <Link
               href="/login"
               className="text-sm font-medium text-ink/70 hover:text-secky-blue-600 px-3 py-2 transition-colors"
@@ -45,7 +57,7 @@ export default function Navbar() {
             </Link>
             <Link
               href="/signup"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-white bg-secky-blue-600 hover:bg-secky-blue-800 px-4 py-2 rounded-xl transition-all shadow-md shadow-secky-blue-600/20"
+              className="ml-1.5 inline-flex items-center gap-1.5 text-sm font-semibold text-white bg-secky-blue-600 hover:bg-secky-blue-800 px-4 py-2 rounded-xl transition-all shadow-md shadow-secky-blue-600/20"
             >
               Obtenir une clé API
               <ArrowRight size={14} />
@@ -73,6 +85,20 @@ export default function Navbar() {
                 {n.label}
               </Link>
             ))}
+            <Link
+              href="/support"
+              onClick={() => setOpen(false)}
+              className="block py-2.5 text-sm font-medium text-ink/80 hover:text-secky-blue-600"
+            >
+              Support
+            </Link>
+            <Link
+              href="/status"
+              onClick={() => setOpen(false)}
+              className="block py-2.5 text-sm font-medium text-ink/80 hover:text-secky-blue-600"
+            >
+              État des services
+            </Link>
             <div className="pt-3 border-t border-secky-blue-100 flex gap-2">
               <Link
                 href="/login"
