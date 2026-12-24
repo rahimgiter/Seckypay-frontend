@@ -19,6 +19,7 @@ const COLS = [
       ["/aide", "Référence API"],
       ["/signup", "Sandbox"],
       ["/login", "Console marchand"],
+      ["/status", "État des services"],
     ],
   },
   {
@@ -26,7 +27,9 @@ const COLS = [
     links: [
       ["/legal/terms", "Conditions d'utilisation"],
       ["/legal/privacy", "Confidentialité"],
-      ["/aide", "Aide & contact"],
+      ["/support", "Support"],
+      ["/aide", "Centre d'aide"],
+      ["/verify", "Vérifier un paiement"],
     ],
   },
 ];
