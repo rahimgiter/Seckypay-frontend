@@ -1,19 +1,33 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
-import { Menu, X, ArrowRight, CircleDot } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Menu, X, ArrowRight } from "lucide-react";
 
 const NAV = [
-  { href: "#piliers",  label: "Flux" },
-  { href: "#couverture", label: "Couverture" },
-  { href: "#dev",      label: "API & SDK" },
-  { href: "#pricing",  label: "Tarifs" },
-  { href: "#kyc",      label: "Conformité" },
-  { href: "#roadmap",  label: "Roadmap" },
+  { href: "#piliers",    label: "Flux" },
+  { href: "#dev",        label: "API & SDK" },
+  { href: "#pricing",    label: "Tarifs" },
+  { href: "#kyc",        label: "Conformité" },
 ];
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const [healthy, setHealthy] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/status", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((j) => { if (!cancelled) setHealthy(j.overall === "operational"); })
+      .catch(() => { if (!cancelled) setHealthy(null); });
+    return () => { cancelled = true; };
+  }, []);
+
+  const dotCls =
+    healthy === true ? "bg-status-success" :
+    healthy === false ? "bg-amber-400" :
+    "bg-neutral-300";
+
   return (
     <header className="fixed top-0 inset-x-0 z-50 px-4 md:px-6 pt-3">
       <nav className="mx-auto max-w-7xl rounded-2xl border border-secky-blue-100/90 bg-white/85 backdrop-blur-xl shadow-[0_10px_35px_-15px_rgba(11,31,90,0.22)]">
@@ -26,7 +40,7 @@ export default function Navbar() {
             </span>
           </Link>
 
-          <ul className="hidden lg:flex items-center gap-6 text-sm font-medium text-ink/75">
+          <ul className="hidden lg:flex items-center gap-7 text-sm font-medium text-ink/75">
             {NAV.map((n) => (
               <li key={n.href}>
                 <Link href={n.href} className="hover:text-secky-blue-600 transition-colors">
@@ -39,15 +53,11 @@ export default function Navbar() {
           <div className="hidden md:flex items-center gap-1">
             <Link
               href="/status"
-              className="text-sm font-medium text-ink/70 hover:text-secky-blue-600 px-3 py-2 transition-colors"
+              title={healthy === true ? "Tous les services sont opérationnels" : healthy === false ? "Certains services sont dégradés" : "État des services"}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-ink/70 hover:text-secky-blue-600 transition-colors"
             >
-              État des services
-            </Link>
-            <Link
-              href="/support"
-              className="text-sm font-medium text-ink/70 hover:text-secky-blue-600 px-3 py-2 transition-colors"
-            >
-              Support
+              <span className={"w-2 h-2 rounded-full " + dotCls + (healthy === true ? " animate-pulse" : "")} />
+              <span className="hidden lg:inline">Statut</span>
             </Link>
             <Link
               href="/login"
@@ -85,31 +95,20 @@ export default function Navbar() {
                 {n.label}
               </Link>
             ))}
-            <Link
-              href="/support"
-              onClick={() => setOpen(false)}
-              className="block py-2.5 text-sm font-medium text-ink/80 hover:text-secky-blue-600"
-            >
-              Support
-            </Link>
-            <Link
-              href="/status"
-              onClick={() => setOpen(false)}
-              className="block py-2.5 text-sm font-medium text-ink/80 hover:text-secky-blue-600"
-            >
-              État des services
-            </Link>
+            <div className="pt-3 mt-2 border-t border-secky-blue-100 space-y-1">
+              <Link href="/status" onClick={() => setOpen(false)} className="flex items-center gap-2 py-2.5 text-sm font-medium text-ink/80 hover:text-secky-blue-600">
+                <span className={"w-2 h-2 rounded-full " + dotCls} />
+                État des services
+              </Link>
+              <Link href="/support" onClick={() => setOpen(false)} className="block py-2.5 text-sm font-medium text-ink/80 hover:text-secky-blue-600">
+                Support
+              </Link>
+            </div>
             <div className="pt-3 border-t border-secky-blue-100 flex gap-2">
-              <Link
-                href="/login"
-                className="flex-1 text-center py-2.5 text-sm font-medium border border-secky-blue-100 rounded-xl"
-              >
+              <Link href="/login" className="flex-1 text-center py-2.5 text-sm font-medium border border-secky-blue-100 rounded-xl">
                 Connexion
               </Link>
-              <Link
-                href="/signup"
-                className="flex-1 text-center py-2.5 text-sm font-semibold text-white bg-secky-blue-600 rounded-xl"
-              >
+              <Link href="/signup" className="flex-1 text-center py-2.5 text-sm font-semibold text-white bg-secky-blue-600 rounded-xl">
                 Sandbox
               </Link>
             </div>
