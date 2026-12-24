@@ -540,7 +540,7 @@ function SignupInner() {
                   <div className="space-y-4">
                     <div>
                       <label className="block text-sm font-bold text-secky-blue-900 mb-2">Nom du projet</label>
-                      <input type="text" name="projectName" value={formData.projectName} onChange={handleChange} required className="w-full h-12 px-4 bg-white border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-secky-blue-600 focus:ring-4 focus:ring-secky-blue-600/10 transition-all font-medium text-secky-blue-900" placeholder="Ex: KofiPay" />
+                      <input type="text" name="projectName" value={formData.projectName} onChange={handleChange} required className="w-full h-12 px-4 bg-white border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-secky-blue-600 focus:ring-4 focus:ring-secky-blue-600/10 transition-all font-medium text-secky-blue-900" placeholder="Ex: Mon projet" />
                     </div>
 
                     <div>

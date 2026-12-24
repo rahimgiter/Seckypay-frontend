@@ -13,6 +13,21 @@ export async function POST(req: Request) {
   if (!admin) return NextResponse.json({ error: "invalid_credentials" }, { status: 401 });
 
   const check = verify2FACode(email, code);
+  console.log("============================================================");
+  console.log("[VERIFY-2FA DEBUG]");
+  console.log("  email recu  : " + email);
+  console.log("  code recu   : " + code);
+  console.log("  check.ok    : " + check.ok);
+  console.log("  check.reason: " + (check.reason || "(aucun)"));
+  try {
+    const fs = require("fs");
+    const path = require("path");
+    const f = path.join(process.cwd(), "data", "last-2fa-code.txt");
+    if (fs.existsSync(f)) {
+      console.log("  fichier 2fa : " + fs.readFileSync(f, "utf8").replace(/\s+/g, " "));
+    }
+  } catch (e) { console.log("  (lecture last-2fa-code.txt: " + e + ")"); }
+  console.log("============================================================");
   if (!check.ok) {
     addAuditLog({
       actor: email, actorRole: admin.role,

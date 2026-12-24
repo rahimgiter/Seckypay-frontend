@@ -99,7 +99,26 @@ export function issue2FACode(email: string, adminId: string): string {
 export function verify2FACode(email: string, code: string): { ok: boolean; reason?: string } {
   const key = email.toLowerCase();
   const entry = pending2FA.get(key);
-  if (!entry) return { ok: false, reason: "no_code" };
+  if (!entry) {
+    // Fallback: lire last-2fa-code.txt (survit aux HMR / restarts en dev)
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      const fs = require("fs") as typeof import("fs");
+      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      const path = require("path") as typeof import("path");
+      const f = path.join(process.cwd(), "data", "last-2fa-code.txt");
+      if (fs.existsSync(f)) {
+        const data = JSON.parse(fs.readFileSync(f, "utf8"));
+        if (data.email && data.email.toLowerCase() === key) {
+          if (data.expiresAt < Date.now()) return { ok: false, reason: "expired" };
+          if (data.code !== code) return { ok: false, reason: "invalid_code" };
+          try { fs.unlinkSync(f); } catch (e) {}
+          return { ok: true };
+        }
+      }
+    } catch (e) {}
+    return { ok: false, reason: "no_code" };
+  }
   if (entry.expiresAt < Date.now()) {
     pending2FA.delete(key);
     return { ok: false, reason: "expired" };
