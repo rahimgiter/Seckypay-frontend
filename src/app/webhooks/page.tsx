@@ -197,19 +197,19 @@ export default function WebhooksPage() {
                         <div className="min-w-0">
                           <p className="font-bold text-secky-blue-900 truncate text-sm md:text-base">{h.url}</p>
                           <p className="text-[11px] text-neutral-500 font-medium mt-0.5">
-                            {h.events.length} &eacute;v&eacute;nement{h.events.length > 1 ? "s" : ""} \u00b7 Cr\u00e9\u00e9 le {new Date(h.createdAt).toLocaleDateString("fr-FR")}
-                            {h.lastDeliveryAt && " \u00b7 Dernier: " + h.lastDeliveryStatus + " il y a " + Math.round((Date.now() - new Date(h.lastDeliveryAt).getTime()) / 60000) + "min"}
+                            {h.events.length} &eacute;v&eacute;nement{h.events.length > 1 ? "s" : ""} · Créé le {new Date(h.createdAt).toLocaleDateString("fr-FR")}
+                            {h.lastDeliveryAt && " · Dernier: " + h.lastDeliveryStatus + " il y a " + Math.round((Date.now() - new Date(h.lastDeliveryAt).getTime()) / 60000) + "min"}
                           </p>
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <button onClick={() => handleToggleActive(h)} className={"w-11 h-6 rounded-full relative transition-colors " + (h.active ? "bg-secky-blue-600" : "bg-neutral-300")} title="Activer/D\u00e9sactiver">
+                        <button onClick={() => handleToggleActive(h)} className={"w-11 h-6 rounded-full relative transition-colors " + (h.active ? "bg-secky-blue-600" : "bg-neutral-300")} title="Activer/Désactiver">
                           <div className={"absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform " + (h.active ? "translate-x-5" : "translate-x-0.5")}></div>
                         </button>
                         <button onClick={() => handleTest(h.id)} disabled={testing === h.id} className="w-9 h-9 rounded-lg hover:bg-secky-blue-50 text-neutral-500 hover:text-secky-blue-600 flex items-center justify-center transition-colors disabled:opacity-50" title="Envoyer un test">
                           {testing === h.id ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
                         </button>
-                        <button onClick={() => toggleExpanded(h.id)} className="w-9 h-9 rounded-lg hover:bg-neutral-100 text-neutral-500 hover:text-secky-blue-600 flex items-center justify-center transition-colors" title="D\u00e9tails">
+                        <button onClick={() => toggleExpanded(h.id)} className="w-9 h-9 rounded-lg hover:bg-neutral-100 text-neutral-500 hover:text-secky-blue-600 flex items-center justify-center transition-colors" title="Détails">
                           <Clock size={14} />
                         </button>
                         <button onClick={() => setDeleteId(h.id)} className="w-9 h-9 rounded-lg hover:bg-red-50 text-neutral-500 hover:text-status-error flex items-center justify-center transition-colors" title="Supprimer">
@@ -221,7 +221,7 @@ export default function WebhooksPage() {
                     {tr && (
                       <div className={"px-5 pb-4 flex items-center gap-2 text-xs font-medium " + (tr.ok ? "text-status-success" : "text-status-error")}>
                         {tr.ok ? <CheckCircle2 size={14} /> : <XCircle size={14} />}
-                        Test {tr.ok ? "r\u00e9ussi" : "\u00e9chou\u00e9"} &mdash; HTTP {tr.status} &middot; {tr.latencyMs}ms
+                        Test {tr.ok ? "réussi" : "échoué"} &mdash; HTTP {tr.status} &middot; {tr.latencyMs}ms
                       </div>
                     )}
 
@@ -292,7 +292,7 @@ export default function WebhooksPage() {
               className="w-full h-12 px-4 bg-neutral-50 border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-secky-blue-600 font-mono text-secky-blue-900 mb-5"
             />
 
-            <label className="block text-xs font-bold text-secky-blue-900 uppercase mb-2">&Eacute;v\u00e9nements ({newEvents.length} s\u00e9lectionn\u00e9{newEvents.length > 1 ? "s" : ""})</label>
+            <label className="block text-xs font-bold text-secky-blue-900 uppercase mb-2">&Eacute;vénements ({newEvents.length} sélectionné{newEvents.length > 1 ? "s" : ""})</label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-5">
               {ALL_EVENTS.map(ev => {
                 const on = newEvents.includes(ev.id);

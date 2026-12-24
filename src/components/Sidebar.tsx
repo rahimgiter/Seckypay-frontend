@@ -22,14 +22,14 @@ export default function Sidebar() {
     { name: "Finances", href: "/finances", icon: PieChart },
     { name: "Rapports", href: "/rapports", icon: TrendingUp },
     { name: "Facturation", href: "/facturation", icon: FileText },
-    { name: "Conformit\u00e9", href: "/compliance", icon: FileCheck },
+    { name: "Conformité", href: "/compliance", icon: FileCheck },
   ];
 
   const settingsMenu = [
-    { name: "\u00c9quipe", href: "/equipe", icon: Users },
+    { name: "Équipe", href: "/equipe", icon: Users },
     { name: "Ma Marque", href: "/marque", icon: Palette },
     { name: "Notifications", href: "/notifications", icon: Bell },
-    { name: "Param\u00e8tres", href: "/parametres", icon: Settings },
+    { name: "Paramètres", href: "/parametres", icon: Settings },
   ];
 
   const supportMenu = [
@@ -57,7 +57,7 @@ export default function Sidebar() {
 
       <div className="flex-1 overflow-y-auto py-4 px-3 space-y-6">
         <div>
-          <p className="px-4 mb-2 text-[10px] font-bold text-neutral-400 uppercase tracking-wider">{"Op\u00e9rations API"}</p>
+          <p className="px-4 mb-2 text-[10px] font-bold text-neutral-400 uppercase tracking-wider">{"Opérations API"}</p>
           <div className="space-y-1">{operationsMenu.map(renderLink)}</div>
         </div>
         <div>
@@ -84,7 +84,7 @@ export default function Sidebar() {
         </Link>
         <Link href="/login" className="mt-2 flex items-center gap-3 px-3 py-2 rounded-xl font-semibold text-xs text-neutral-500 hover:bg-red-50 hover:text-status-error transition-all">
           <LogOut size={16} />
-          {"D\u00e9connexion"}
+          {"Déconnexion"}
         </Link>
       </div>
     </aside>

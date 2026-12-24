@@ -152,7 +152,7 @@ function ParametresContent() {
                     <div>
                       <p className="font-bold text-sm text-secky-blue-900">{op.name}</p>
                       <p className={`text-[10px] font-bold uppercase tracking-wider ${op.active ? "text-status-success" : "text-neutral-400"}`}>
-                        {op.active ? "● Actif" : op.code === "wave" ? "○ Pr\u00e9vu 2027" : op.code === "cards" ? "○ En cours" : "○ Inactif"}
+                        {op.active ? "● Actif" : op.code === "wave" ? "○ Prévu 2027" : op.code === "cards" ? "○ En cours" : "○ Inactif"}
                       </p>
                     </div>
                   </div>
