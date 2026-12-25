@@ -4,8 +4,6 @@ import type { NextRequest } from "next/server";
 const SESSION_COOKIE = "seckypay_admin_session";
 const PUBLIC_ADMIN = ["/admin-login"];
 
-// ⚠️ DOIT être identique au secret utilisé dans src/lib/auth-store.ts
-// En prod, définir ADMIN_JWT_SECRET dans .env (32+ chars)
 function getSecret(): string {
   return (
     process.env.ADMIN_JWT_SECRET ||
@@ -28,7 +26,6 @@ async function verifySignature(token: string): Promise<{ valid: boolean; payload
     if (parts.length !== 3) return { valid: false };
     const [headerB64, bodyB64, sigB64] = parts;
 
-    // 1. Vérifier la signature HMAC-SHA256
     const secret = getSecret();
     const enc = new TextEncoder();
     const key = await crypto.subtle.importKey(
@@ -43,7 +40,6 @@ async function verifySignature(token: string): Promise<{ valid: boolean; payload
     const valid = await crypto.subtle.verify("HMAC", key, sigBytes.buffer as ArrayBuffer, data);
     if (!valid) return { valid: false };
 
-    // 2. Décoder le payload et vérifier l'expiration
     const payload = JSON.parse(new TextDecoder().decode(b64urlDecode(bodyB64)));
     if (!payload.exp || payload.exp < Date.now()) return { valid: false };
 
@@ -53,31 +49,7 @@ async function verifySignature(token: string): Promise<{ valid: boolean; payload
   }
 }
 
-export async function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-
-  // ---- Protection des pages admin ----
-  if (pathname.startsWith("/admin") && !PUBLIC_ADMIN.some(p => pathname === p || pathname.startsWith(p + "/"))) {
-    const session = request.cookies.get(SESSION_COOKIE)?.value;
-    if (!session) {
-      const url = new URL("/admin-login", request.url);
-      url.searchParams.set("next", pathname);
-      return NextResponse.redirect(url);
-    }
-
-    const check = await verifySignature(session);
-    if (!check.valid) {
-      const url = new URL("/admin-login", request.url);
-      url.searchParams.set("next", pathname);
-      const res = NextResponse.redirect(url);
-      res.cookies.delete(SESSION_COOKIE);
-      return res;
-    }
-    // OK - session valide
-  }
-
-  // ---- Security headers sur toutes les réponses ----
-  const response = NextResponse.next();
+function addSecurityHeaders(response: NextResponse): NextResponse {
   response.headers.set("X-Frame-Options", "DENY");
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
@@ -99,6 +71,53 @@ export async function proxy(request: NextRequest) {
     ].join("; ")
   );
   return response;
+}
+
+export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const session = request.cookies.get(SESSION_COOKIE)?.value;
+
+  // ---- 1. API admin : 401 JSON si pas de session valide ----
+  if (pathname.startsWith("/api/admin")) {
+    if (!session) {
+      const res = NextResponse.json(
+        { error: "unauthorized", message: "Authentification requise" },
+        { status: 401 }
+      );
+      return addSecurityHeaders(res);
+    }
+    const check = await verifySignature(session);
+    if (!check.valid) {
+      const res = NextResponse.json(
+        { error: "unauthorized", message: "Session invalide" },
+        { status: 401 }
+      );
+      res.cookies.delete(SESSION_COOKIE);
+      return addSecurityHeaders(res);
+    }
+    return addSecurityHeaders(NextResponse.next());
+  }
+
+  // ---- 2. Pages admin : redirect vers /admin-login ----
+  if (pathname.startsWith("/admin") && !PUBLIC_ADMIN.some(p => pathname === p || pathname.startsWith(p + "/"))) {
+    if (!session) {
+      const url = new URL("/admin-login", request.url);
+      url.searchParams.set("next", pathname);
+      return NextResponse.redirect(url);
+    }
+    const check = await verifySignature(session);
+    if (!check.valid) {
+      const url = new URL("/admin-login", request.url);
+      url.searchParams.set("next", pathname);
+      const res = NextResponse.redirect(url);
+      res.cookies.delete(SESSION_COOKIE);
+      return res;
+    }
+    return addSecurityHeaders(NextResponse.next());
+  }
+
+  // ---- 3. Tout le reste : security headers ----
+  return addSecurityHeaders(NextResponse.next());
 }
 
 export const config = {
