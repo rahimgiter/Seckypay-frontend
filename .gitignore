@@ -58,3 +58,5 @@ data/*.txt
 
 # Backups
 *.bak
+
+.secrets-local.txt
