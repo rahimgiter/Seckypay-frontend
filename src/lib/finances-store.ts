@@ -47,13 +47,13 @@ export type Invoice = {
   paidAt: string | null;
 };
 
-const DATA_DIR = join(process.cwd(), "data");
+const DATA_DIR = (process.env.DATA_DIR || join(process.cwd(), "data"));
 const LEDGER_FILE = join(DATA_DIR, "ledger.json");
 const WITHDRAW_FILE = join(DATA_DIR, "withdrawals.json");
 const INVOICE_FILE = join(DATA_DIR, "invoices.json");
 
 function ensure() {
-  if (!existsSync(DATA_DIR)) mkdirSync(DATA_DIR, { recursive: true });
+  if (!existsSync(/*turbopackIgnore: true*/ DATA_DIR)) mkdirSync(/*turbopackIgnore: true*/ DATA_DIR, { recursive: true });
   if (!existsSync(LEDGER_FILE)) {
     const now = Date.now();
     const seed: LedgerEntry[] = [];

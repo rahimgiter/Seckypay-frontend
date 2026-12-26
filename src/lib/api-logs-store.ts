@@ -16,11 +16,11 @@ export type ApiLog = {
   createdAt: string;
 };
 
-const DATA_DIR = join(process.cwd(), "data");
+const DATA_DIR = (process.env.DATA_DIR || join(process.cwd(), "data"));
 const DATA_FILE = join(DATA_DIR, "api-logs.json");
 
 function ensure() {
-  if (!existsSync(DATA_DIR)) mkdirSync(DATA_DIR, { recursive: true });
+  if (!existsSync(/*turbopackIgnore: true*/ DATA_DIR)) mkdirSync(/*turbopackIgnore: true*/ DATA_DIR, { recursive: true });
   if (!existsSync(DATA_FILE)) {
     const seed: ApiLog[] = [];
     const now = Date.now();

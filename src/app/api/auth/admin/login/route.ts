@@ -78,8 +78,8 @@ export async function POST(req: Request) {
 
   // Ecrit aussi dans un fichier pour lecture facile en SSH
   try {
-    const dataDir = join(process.cwd(), "data");
-    if (!existsSync(dataDir)) mkdirSync(dataDir, { recursive: true });
+    const dataDir = (process.env.DATA_DIR || join(process.cwd(), "data"));
+    if (!existsSync(/*turbopackIgnore: true*/ dataDir)) mkdirSync(/*turbopackIgnore: true*/ dataDir, { recursive: true });
     writeFileSync(
       join(dataDir, "last-2fa-code.txt"),
       JSON.stringify({ email: admin.email, code, expiresAt: Date.now() + 5 * 60000, createdAt: new Date().toISOString() }, null, 2),

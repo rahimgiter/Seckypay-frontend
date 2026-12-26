@@ -22,11 +22,11 @@ export type GlobalTx = {
   status: string;
 };
 
-const DATA_DIR = join(process.cwd(), "data");
+const DATA_DIR = (process.env.DATA_DIR || join(process.cwd(), "data"));
 const GLOBAL_TX_FILE = join(DATA_DIR, "admin-global-transactions.json");
 
 function ensureGlobalTx() {
-  if (!existsSync(DATA_DIR)) mkdirSync(DATA_DIR, { recursive: true });
+  if (!existsSync(/*turbopackIgnore: true*/ DATA_DIR)) mkdirSync(/*turbopackIgnore: true*/ DATA_DIR, { recursive: true });
   if (!existsSync(GLOBAL_TX_FILE)) {
     const companies = listCompanies();
     const ops = ["Orange Money", "Moov Money", "Telecel Money", "Carte Visa"];
@@ -83,7 +83,7 @@ export type NotifTemplate = {
 const NOTIF_FILE = join(DATA_DIR, "notification-templates.json");
 
 function ensureNotif() {
-  if (!existsSync(DATA_DIR)) mkdirSync(DATA_DIR, { recursive: true });
+  if (!existsSync(/*turbopackIgnore: true*/ DATA_DIR)) mkdirSync(/*turbopackIgnore: true*/ DATA_DIR, { recursive: true });
   if (!existsSync(NOTIF_FILE)) {
     const now = new Date().toISOString();
     const list: NotifTemplate[] = [
@@ -138,7 +138,7 @@ export type Plan = {
 const PLAN_FILE = join(DATA_DIR, "plans.json");
 
 function ensurePlans() {
-  if (!existsSync(DATA_DIR)) mkdirSync(DATA_DIR, { recursive: true });
+  if (!existsSync(/*turbopackIgnore: true*/ DATA_DIR)) mkdirSync(/*turbopackIgnore: true*/ DATA_DIR, { recursive: true });
   if (!existsSync(PLAN_FILE)) {
     const now = new Date().toISOString();
     const list: Plan[] = [
@@ -185,7 +185,7 @@ export type Brand = {
 const BRAND_FILE = join(DATA_DIR, "brands.json");
 
 function ensureBrands() {
-  if (!existsSync(DATA_DIR)) mkdirSync(DATA_DIR, { recursive: true });
+  if (!existsSync(/*turbopackIgnore: true*/ DATA_DIR)) mkdirSync(/*turbopackIgnore: true*/ DATA_DIR, { recursive: true });
   if (!existsSync(BRAND_FILE)) {
     const now = new Date().toISOString();
     const list: Brand[] = [
@@ -249,7 +249,7 @@ export type PlatformSettings = {
 const SETTINGS_FILE = join(DATA_DIR, "platform-settings.json");
 
 function ensureSettings() {
-  if (!existsSync(DATA_DIR)) mkdirSync(DATA_DIR, { recursive: true });
+  if (!existsSync(/*turbopackIgnore: true*/ DATA_DIR)) mkdirSync(/*turbopackIgnore: true*/ DATA_DIR, { recursive: true });
   if (!existsSync(SETTINGS_FILE)) {
     const s: PlatformSettings = {
       supportEmail: "support@seckypay.bf",
@@ -296,7 +296,7 @@ export type Integration = {
 const INTEG_FILE = join(DATA_DIR, "integrations.json");
 
 function ensureInteg() {
-  if (!existsSync(DATA_DIR)) mkdirSync(DATA_DIR, { recursive: true });
+  if (!existsSync(/*turbopackIgnore: true*/ DATA_DIR)) mkdirSync(/*turbopackIgnore: true*/ DATA_DIR, { recursive: true });
   if (!existsSync(INTEG_FILE)) {
     const list: Integration[] = [
       { id: "int_" + randomBytes(4).toString("hex"), code: "RESEND", name: "Resend", category: "communication", description: "Envoi d'emails transactionnels", enabled: false, config: { apiKey: "", fromEmail: "noreply@seckypay.bf" } },

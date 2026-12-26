@@ -18,11 +18,11 @@ export type Incident = {
   affectedTransactions?: number;
 };
 
-const DATA_DIR = join(process.cwd(), "data");
+const DATA_DIR = (process.env.DATA_DIR || join(process.cwd(), "data"));
 const FILE = join(DATA_DIR, "incidents.json");
 
 function ensure() {
-  if (!existsSync(DATA_DIR)) mkdirSync(DATA_DIR, { recursive: true });
+  if (!existsSync(/*turbopackIgnore: true*/ DATA_DIR)) mkdirSync(/*turbopackIgnore: true*/ DATA_DIR, { recursive: true });
   if (!existsSync(FILE)) {
     const now = Date.now();
     const list: Incident[] = [

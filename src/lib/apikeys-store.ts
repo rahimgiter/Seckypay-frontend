@@ -14,11 +14,11 @@ export type ApiKey = {
   revokedAt: string | null;
 };
 
-const DATA_DIR = join(process.cwd(), "data");
+const DATA_DIR = (process.env.DATA_DIR || join(process.cwd(), "data"));
 const DATA_FILE = join(DATA_DIR, "apikeys.json");
 
 function ensureFile() {
-  if (!existsSync(DATA_DIR)) mkdirSync(DATA_DIR, { recursive: true });
+  if (!existsSync(/*turbopackIgnore: true*/ DATA_DIR)) mkdirSync(/*turbopackIgnore: true*/ DATA_DIR, { recursive: true });
   if (!existsSync(DATA_FILE)) writeFileSync(DATA_FILE, "[]", "utf8");
 }
 

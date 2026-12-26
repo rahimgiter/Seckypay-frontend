@@ -31,12 +31,12 @@ export type RoutingRule = {
   enabled: boolean;
 };
 
-const DATA_DIR = join(process.cwd(), "data");
+const DATA_DIR = (process.env.DATA_DIR || join(process.cwd(), "data"));
 const CONN_FILE = join(DATA_DIR, "connectors.json");
 const RULE_FILE = join(DATA_DIR, "routing-rules.json");
 
 function ensure() {
-  if (!existsSync(DATA_DIR)) mkdirSync(DATA_DIR, { recursive: true });
+  if (!existsSync(/*turbopackIgnore: true*/ DATA_DIR)) mkdirSync(/*turbopackIgnore: true*/ DATA_DIR, { recursive: true });
   if (!existsSync(CONN_FILE)) {
     const list: Connector[] = [
       { id: "conn_orange", code: "orange_money", name: "Orange Money", type: "mobile_money", status: "active", priority: 1, successRate: 99.2, avgLatencyMs: 245, tx24h: 1842, failures24h: 15, environment: "live" },
