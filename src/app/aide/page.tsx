@@ -2,13 +2,11 @@
 import { useState, Suspense } from "react";
 import Link from "next/link";
 import { ArrowLeft, HelpCircle, MessageCircle, Mail, ChevronDown, Send, CheckCircle2, BookOpen, LifeBuoy, Loader2 } from "lucide-react";
-import Sidebar from "@/components/Sidebar";
-import BottomNav from "@/components/BottomNav";
 
 const faqs = [
   { q: "Comment créer une demande de paiement ?", a: "Allez dans 'Encaisser', remplissez le montant et l'objet, puis cliquez sur 'Générer le lien'. Vous pourrez ensuite le partager avec votre client par email, WhatsApp ou tout autre moyen." },
-  { q: "Quels sont les opérateurs supportés ?", a: "SeckyPay supporte actuellement Orange Money, Moov Money et Wave. D'autres opérateurs seront ajoutés prochainement." },
-  { q: "Comment recevoir mon argent ?", a: "L'argent est versé directement sur votre compte marchand chez l'opérateur (Orange, Moov ou Wave). SeckyPay ne conserve jamais vos fonds." },
+  { q: "Quels sont les opérateurs supportés ?", a: "SeckyPay supporte actuellement Orange Money, Moov Money et Telecel Money. Wave et Cartes bancaires seront ajoutés prochainement." },
+  { q: "Comment recevoir mon argent ?", a: "L'argent est versé directement sur votre compte marchand chez l'opérateur (Orange, Moov ou Telecel). SeckyPay ne conserve jamais vos fonds." },
   { q: "Que faire si un client a payé mais que le statut reste 'En attente' ?", a: "Allez dans le détail de la transaction et cliquez sur 'Re-vérifier'. Notre système interroge l'opérateur pour obtenir le statut définitif. Si le problème persiste après 15 minutes, contactez le support." },
   { q: "Comment inviter mes collaborateurs ?", a: "Allez dans 'Équipe' puis cliquez sur 'Inviter'. Choisissez leur rôle (Admin ou Caissier) et envoyez-leur l'invitation par email. L'invitation expire après 72 heures." },
   { q: "Puis-je personnaliser mon espace à mes couleurs ?", a: "Oui ! Allez dans 'Ma Marque', uploadez votre logo (500 Ko max) et choisissez votre couleur principale. Les changements seront appliqués instantanément sur votre espace, vos reçus et vos emails." },
@@ -47,25 +45,21 @@ function AideContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] md:bg-white flex overflow-x-hidden">
-      <Suspense fallback={<div className="hidden md:flex flex-col w-64 h-screen bg-white border-r border-neutral-100 fixed left-0 top-0" />}>
-        <Sidebar />
-      </Suspense>
+    <div className="min-h-screen bg-[#F8FAFC] pb-16">
+      <div className="max-w-4xl mx-auto px-4 md:px-8">
 
-      <main className="flex-1 md:ml-64 pb-32 md:pb-8 w-full max-w-full">
-        
-        <header className="pt-8 pb-4 px-5 md:px-8 flex items-center gap-4 bg-[#F8FAFC] md:bg-transparent border-b border-neutral-100 md:border-none">
-          <Link href="/dashboard" className="w-10 h-10 flex items-center justify-center bg-white border border-neutral-200 text-secky-blue-900 rounded-full hover:bg-neutral-50 transition-colors shrink-0 shadow-sm md:hidden">
-            <ArrowLeft size={20} />
+        <header className="pt-8 pb-4">
+          <Link href="/" className="inline-flex items-center gap-2 text-sm font-bold text-secky-blue-600 hover:underline mb-3">
+            <ArrowLeft size={16} /> Retour à l'accueil
           </Link>
           <div>
-            <h1 className="text-2xl font-extrabold text-secky-blue-900 tracking-tight">Aide & Support</h1>
+            <h1 className="text-2xl md:text-3xl font-extrabold text-secky-blue-900 tracking-tight">Aide &amp; Support</h1>
             <p className="text-sm text-neutral-500 font-medium mt-1">Nous sommes là pour vous aider.</p>
           </div>
         </header>
 
-        <div className="px-5 md:px-8 mt-6 max-w-4xl mx-auto w-full space-y-6">
-          
+        <div className="mt-6 space-y-6">
+
           {/* Carte principale */}
           <div className="bg-secky-gradient rounded-[32px] p-8 md:p-10 text-white relative overflow-hidden shadow-xl">
             <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -mr-20 -mt-20"></div>
@@ -78,10 +72,10 @@ function AideContent() {
                 <p className="text-white/70 font-medium max-w-md">Notre équipe vous répond en moins de 24h. Consultez la FAQ ou envoyez-nous un message.</p>
               </div>
               <div className="flex flex-col gap-2">
-                <a href="https://wa.me/22670000000" target="_blank" className="h-12 px-6 bg-[#25D366] text-white font-bold rounded-xl flex items-center justify-center gap-2 hover:bg-[#20bd5a] transition-colors">
+                <a href="https://wa.me/22670000000" target="_blank" rel="noopener noreferrer" className="h-12 px-6 bg-[#25D366] text-white font-bold rounded-xl flex items-center justify-center gap-2 hover:bg-[#20bd5a] transition-colors">
                   <MessageCircle size={18} /> WhatsApp
                 </a>
-                <a href="mailto:support@seckytech.com" className="h-12 px-6 bg-white/10 backdrop-blur-md border border-white/20 text-white font-bold rounded-xl flex items-center justify-center gap-2 hover:bg-white/20 transition-colors">
+                <a href="mailto:support@seckypay.bf" className="h-12 px-6 bg-white/10 backdrop-blur-md border border-white/20 text-white font-bold rounded-xl flex items-center justify-center gap-2 hover:bg-white/20 transition-colors">
                   <Mail size={18} /> Email
                 </a>
               </div>
@@ -110,8 +104,8 @@ function AideContent() {
             <div className="space-y-3">
               {faqs.map((faq, index) => (
                 <div key={index} className="bg-white rounded-2xl border border-neutral-200 overflow-hidden shadow-sm">
-                  <button 
-                    onClick={() => toggleFaq(index)} 
+                  <button
+                    onClick={() => toggleFaq(index)}
                     className="w-full p-5 flex items-center justify-between text-left hover:bg-neutral-50 transition-colors"
                   >
                     <div className="flex items-center gap-3">
@@ -142,11 +136,11 @@ function AideContent() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2">Votre nom</label>
-                  <input type="text" value={name} onChange={(e) => setName(e.target.value)} required className="w-full h-11 px-4 bg-neutral-50 border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-secky-blue-600 focus:bg-white transition-all font-medium text-secky-blue-900" placeholder="Kofi B." />
+                  <input type="text" value={name} onChange={(e) => setName(e.target.value)} required className="w-full h-11 px-4 bg-neutral-50 border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-secky-blue-600 focus:bg-white transition-all font-medium text-secky-blue-900" placeholder="Awa O." />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2">Votre email</label>
-                  <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required className="w-full h-11 px-4 bg-neutral-50 border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-secky-blue-600 focus:bg-white transition-all font-medium text-secky-blue-900" placeholder="vous@entreprise.com" />
+                  <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required className="w-full h-11 px-4 bg-neutral-50 border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-secky-blue-600 focus:bg-white transition-all font-medium text-secky-blue-900" placeholder="vous@entreprise.bf" />
                 </div>
               </div>
               <div>
@@ -164,8 +158,8 @@ function AideContent() {
                 <label className="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2">Message</label>
                 <textarea value={message} onChange={(e) => setMessage(e.target.value)} required rows={4} className="w-full px-4 py-3 bg-neutral-50 border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-secky-blue-600 focus:bg-white transition-all font-medium text-secky-blue-900 resize-none" placeholder="Décrivez votre problème en détail..."></textarea>
               </div>
-              <button 
-                type="submit" 
+              <button
+                type="submit"
                 disabled={isSubmitting || isSent}
                 className={`w-full h-12 font-bold rounded-xl flex items-center justify-center transition-all active:scale-95 ${isSent ? "bg-status-success text-white" : "bg-secky-blue-600 text-white hover:bg-secky-blue-800 shadow-lg shadow-secky-blue-600/30"}`}
               >
@@ -175,9 +169,7 @@ function AideContent() {
           </div>
 
         </div>
-      </main>
-
-      <BottomNav />
+      </div>
     </div>
   );
 }
