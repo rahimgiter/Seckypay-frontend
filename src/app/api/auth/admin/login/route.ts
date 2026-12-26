@@ -3,7 +3,7 @@ import { join } from "path";
 import { NextResponse } from "next/server";
 import { getAdminByEmail } from "@/lib/team-store";
 import { checkAdminPassword } from "@/lib/admin-passwords";
-import { checkRateLimit, issue2FACode, isAdminPanelLocked } from "@/lib/auth-store";
+import { checkRateLimit, checkEmailRateLimit, issue2FACode, isAdminPanelLocked } from "@/lib/auth-store";
 import { addAuditLog } from "@/lib/audit-store";
 
 export async function POST(req: Request) {
@@ -35,6 +35,22 @@ export async function POST(req: Request) {
 
   if (!email || !password) {
     return NextResponse.json({ error: "missing_fields" }, { status: 400 });
+  }
+
+  // Email rate limit (anti brute-force cross-IP)
+  const emailRl = checkEmailRateLimit(email);
+  if (!emailRl.allowed) {
+    addAuditLog({
+      actor: email, actorRole: "unknown",
+      action: "admin_login_failed",
+      targetId: "-", targetType: "auth",
+      details: "Rate limit email atteint",
+      ip,
+    });
+    return NextResponse.json({
+      error: "rate_limited_email",
+      message: "Trop de tentatives pour cet email. Reessayez dans " + Math.ceil(emailRl.resetIn / 60000) + " min.",
+    }, { status: 429 });
   }
 
   const admin = getAdminByEmail(email);

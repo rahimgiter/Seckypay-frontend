@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAdminByEmail } from "@/lib/team-store";
-import { verify2FACode, signToken, SESSION_COOKIE, SESSION_TTL_MIN, resetRateLimit } from "@/lib/auth-store";
+import { verify2FACode, signToken, SESSION_COOKIE, SESSION_TTL_MIN, resetRateLimit, resetEmailRateLimit } from "@/lib/auth-store";
 import { addAuditLog } from "@/lib/audit-store";
 
 export async function POST(req: Request) {
@@ -47,8 +47,9 @@ export async function POST(req: Request) {
     name: admin.name,
   });
 
-  // Reset rate limit
+  // Reset rate limits
   resetRateLimit(ip);
+  resetEmailRateLimit(email);
 
   addAuditLog({
     actor: email, actorRole: admin.role,

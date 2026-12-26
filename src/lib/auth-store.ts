@@ -133,29 +133,102 @@ export function verify2FACode(email: string, code: string): { ok: boolean; reaso
   return { ok: true };
 }
 
-// ---- Rate limiting (in-memory per IP) ----
+// ---- Rate limiting (persisted, IP + email) ----
 type RateEntry = { count: number; resetAt: number };
-const rateMap: Map<string, RateEntry> = new Map();
+type RateStore = {
+  byIp: Record<string, RateEntry>;
+  byEmail: Record<string, RateEntry>;
+};
 
 const RATE_WINDOW_MS = 15 * 60 * 1000;
-const RATE_MAX = 5;
+const RATE_MAX_IP = 10;
+const RATE_MAX_EMAIL = 5;
 
-export function checkRateLimit(ip: string): { allowed: boolean; remaining: number; resetIn: number } {
-  const now = Date.now();
-  const entry = rateMap.get(ip);
-  if (!entry || entry.resetAt < now) {
-    rateMap.set(ip, { count: 1, resetAt: now + RATE_WINDOW_MS });
-    return { allowed: true, remaining: RATE_MAX - 1, resetIn: RATE_WINDOW_MS };
+function _rateFile(): string {
+  const path = require("path") as typeof import("path");
+  const fs = require("fs") as typeof import("fs");
+  const dataDir = process.env.DATA_DIR || path.join(process.cwd(), "data");
+  if (!fs.existsSync(/*turbopackIgnore: true*/ dataDir)) {
+    fs.mkdirSync(/*turbopackIgnore: true*/ dataDir, { recursive: true });
   }
-  if (entry.count >= RATE_MAX) {
+  return path.join(dataDir, "rate-limit.json");
+}
+
+let _rateCache: RateStore | null = null;
+
+function _loadRateStore(): RateStore {
+  if (_rateCache) return _rateCache;
+  try {
+    const fs = require("fs") as typeof import("fs");
+    const f = _rateFile();
+    if (fs.existsSync(f)) {
+      const data = JSON.parse(fs.readFileSync(f, "utf8")) as RateStore;
+      _rateCache = { byIp: data.byIp || {}, byEmail: data.byEmail || {} };
+      return _rateCache;
+    }
+  } catch (e) {}
+  _rateCache = { byIp: {}, byEmail: {} };
+  return _rateCache;
+}
+
+function _saveRateStore() {
+  try {
+    const fs = require("fs") as typeof import("fs");
+    const now = Date.now();
+    if (_rateCache) {
+      for (const k of Object.keys(_rateCache.byIp)) {
+        if (_rateCache.byIp[k].resetAt < now) delete _rateCache.byIp[k];
+      }
+      for (const k of Object.keys(_rateCache.byEmail)) {
+        if (_rateCache.byEmail[k].resetAt < now) delete _rateCache.byEmail[k];
+      }
+    }
+    fs.writeFileSync(_rateFile(), JSON.stringify(_rateCache, null, 2), "utf8");
+  } catch (e) {}
+}
+
+function _checkEntry(
+  map: Record<string, RateEntry>,
+  key: string,
+  max: number
+): { allowed: boolean; remaining: number; resetIn: number } {
+  const now = Date.now();
+  const entry = map[key];
+  if (!entry || entry.resetAt < now) {
+    map[key] = { count: 1, resetAt: now + RATE_WINDOW_MS };
+    return { allowed: true, remaining: max - 1, resetIn: RATE_WINDOW_MS };
+  }
+  if (entry.count >= max) {
     return { allowed: false, remaining: 0, resetIn: entry.resetAt - now };
   }
   entry.count++;
-  return { allowed: true, remaining: RATE_MAX - entry.count, resetIn: entry.resetAt - now };
+  return { allowed: true, remaining: max - entry.count, resetIn: entry.resetAt - now };
+}
+
+export function checkRateLimit(ip: string): { allowed: boolean; remaining: number; resetIn: number } {
+  const store = _loadRateStore();
+  const r = _checkEntry(store.byIp, ip, RATE_MAX_IP);
+  _saveRateStore();
+  return r;
+}
+
+export function checkEmailRateLimit(email: string): { allowed: boolean; remaining: number; resetIn: number } {
+  const store = _loadRateStore();
+  const r = _checkEntry(store.byEmail, email.toLowerCase(), RATE_MAX_EMAIL);
+  _saveRateStore();
+  return r;
 }
 
 export function resetRateLimit(ip: string) {
-  rateMap.delete(ip);
+  const store = _loadRateStore();
+  delete store.byIp[ip];
+  _saveRateStore();
+}
+
+export function resetEmailRateLimit(email: string) {
+  const store = _loadRateStore();
+  delete store.byEmail[email.toLowerCase()];
+  _saveRateStore();
 }
 
 // ---- Emergency lock (global) ----
