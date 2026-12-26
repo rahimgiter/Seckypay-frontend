@@ -1,5 +1,16 @@
 [
   {
+    "id": "aud_c2ba6a798f80",
+    "actor": "test@example.com",
+    "actorRole": "unknown",
+    "action": "company_decision",
+    "targetId": "-",
+    "targetType": "auth",
+    "details": "Tentative login admin echouee (email inconnu)",
+    "ip": "::1",
+    "timestamp": "2026-12-26T23:41:49.407Z"
+  },
+  {
     "id": "aud_a0387dc0f6ed",
     "actor": "admin@seckypay.bf",
     "actorRole": "super_admin",

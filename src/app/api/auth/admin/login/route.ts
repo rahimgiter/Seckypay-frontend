@@ -24,7 +24,12 @@ export async function POST(req: Request) {
     );
   }
 
-  const body = await req.json();
+  let body: any;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "invalid_body" }, { status: 400 });
+  }
   const email = String(body.email || "").trim().toLowerCase();
   const password = String(body.password || "");
 
@@ -37,7 +42,7 @@ export async function POST(req: Request) {
     // Ne pas révéler si l'email existe ou pas
     addAuditLog({
       actor: email, actorRole: "unknown",
-      action: "company_decision",
+      action: "admin_login_failed",
       targetId: "-", targetType: "auth",
       details: "Tentative login admin echouee (email inconnu)",
       ip,
@@ -52,7 +57,7 @@ export async function POST(req: Request) {
   if (!checkAdminPassword(email, password)) {
     addAuditLog({
       actor: email, actorRole: admin.role,
-      action: "company_decision",
+      action: "admin_login_failed",
       targetId: admin.id, targetType: "auth",
       details: "Mot de passe incorrect",
       ip,
@@ -65,7 +70,7 @@ export async function POST(req: Request) {
 
   addAuditLog({
     actor: email, actorRole: admin.role,
-    action: "company_decision",
+    action: "admin_login_2fa_issued",
     targetId: admin.id, targetType: "auth",
     details: "Mot de passe valide - code 2FA emis",
     ip,

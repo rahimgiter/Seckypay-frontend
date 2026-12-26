@@ -10,7 +10,9 @@ export type AuditAction =
   | "routing_rule_update"
   | "incident_resolve"
   | "team_add" | "team_update" | "team_remove"
-  | "settings_update";
+  | "settings_update"
+  | "admin_login_failed"
+  | "admin_login_2fa_issued";
 
 export type AuditLog = {
   id: string;
