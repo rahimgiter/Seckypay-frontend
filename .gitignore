@@ -60,3 +60,5 @@ data/*.txt
 *.bak
 
 .secrets-local.txt
+
+*.bak*
