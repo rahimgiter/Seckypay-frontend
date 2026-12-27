@@ -19,7 +19,8 @@ export type DocType =
   | "business_plan" | "project_screenshots"
   | "rccm" | "ifu" | "statuts"
   | "legal_rep_id" | "bank_statement"
-  | "proof_of_address" | "beneficial_owner_id";
+  | "proof_of_address" | "beneficial_owner_id"
+  | "settlement_proof";
 
 export type ComplianceDoc = {
   type: DocType;
@@ -42,6 +43,34 @@ export type BeneficialOwner = {
   verified: boolean;
 };
 
+export type SettlementAccount = {
+  type: "bank" | "momo";
+  provider: string;
+  number: string;
+  holderName: string;
+  verified?: boolean;
+};
+
+export type Declarations = {
+  sourceOfFunds?: string;
+  estimatedMonthlyVolume?: number;
+  averageTicket?: number;
+  transactionFrequency?: "low" | "medium" | "high";
+};
+
+export type StartupExtra = {
+  founderDob?: string;
+  founderPresenceVerified?: boolean;
+  useCase?: string;
+  revenueModel?: string;
+  targetUsers?: string;
+  expectedFlows?: string;
+  demoUrl?: string;
+  noRegistrationDeclaration?: boolean;
+  personalCommitment?: boolean;
+  projectOwner?: string;
+};
+
 export type Dossier = {
   id: string;
   profileType: ProfileType;
@@ -59,6 +88,30 @@ export type Dossier = {
   projectUrl?: string;
   documents: ComplianceDoc[];
   beneficialOwners?: BeneficialOwner[];
+
+  // --- CDC §4.2 KYB complet ---
+  legalForm?: string;
+  creationDate?: string;
+  country?: string;
+  headquartersAddress?: string;
+  legalRepRole?: string;
+  legalRepAuthority?: string;
+  activityDescription?: string;
+  productsServices?: string;
+  targetCustomers?: string;
+  countriesServed?: string[];
+  sectorLicenses?: string;
+  websiteUrl?: string;
+  appUrl?: string;
+  socialPages?: string;
+  refundPolicy?: string;
+  supportContact?: string;
+  settlementAccount?: SettlementAccount;
+  declarations?: Declarations;
+
+  // --- CDC §4.3 Startup ---
+  startup?: StartupExtra;
+
   createdAt: string;
   submittedAt?: string;
   reviewedAt?: string;
@@ -95,6 +148,24 @@ function ensure() {
         { type: "business_plan", label: "Business plan", required: false, status: "uploaded", fileName: "startuptest_bp.pdf", uploadedAt: new Date(now.getTime() - 86400000 * 4).toISOString() },
         { type: "project_screenshots", label: "Captures d'ecran projet", required: false, status: "uploaded", fileName: "screenshots.zip", uploadedAt: new Date(now.getTime() - 86400000 * 4).toISOString() },
       ],
+      startup: {
+        founderDob: "1995-06-15",
+        founderPresenceVerified: true,
+        useCase: "Encaissement pour petits commerces via QR code et USSD.",
+        revenueModel: "Commission 1% sur transactions.",
+        targetUsers: "Commercants, boutiques de quartier.",
+        expectedFlows: "200 transactions/mois, panier moyen 5 000 XOF.",
+        demoUrl: "https://demo.startuptest.bf",
+        noRegistrationDeclaration: true,
+        personalCommitment: true,
+        projectOwner: "Awa Ouedraogo",
+      },
+      declarations: {
+        sourceOfFunds: "Apport personnel + revenus activite",
+        estimatedMonthlyVolume: 1500000,
+        averageTicket: 5000,
+        transactionFrequency: "medium",
+      },
       createdAt: new Date(now.getTime() - 86400000 * 6).toISOString(),
       submittedAt: new Date(now.getTime() - 86400000 * 4).toISOString(),
       reviewedAt: new Date(now.getTime() - 86400000 * 2).toISOString(),
@@ -113,6 +184,35 @@ function ensure() {
       legalRepName: "Aminata Ouedraogo",
       legalRepEmail: "aminata@leslauriers.bf",
       legalRepPhone: "+22676000000",
+      legalForm: "SARL",
+      creationDate: "2020-09-12",
+      country: "Burkina Faso",
+      headquartersAddress: "Avenue Kwame Nkrumah, Secteur 4, Ouagadougou",
+      legalRepRole: "Gerante",
+      legalRepAuthority: "Representante legale et gerante associee majoritaire",
+      activityDescription: "Etablissement prive d'enseignement primaire et secondaire.",
+      productsServices: "Frais de scolarite, cantine, transport scolaire.",
+      targetCustomers: "Familles de Ouagadougou, entreprises pour scolarisation enfants du personnel.",
+      countriesServed: ["Burkina Faso"],
+      sectorLicenses: "Agrement MENA n°2020-045",
+      websiteUrl: "https://leslauriers.bf",
+      appUrl: "",
+      socialPages: "https://facebook.com/ecoleleslauriers",
+      refundPolicy: "Remboursement possible jusqu'a 30 jours apres inscription, au prorata.",
+      supportContact: "support@leslauriers.bf",
+      settlementAccount: {
+        type: "bank",
+        provider: "BOA Burkina",
+        number: "BF042 01001 000123456789",
+        holderName: "SARL Ecole Les Lauriers",
+        verified: true,
+      },
+      declarations: {
+        sourceOfFunds: "Frais de scolarite annuels + subventions",
+        estimatedMonthlyVolume: 8500000,
+        averageTicket: 25000,
+        transactionFrequency: "high",
+      },
       documents: [
         { type: "rccm", label: "RCCM", required: true, status: "verified", fileName: "rccm.pdf", uploadedAt: new Date(now.getTime() - 86400000 * 10).toISOString(), verifiedAt: new Date(now.getTime() - 86400000 * 7).toISOString() },
         { type: "ifu", label: "IFU", required: true, status: "verified", fileName: "ifu.pdf", uploadedAt: new Date(now.getTime() - 86400000 * 10).toISOString(), verifiedAt: new Date(now.getTime() - 86400000 * 7).toISOString() },
@@ -160,6 +260,30 @@ export function uploadDocument(profile: ProfileType, docType: DocType, fileName:
     doc.fileName = fileName;
     doc.uploadedAt = new Date().toISOString();
     doc.reason = undefined;
+  }
+  saveDossier(profile, d);
+  return d;
+}
+
+// Whitelist des champs editables par le marchand (exclut id, status, docs, BO, timestamps...)
+const EDITABLE_FIELDS: Array<keyof Dossier> = [
+  "companyName", "rccm", "ifu", "city", "sector",
+  "legalRepName", "legalRepEmail", "legalRepPhone",
+  "projectName", "projectDescription", "projectUrl",
+  "legalForm", "creationDate", "country", "headquartersAddress",
+  "legalRepRole", "legalRepAuthority",
+  "activityDescription", "productsServices", "targetCustomers",
+  "countriesServed", "sectorLicenses",
+  "websiteUrl", "appUrl", "socialPages", "refundPolicy", "supportContact",
+  "settlementAccount", "declarations", "startup",
+];
+
+export function updateDossierInfo(profile: ProfileType, patch: Partial<Dossier>): Dossier {
+  const d = getDossier(profile);
+  for (const k of EDITABLE_FIELDS) {
+    if (k in patch) {
+      (d as any)[k] = (patch as any)[k];
+    }
   }
   saveDossier(profile, d);
   return d;

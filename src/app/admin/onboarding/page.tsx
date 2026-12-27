@@ -8,7 +8,15 @@ type Dossier = {
   id: string; profileType: "startup" | "entreprise"; status: string;
   companyName: string; rccm?: string; ifu?: string; city: string; sector: string;
   legalRepName: string; legalRepEmail: string; legalRepPhone: string;
-  projectName?: string; projectDescription?: string;
+  projectName?: string; projectDescription?: string; projectUrl?: string;
+  legalForm?: string; creationDate?: string; country?: string; headquartersAddress?: string;
+  legalRepRole?: string; legalRepAuthority?: string;
+  activityDescription?: string; productsServices?: string; targetCustomers?: string;
+  countriesServed?: string[]; sectorLicenses?: string;
+  websiteUrl?: string; appUrl?: string; socialPages?: string; refundPolicy?: string; supportContact?: string;
+  settlementAccount?: { type: "bank" | "momo"; provider: string; number: string; holderName: string; verified?: boolean };
+  declarations?: { sourceOfFunds?: string; estimatedMonthlyVolume?: number; averageTicket?: number; transactionFrequency?: "low" | "medium" | "high" };
+  startup?: { founderDob?: string; founderPresenceVerified?: boolean; useCase?: string; revenueModel?: string; targetUsers?: string; expectedFlows?: string; demoUrl?: string; noRegistrationDeclaration?: boolean; personalCommitment?: boolean; projectOwner?: string };
   documents: Doc[]; submittedAt?: string; createdAt: string; notes?: string;
 };
 type Item = { dossier: Dossier; company?: { id: string; name: string; status: string }; profile: "startup" | "entreprise" };
@@ -234,6 +242,25 @@ export default function AdminOnboardingPage() {
                   })}
                 </div>
               </div>
+
+              {/* Details CDC */}
+              {(selected.dossier as any).legalForm || (selected.dossier as any).activityDescription || (selected.dossier as any).settlementAccount || (selected.dossier as any).startup ? (
+                <div>
+                  <p className="text-xs font-bold text-neutral-400 uppercase tracking-wider mb-2">Détails CDC</p>
+                  <div className="bg-neutral-50 rounded-xl p-3 space-y-2 text-xs">
+                    {(selected.dossier as any).legalForm && (<div><span className="font-bold text-neutral-400">Forme juridique : </span><span className="text-secky-blue-900">{(selected.dossier as any).legalForm}</span></div>)}
+                    {(selected.dossier as any).creationDate && (<div><span className="font-bold text-neutral-400">Date création : </span><span className="text-secky-blue-900">{(selected.dossier as any).creationDate}</span></div>)}
+                    {(selected.dossier as any).headquartersAddress && (<div><span className="font-bold text-neutral-400">Siège : </span><span className="text-secky-blue-900">{(selected.dossier as any).headquartersAddress}</span></div>)}
+                    {(selected.dossier as any).legalRepRole && (<div><span className="font-bold text-neutral-400">Qualité représentant : </span><span className="text-secky-blue-900">{(selected.dossier as any).legalRepRole}</span></div>)}
+                    {(selected.dossier as any).activityDescription && (<div><span className="font-bold text-neutral-400">Activité : </span><span className="text-secky-blue-900">{(selected.dossier as any).activityDescription}</span></div>)}
+                    {(selected.dossier as any).websiteUrl && (<div><span className="font-bold text-neutral-400">Site : </span><a href={(selected.dossier as any).websiteUrl} target="_blank" rel="noopener noreferrer" className="text-secky-blue-600 underline">{(selected.dossier as any).websiteUrl}</a></div>)}
+                    {(selected.dossier as any).settlementAccount && (<div><span className="font-bold text-neutral-400">Compte règlement : </span><span className="text-secky-blue-900 font-mono">{(selected.dossier as any).settlementAccount.type === "bank" ? "Bank" : "MoMo"} — {(selected.dossier as any).settlementAccount.provider} — {(selected.dossier as any).settlementAccount.number} — {(selected.dossier as any).settlementAccount.holderName}</span></div>)}
+                    {(selected.dossier as any).declarations && (<div><span className="font-bold text-neutral-400">Déclarations : </span><span className="text-secky-blue-900">Volume {(selected.dossier as any).declarations.estimatedMonthlyVolume?.toLocaleString("fr-FR")} XOF/mois · panier {(selected.dossier as any).declarations.averageTicket?.toLocaleString("fr-FR")} XOF · {((selected.dossier as any).declarations.transactionFrequency || "")}</span></div>)}
+                    {(selected.dossier as any).startup?.useCase && (<div><span className="font-bold text-neutral-400">Cas d&apos;usage : </span><span className="text-secky-blue-900">{(selected.dossier as any).startup.useCase}</span></div>)}
+                    {(selected.dossier as any).startup?.revenueModel && (<div><span className="font-bold text-neutral-400">Modèle revenus : </span><span className="text-secky-blue-900">{(selected.dossier as any).startup.revenueModel}</span></div>)}
+                  </div>
+                </div>
+              ) : null}
 
               {/* Decision */}
               <div>
