@@ -135,6 +135,50 @@ function formToPatch(f: FormState, profile: "startup" | "entreprise"): Record<st
   return p;
 }
 
+function checkCanSubmit(d: Dossier): { canSubmit: boolean; missingFields: string[]; missingDocs: string[] } {
+  const missingFields: string[] = [];
+  const missingDocs: string[] = [];
+
+  if (!d.companyName?.trim()) missingFields.push("Dénomination");
+  if (!d.legalRepName?.trim()) missingFields.push("Nom du représentant");
+  if (!d.legalRepEmail?.trim()) missingFields.push("Email du représentant");
+  if (!d.legalRepPhone?.trim()) missingFields.push("Téléphone du représentant");
+  if (!d.city?.trim()) missingFields.push("Ville");
+  if (!d.sector?.trim()) missingFields.push("Secteur");
+
+  if (d.profileType === "entreprise") {
+    if (!d.legalForm?.trim()) missingFields.push("Forme juridique");
+    if (!d.headquartersAddress?.trim()) missingFields.push("Adresse du siège");
+    if (!d.rccm?.trim()) missingFields.push("RCCM");
+    if (!d.ifu?.trim()) missingFields.push("IFU");
+    if (!d.activityDescription?.trim()) missingFields.push("Description de l'activité");
+    if (!d.settlementAccount?.provider?.trim() || !d.settlementAccount?.number?.trim() || !d.settlementAccount?.holderName?.trim()) {
+      missingFields.push("Compte de règlement");
+    }
+    if (!d.declarations?.sourceOfFunds?.trim()) missingFields.push("Origine des fonds");
+    if (!d.beneficialOwners || d.beneficialOwners.length === 0) missingFields.push("Bénéficiaires effectifs (au moins 1)");
+  } else {
+    if (!d.projectName?.trim()) missingFields.push("Nom du projet");
+    if (!d.projectDescription?.trim()) missingFields.push("Description du projet");
+    if (!d.startup?.useCase?.trim()) missingFields.push("Cas d'usage");
+    if (!d.startup?.revenueModel?.trim()) missingFields.push("Modèle de revenus");
+    if (!d.startup?.noRegistrationDeclaration) missingFields.push("Déclaration absence de structure");
+    if (!d.startup?.personalCommitment) missingFields.push("Engagement personnel");
+  }
+
+  for (const doc of d.documents || []) {
+    if (doc.required && doc.status !== "uploaded" && doc.status !== "verified") {
+      missingDocs.push(doc.label);
+    }
+  }
+
+  return {
+    canSubmit: missingFields.length === 0 && missingDocs.length === 0,
+    missingFields,
+    missingDocs,
+  };
+}
+
 export default function CompliancePage() {
   const [profile, setProfile] = useState<"startup" | "entreprise">("entreprise");
   const [dossier, setDossier] = useState<Dossier | null>(null);
@@ -146,6 +190,7 @@ export default function CompliancePage() {
   const [form, setForm] = useState<FormState | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     try {
@@ -208,6 +253,33 @@ export default function CompliancePage() {
   }
 
   function cancelEdit() { setEditing(false); setForm(null); }
+
+  async function submitDossier() {
+    setSubmitting(true); setSaveMsg("");
+    try {
+      const res = await fetch("/api/compliance/submit", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ profil: profile }),
+      });
+      const j = await res.json();
+      if (!res.ok) {
+        const missing = [...(j.missingFields || []), ...(j.missingDocs || [])];
+        setSaveMsg("À compléter : " + missing.slice(0, 3).join(", ") + (missing.length > 3 ? " …" : ""));
+        setTimeout(() => setSaveMsg(""), 5000);
+        return;
+      }
+      if (j.data) {
+        setDossier(j.data);
+        setSaveMsg("Dossier soumis — en attente de revue par l'équipe conformité.");
+        setTimeout(() => setSaveMsg(""), 4000);
+      }
+    } catch {
+      setSaveMsg("Erreur lors de la soumission.");
+      setTimeout(() => setSaveMsg(""), 4000);
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   if (loading || !dossier) {
     return (
@@ -286,6 +358,41 @@ export default function CompliancePage() {
               )}
             </div>
           </div>
+
+          {(() => {
+            const canSubmitStatus = dossier.status === "DRAFT" || dossier.status === "MORE_INFO_REQUIRED";
+            if (!canSubmitStatus) return null;
+            const check = checkCanSubmit(dossier);
+            return (
+              <div className={"rounded-2xl border p-4 flex flex-col md:flex-row md:items-center gap-3 " + (check.canSubmit ? "bg-emerald-50 border-emerald-200" : "bg-amber-50 border-amber-200")}>
+                <div className="flex-1 min-w-0">
+                  {check.canSubmit ? (
+                    <>
+                      <p className="text-sm font-bold text-status-success">Dossier complet — prêt à soumettre</p>
+                      <p className="text-xs text-neutral-600 mt-0.5">Toutes les informations et pièces requises sont fournies.</p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-sm font-bold text-amber-700">Complétez votre dossier pour le soumettre</p>
+                      <p className="text-xs text-neutral-600 mt-0.5">
+                        {check.missingFields.length > 0 && <>Champs manquants : {check.missingFields.slice(0, 4).join(", ")}{check.missingFields.length > 4 ? "…" : ""}</>}
+                        {check.missingFields.length > 0 && check.missingDocs.length > 0 && " · "}
+                        {check.missingDocs.length > 0 && <>Documents : {check.missingDocs.slice(0, 3).join(", ")}{check.missingDocs.length > 3 ? "…" : ""}</>}
+                      </p>
+                    </>
+                  )}
+                </div>
+                <button
+                  onClick={submitDossier}
+                  disabled={!check.canSubmit || submitting}
+                  className={"inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl text-sm font-bold transition-all shrink-0 " + (check.canSubmit ? "bg-secky-blue-600 text-white hover:bg-secky-blue-800 shadow-lg shadow-secky-blue-600/20" : "bg-neutral-200 text-neutral-400 cursor-not-allowed")}
+                >
+                  {submitting ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
+                  Soumettre mon dossier
+                </button>
+              </div>
+            );
+          })()}
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div className="bg-white rounded-xl border border-neutral-100 p-4">
