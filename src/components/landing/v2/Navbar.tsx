@@ -8,6 +8,7 @@ const NAV = [
   { href: "#dev",        label: "API & SDK" },
   { href: "#pricing",    label: "Tarifs" },
   { href: "#kyc",        label: "Conformité" },
+  { href: "#cartes",     label: "Cartes" },
 ];
 
 export default function Navbar() {

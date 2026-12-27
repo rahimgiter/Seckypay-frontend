@@ -4,6 +4,7 @@ import StatsBar       from "@/components/landing/v2/StatsBar";
 import Pillars        from "@/components/landing/v2/Pillars";
 import Flow           from "@/components/landing/v2/Flow";
 import Networks       from "@/components/landing/v2/Networks";
+import VisaCardsSection from "@/components/landing/v2/VisaCardsSection";
 import DevSection     from "@/components/landing/v2/DevSection";
 import PricingSection from "@/components/landing/v2/PricingSection";
 import KycSection     from "@/components/landing/v2/KycSection";
@@ -20,6 +21,7 @@ export default function LandingPage() {
       <Pillars />
       <Flow />
       <Networks />
+      <VisaCardsSection />
       <DevSection />
       <PricingSection />
       <KycSection />
