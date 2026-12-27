@@ -275,14 +275,22 @@ const EDITABLE_FIELDS: Array<keyof Dossier> = [
   "activityDescription", "productsServices", "targetCustomers",
   "countriesServed", "sectorLicenses",
   "websiteUrl", "appUrl", "socialPages", "refundPolicy", "supportContact",
-  "settlementAccount", "declarations", "startup",
+  "settlementAccount", "declarations", "startup", "beneficialOwners",
 ];
 
 export function updateDossierInfo(profile: ProfileType, patch: Partial<Dossier>): Dossier {
   const d = getDossier(profile);
   for (const k of EDITABLE_FIELDS) {
     if (k in patch) {
-      (d as any)[k] = (patch as any)[k];
+      if (k === "beneficialOwners") {
+        const bos = ((patch as any).beneficialOwners || []).map((bo: any) => ({
+          ...bo,
+          verified: false, // security: le marchand ne peut pas s'auto-verifier
+        }));
+        (d as any)[k] = bos;
+      } else {
+        (d as any)[k] = (patch as any)[k];
+      }
     }
   }
   saveDossier(profile, d);

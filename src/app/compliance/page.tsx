@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft, FileCheck, Loader2, AlertTriangle, CheckCircle2, Clock,
-  XCircle, Upload, FileText, Send, ShieldCheck, Calendar, Save, Pencil, X
+  XCircle, Upload, FileText, Send, ShieldCheck, Calendar, Save, Pencil, X, Plus
 } from "lucide-react";
 import Sidebar from "@/components/Sidebar";
 import BottomNav from "@/components/BottomNav";
@@ -54,6 +54,15 @@ function fmtDate(s?: string) {
 }
 
 // Form state (flat) pour faciliter les inputs
+type BOForm = {
+  id: string;
+  fullName: string;
+  role: string;
+  ownershipPct: string;
+  nationality: string;
+  idNumber: string;
+};
+
 type FormState = {
   companyName: string; rccm: string; ifu: string; city: string; sector: string;
   legalRepName: string; legalRepEmail: string; legalRepPhone: string;
@@ -67,6 +76,7 @@ type FormState = {
   sourceOfFunds: string; estimatedMonthlyVolume: string; averageTicket: string; transactionFrequency: "low" | "medium" | "high";
   founderDob: string; useCase: string; revenueModel: string; targetUsers: string; expectedFlows: string; demoUrl: string; projectOwner: string;
   noRegistrationDeclaration: boolean; personalCommitment: boolean;
+  bos: BOForm[];
 };
 
 function dossierToForm(d: Dossier): FormState {
@@ -83,6 +93,14 @@ function dossierToForm(d: Dossier): FormState {
     sourceOfFunds: d.declarations?.sourceOfFunds || "", estimatedMonthlyVolume: d.declarations?.estimatedMonthlyVolume ? String(d.declarations.estimatedMonthlyVolume) : "", averageTicket: d.declarations?.averageTicket ? String(d.declarations.averageTicket) : "", transactionFrequency: d.declarations?.transactionFrequency || "medium",
     founderDob: d.startup?.founderDob || "", useCase: d.startup?.useCase || "", revenueModel: d.startup?.revenueModel || "", targetUsers: d.startup?.targetUsers || "", expectedFlows: d.startup?.expectedFlows || "", demoUrl: d.startup?.demoUrl || "", projectOwner: d.startup?.projectOwner || "",
     noRegistrationDeclaration: !!d.startup?.noRegistrationDeclaration, personalCommitment: !!d.startup?.personalCommitment,
+    bos: (d.beneficialOwners || []).map(bo => ({
+      id: bo.id,
+      fullName: bo.fullName,
+      role: bo.role,
+      ownershipPct: String(bo.ownershipPct),
+      nationality: bo.nationality,
+      idNumber: bo.idNumber,
+    })),
   };
 }
 
@@ -101,6 +119,15 @@ function formToPatch(f: FormState, profile: "startup" | "entreprise"): Record<st
     },
   };
   if (profile === "entreprise") {
+    p.beneficialOwners = f.bos.map(bo => ({
+      id: bo.id,
+      fullName: bo.fullName.trim(),
+      role: bo.role.trim(),
+      ownershipPct: Number(bo.ownershipPct) || 0,
+      nationality: bo.nationality.trim() || "Burkinabè",
+      idNumber: bo.idNumber.trim(),
+      verified: false,
+    }));
     p.legalForm = f.legalForm.trim() || undefined;
     p.creationDate = f.creationDate || undefined;
     p.country = f.country.trim() || undefined;
@@ -156,7 +183,20 @@ function checkCanSubmit(d: Dossier): { canSubmit: boolean; missingFields: string
       missingFields.push("Compte de règlement");
     }
     if (!d.declarations?.sourceOfFunds?.trim()) missingFields.push("Origine des fonds");
-    if (!d.beneficialOwners || d.beneficialOwners.length === 0) missingFields.push("Bénéficiaires effectifs (au moins 1)");
+    if (!d.beneficialOwners || d.beneficialOwners.length === 0) {
+      missingFields.push("Bénéficiaires effectifs (au moins 1)");
+    } else {
+      const totalPct = d.beneficialOwners.reduce((s, b) => s + (b.ownershipPct || 0), 0);
+      if (totalPct > 100) missingFields.push("Total bénéficiaires effectifs dépasse 100%");
+      d.beneficialOwners.forEach((bo, idx) => {
+        const p = "BO #" + (idx + 1);
+        if (!bo.fullName?.trim()) missingFields.push(p + " : nom manquant");
+        if (!bo.role?.trim()) missingFields.push(p + " : rôle manquant");
+        if (!bo.ownershipPct || bo.ownershipPct <= 0) missingFields.push(p + " : % manquant");
+        if (!bo.nationality?.trim()) missingFields.push(p + " : nationalité manquante");
+        if (!bo.idNumber?.trim()) missingFields.push(p + " : n° pièce manquant");
+      });
+    }
   } else {
     if (!d.projectName?.trim()) missingFields.push("Nom du projet");
     if (!d.projectDescription?.trim()) missingFields.push("Description du projet");
@@ -312,6 +352,23 @@ export default function CompliancePage() {
   tabs.push({ id: "history", label: "Historique" });
 
   const setF = <K extends keyof FormState>(k: K, v: FormState[K]) => setForm(f => f ? { ...f, [k]: v } : f);
+
+  function addBO() {
+    if (!form) return;
+    const newBo: BOForm = {
+      id: "bo_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8),
+      fullName: "", role: "", ownershipPct: "", nationality: "Burkinabè", idNumber: ""
+    };
+    setF("bos", [...form.bos, newBo]);
+  }
+  function removeBO(idx: number) {
+    if (!form) return;
+    setF("bos", form.bos.filter((_, i) => i !== idx));
+  }
+  function updateBO(idx: number, field: keyof BOForm, value: string) {
+    if (!form) return;
+    setF("bos", form.bos.map((bo, i) => i === idx ? { ...bo, [field]: value } : bo));
+  }
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] flex">
@@ -543,6 +600,52 @@ export default function CompliancePage() {
                       <Field label="Téléphone" value={form.legalRepPhone} onChange={v => setF("legalRepPhone", v)} mono />
                       <Field label="Qualité" value={form.legalRepRole} onChange={v => setF("legalRepRole", v)} placeholder="PDG, Gérant, Directeur..." />
                       <Field label="Pouvoir de représentation" value={form.legalRepAuthority} onChange={v => setF("legalRepAuthority", v)} wide placeholder="Ex: Représentant légal et gérant associé majoritaire" />
+                    </FormSection>
+
+                    <FormSection title="Bénéficiaires effectifs">
+                      <div className="md:col-span-2 space-y-3">
+                        {form.bos.length === 0 && (
+                          <div className="text-xs text-neutral-500 bg-neutral-50 rounded-lg px-3 py-2 border border-neutral-200">
+                            Aucun bénéficiaire effectif. Ajoutez au moins une personne physique qui contrôle l&apos;entité (seuil réglementaire : 25% de détention ou pouvoir de contrôle).
+                          </div>
+                        )}
+                        {form.bos.map((bo, idx) => (
+                          <div key={bo.id} className="border border-neutral-200 rounded-xl p-3 relative">
+                            <button
+                              type="button"
+                              onClick={() => removeBO(idx)}
+                              className="absolute top-2 right-2 w-7 h-7 rounded-lg hover:bg-red-50 text-neutral-400 hover:text-status-error flex items-center justify-center"
+                              title="Retirer ce bénéficiaire"
+                            >
+                              <X size={14} />
+                            </button>
+                            <div className="grid md:grid-cols-2 gap-3">
+                              <Field label="Nom complet" value={bo.fullName} onChange={v => updateBO(idx, "fullName", v)} required />
+                              <Field label="Rôle" value={bo.role} onChange={v => updateBO(idx, "role", v)} placeholder="Gérant, Associé, Président..." />
+                              <Field label="% de détention" type="number" value={bo.ownershipPct} onChange={v => updateBO(idx, "ownershipPct", v)} required />
+                              <Field label="Nationalité" value={bo.nationality} onChange={v => updateBO(idx, "nationality", v)} />
+                              <Field label="N° pièce d'identité" value={bo.idNumber} onChange={v => updateBO(idx, "idNumber", v)} mono wide required />
+                            </div>
+                          </div>
+                        ))}
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <button
+                            type="button"
+                            onClick={addBO}
+                            className="inline-flex items-center gap-1.5 h-9 px-3 bg-secky-blue-600 text-white text-xs font-bold rounded-lg hover:bg-secky-blue-800"
+                          >
+                            <Plus size={12} /> Ajouter un bénéficiaire
+                          </button>
+                          {(() => {
+                            const totalPct = form.bos.reduce((s, b) => s + (Number(b.ownershipPct) || 0), 0);
+                            return (
+                              <span className={"text-xs font-bold " + (totalPct > 100 ? "text-status-error" : totalPct === 100 ? "text-status-success" : "text-amber-700")}>
+                                Total détenu : {totalPct}%{totalPct > 100 ? " — dépasse 100%" : ""}
+                              </span>
+                            );
+                          })()}
+                        </div>
+                      </div>
                     </FormSection>
 
                     <FormSection title="Activité">

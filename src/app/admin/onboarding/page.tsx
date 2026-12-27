@@ -18,6 +18,7 @@ type Dossier = {
   declarations?: { sourceOfFunds?: string; estimatedMonthlyVolume?: number; averageTicket?: number; transactionFrequency?: "low" | "medium" | "high" };
   startup?: { founderDob?: string; founderPresenceVerified?: boolean; useCase?: string; revenueModel?: string; targetUsers?: string; expectedFlows?: string; demoUrl?: string; noRegistrationDeclaration?: boolean; personalCommitment?: boolean; projectOwner?: string };
   documents: Doc[]; submittedAt?: string; createdAt: string; notes?: string;
+  beneficialOwners?: Array<{ id: string; fullName: string; role: string; ownershipPct: number; nationality: string; idNumber: string; verified: boolean }>;
 };
 type Item = { dossier: Dossier; company?: { id: string; name: string; status: string }; profile: "startup" | "entreprise" };
 
@@ -261,6 +262,27 @@ export default function AdminOnboardingPage() {
                   </div>
                 </div>
               ) : null}
+
+              {/* Beneficial owners */}
+              {selected.dossier.beneficialOwners && selected.dossier.beneficialOwners.length > 0 && (
+                <div>
+                  <p className="text-xs font-bold text-neutral-400 uppercase tracking-wider mb-2">Bénéficiaires effectifs ({selected.dossier.beneficialOwners.length})</p>
+                  <div className="space-y-2">
+                    {selected.dossier.beneficialOwners.map((bo) => (
+                      <div key={bo.id} className="border border-neutral-200 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-secky-blue-900">{bo.fullName}</p>
+                          <p className="text-[11px] text-neutral-500">{bo.role} · {bo.ownershipPct}% · {bo.nationality}</p>
+                          <p className="text-[11px] text-neutral-400 font-mono">ID : {bo.idNumber}</p>
+                        </div>
+                        <span className={"inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 " + (bo.verified ? "bg-emerald-50 text-status-success" : "bg-amber-50 text-amber-700")}>
+                          {bo.verified ? "Vérifié" : "En attente"}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Decision */}
               <div>

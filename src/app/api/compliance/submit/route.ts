@@ -27,6 +27,17 @@ function checkDossier(profile: ProfileType, d: Dossier): CheckResult {
     if (!d.declarations?.sourceOfFunds?.trim()) missingFields.push("Origine des fonds");
     if (!d.beneficialOwners || d.beneficialOwners.length === 0) {
       missingFields.push("Bénéficiaires effectifs (au moins 1)");
+    } else {
+      const totalPct = d.beneficialOwners.reduce((s, b) => s + (b.ownershipPct || 0), 0);
+      if (totalPct > 100) missingFields.push("Total bénéficiaires effectifs dépasse 100%");
+      d.beneficialOwners.forEach((bo, idx) => {
+        const p = "BO #" + (idx + 1);
+        if (!bo.fullName?.trim()) missingFields.push(p + " : nom manquant");
+        if (!bo.role?.trim()) missingFields.push(p + " : rôle manquant");
+        if (!bo.ownershipPct || bo.ownershipPct <= 0) missingFields.push(p + " : % manquant");
+        if (!bo.nationality?.trim()) missingFields.push(p + " : nationalité manquante");
+        if (!bo.idNumber?.trim()) missingFields.push(p + " : n° pièce manquant");
+      });
     }
   } else {
     if (!d.projectName?.trim()) missingFields.push("Nom du projet");
