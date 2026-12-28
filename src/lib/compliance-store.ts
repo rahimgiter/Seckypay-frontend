@@ -296,3 +296,22 @@ export function updateDossierInfo(profile: ProfileType, patch: Partial<Dossier>)
   saveDossier(profile, d);
   return d;
 }
+export function upsertDossierFromSignup(profile: ProfileType, data: any): Dossier {
+  const d = getDossier(profile);
+  if (!d) return d;
+  if (data.companyName) d.companyName = data.companyName;
+  if (data.projectName) d.projectName = data.projectName;
+  if (data.projectDescription) d.projectDescription = data.projectDescription;
+  if (data.projectUrl) d.projectUrl = data.projectUrl;
+  if (data.sector) d.sector = data.sector;
+  if (data.city) d.city = data.city;
+  if (data.rccm) d.rccm = data.rccm;
+  if (data.ifu) d.ifu = data.ifu;
+  if (data.fullName) d.legalRepName = data.fullName;
+  if (data.email) d.legalRepEmail = data.email;
+  if (data.phone) d.legalRepPhone = data.phone;
+  d.status = "SUBMITTED";
+  d.submittedAt = new Date().toISOString();
+  saveDossier(profile, d);
+  return d;
+}

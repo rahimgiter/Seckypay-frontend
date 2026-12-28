@@ -260,6 +260,8 @@ function SignupInner() {
 
   const [profile, setProfile] = useState<Profile | null>(initialProfil);
   const [step, setStep] = useState(initialProfil ? 1 : 0);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
   const [formData, setFormData] = useState({
     // Étape 1
     fullName: "", email: "", phone: "", password: "",
@@ -305,12 +307,56 @@ function SignupInner() {
   const handleNext = () => setStep(step + 1);
   const handleBack = () => setStep(step - 1);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const query = profile ? `?profil=${profile}` : "";
-    // TODO backend : envoyer formData + files via FormData multipart
-    try { if (formData.email) localStorage.setItem("seckypay_signup_email", formData.email); if (profile) localStorage.setItem("seckypay_signup_profil", profile); } catch {}
-    router.push(`/verify${query}`);
+    if (!profile) return;
+    setSubmitting(true);
+    setSubmitError("");
+    try {
+      const res = await fetch("/api/auth/merchant/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: formData.email,
+          password: formData.password,
+          fullName: formData.fullName,
+          phone: "+226" + formData.phone.replace(/\s+/g, ""),
+          profileType: profile,
+          companyName: formData.companyName,
+          projectName: formData.projectName,
+          projectDescription: formData.projectDescription,
+          projectUrl: formData.projectUrl,
+          githubUrl: formData.githubUrl,
+          whyNeedApi: formData.whyNeedApi,
+          estimatedVolume: formData.estimatedVolume,
+          idType: formData.idType,
+          idNumber: formData.idNumber,
+          sector: formData.sector,
+          city: formData.city,
+          rccm: formData.rccm,
+          ifu: formData.ifu,
+          referralSource: formData.referralSource,
+          referralOther: formData.referralOther,
+        }),
+      });
+      const j = await res.json();
+      if (!res.ok) {
+        if (j.error === "email_taken") setSubmitError("Un compte existe deja avec cet email.");
+        else if (j.error === "password_too_short") setSubmitError("Le mot de passe doit contenir au moins 10 caracteres.");
+        else if (j.error === "invalid_email") setSubmitError("Adresse email invalide.");
+        else setSubmitError("Erreur lors de la creation du compte. Reessayez.");
+        return;
+      }
+      try {
+        localStorage.setItem("seckypay_signup_email", formData.email);
+        localStorage.setItem("seckypay_signup_profil", profile);
+      } catch {}
+      router.push("/dashboard");
+    } catch {
+      setSubmitError("Impossible de contacter le serveur. Verifiez votre connexion.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const chooseProfile = (p: Profile) => {
@@ -389,6 +435,9 @@ function SignupInner() {
           )}
 
           <form onSubmit={step === 3 ? handleSubmit : (e) => { e.preventDefault(); if (step >= 1) handleNext(); }}>
+            {submitError && (
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-bold text-status-error mb-4">{submitError}</div>
+            )}
 
             {/* ========= ÉTAPE 0 : Choix du profil ========= */}
             {step === 0 && (
@@ -736,7 +785,7 @@ function SignupInner() {
                   <button type="button" onClick={handleBack} className="w-14 h-14 bg-white border border-neutral-200 text-secky-blue-900 rounded-2xl flex items-center justify-center hover:bg-neutral-50 transition-colors shrink-0">
                     <ArrowLeft size={20} />
                   </button>
-                  <button type="submit" className="flex-1 h-14 bg-secky-blue-600 text-white font-bold rounded-2xl flex items-center justify-center transition-all active:scale-95 shadow-lg shadow-secky-blue-600/30 hover:bg-secky-blue-800">
+                  <button type="submit" disabled={submitting} className="flex-1 h-14 bg-secky-blue-600 text-white font-bold rounded-2xl flex items-center justify-center transition-all active:scale-95 shadow-lg shadow-secky-blue-600/30 hover:bg-secky-blue-800 disabled:opacity-50 disabled:cursor-not-allowed">
                     Continuer <ArrowRight size={18} className="ml-2" />
                   </button>
                 </div>
@@ -802,7 +851,7 @@ function SignupInner() {
                   <button type="button" onClick={handleBack} className="w-14 h-14 bg-white border border-neutral-200 text-secky-blue-900 rounded-2xl flex items-center justify-center hover:bg-neutral-50 transition-colors shrink-0">
                     <ArrowLeft size={20} />
                   </button>
-                  <button type="submit" className="flex-1 h-14 bg-secky-blue-600 text-white font-bold rounded-2xl flex items-center justify-center transition-all active:scale-95 shadow-lg shadow-secky-blue-600/30 hover:bg-secky-blue-800">
+                  <button type="submit" disabled={submitting} className="flex-1 h-14 bg-secky-blue-600 text-white font-bold rounded-2xl flex items-center justify-center transition-all active:scale-95 shadow-lg shadow-secky-blue-600/30 hover:bg-secky-blue-800 disabled:opacity-50 disabled:cursor-not-allowed">
                     Continuer <ArrowRight size={18} className="ml-2" />
                   </button>
                 </div>
@@ -910,8 +959,8 @@ function SignupInner() {
                   <button type="button" onClick={handleBack} className="w-14 h-14 bg-white border border-neutral-200 text-secky-blue-900 rounded-2xl flex items-center justify-center hover:bg-neutral-50 transition-colors shrink-0">
                     <ArrowLeft size={20} />
                   </button>
-                  <button type="submit" className="flex-1 h-14 bg-secky-blue-600 text-white font-bold rounded-2xl flex items-center justify-center transition-all active:scale-95 shadow-lg shadow-secky-blue-600/30 hover:bg-secky-blue-800">
-                    Créer mon compte <ArrowRight size={18} className="ml-2" />
+                  <button type="submit" disabled={submitting} className="flex-1 h-14 bg-secky-blue-600 text-white font-bold rounded-2xl flex items-center justify-center transition-all active:scale-95 shadow-lg shadow-secky-blue-600/30 hover:bg-secky-blue-800 disabled:opacity-50 disabled:cursor-not-allowed">
+                    {submitting ? <>Création en cours...</> : <>Créer mon compte <ArrowRight size={18} className="ml-2" /></>}
                   </button>
                 </div>
               </div>

@@ -9,14 +9,31 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [loginError, setLoginError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    // TODO backend : POST /api/auth/login { email, password }
-    setTimeout(() => {
+    setLoginError("");
+    try {
+      const res = await fetch("/api/auth/merchant/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const j = await res.json();
+      if (!res.ok) {
+        if (j.error === "invalid_credentials") setLoginError("Email ou mot de passe incorrect.");
+        else if (j.error === "account_suspended") setLoginError("Ce compte est suspendu. Contactez le support.");
+        else setLoginError("Erreur de connexion. Reessayez.");
+        setIsLoading(false);
+        return;
+      }
       router.push("/dashboard");
-    }, 800);
+    } catch {
+      setLoginError("Impossible de contacter le serveur.");
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -110,6 +127,10 @@ export default function Login() {
                 Mot de passe oublié ?
               </Link>
             </div>
+
+            {loginError && (
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-bold text-status-error mb-4">{loginError}</div>
+            )}
 
             <button type="submit" disabled={isLoading} className="w-full h-14 bg-secky-blue-600 text-white font-bold rounded-2xl flex items-center justify-center transition-all active:scale-95 shadow-[0_8px_20px_-6px_rgba(0,73,245,0.5)] hover:bg-secky-blue-800 mt-2 disabled:opacity-70">
               {isLoading ? "Connexion..." : "Se connecter"}

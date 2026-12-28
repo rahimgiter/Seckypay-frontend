@@ -1,8 +1,55 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const SESSION_COOKIE = "seckypay_admin_session";
+const ADMIN_COOKIE = "seckypay_admin_session";
+const MERCHANT_COOKIE = "seckypay_merchant_session";
 const PUBLIC_ADMIN = ["/admin-login"];
+
+// Pages marchand à protéger
+const MERCHANT_PAGES = [
+  "/dashboard",
+  "/transactions",
+  "/api-keys",
+  "/webhooks",
+  "/logs",
+  "/playground",
+  "/finances",
+  "/rapports",
+  "/facturation",
+  "/compliance",
+  "/equipe",
+  "/marque",
+  "/notifications",
+  "/parametres",
+  "/profil",
+  "/account-pending",
+];
+
+// API marchand à protéger
+const MERCHANT_APIS = [
+  "/api/dashboard",
+  "/api/transactions",
+  "/api/keys",
+  "/api/webhooks",
+  "/api/logs",
+  "/api/finances",
+  "/api/rapports",
+  "/api/facturation",
+  "/api/compliance",
+  "/api/accounts",
+  "/api/withdrawals",
+  "/api/transfers",
+  "/api/beneficiaries",
+  "/api/branding",
+  "/api/playground",
+  "/api/cash-register",
+];
+
+// Routes marchand publiques (exception)
+function isPublicMerchantApi(p: string): boolean {
+  if (/^\/api\/transactions\/[^/]+\/pay$/.test(p)) return true; // page de paiement client final
+  return false;
+}
 
 function getSecret(): string {
   return (
@@ -75,24 +122,19 @@ function addSecurityHeaders(response: NextResponse): NextResponse {
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const session = request.cookies.get(SESSION_COOKIE)?.value;
+  const adminSession = request.cookies.get(ADMIN_COOKIE)?.value;
+  const merchantSession = request.cookies.get(MERCHANT_COOKIE)?.value;
 
-  // ---- 1. API admin : 401 JSON si pas de session valide ----
+  // ---- 1. API admin : 401 JSON si pas de session admin valide ----
   if (pathname.startsWith("/api/admin")) {
-    if (!session) {
-      const res = NextResponse.json(
-        { error: "unauthorized", message: "Authentification requise" },
-        { status: 401 }
-      );
+    if (!adminSession) {
+      const res = NextResponse.json({ error: "unauthorized", message: "Authentification requise" }, { status: 401 });
       return addSecurityHeaders(res);
     }
-    const check = await verifySignature(session);
-    if (!check.valid) {
-      const res = NextResponse.json(
-        { error: "unauthorized", message: "Session invalide" },
-        { status: 401 }
-      );
-      res.cookies.delete(SESSION_COOKIE);
+    const check = await verifySignature(adminSession);
+    if (!check.valid || check.payload?.role === "merchant") {
+      const res = NextResponse.json({ error: "unauthorized", message: "Session invalide" }, { status: 401 });
+      res.cookies.delete(ADMIN_COOKIE);
       return addSecurityHeaders(res);
     }
     return addSecurityHeaders(NextResponse.next());
@@ -100,23 +142,56 @@ export async function proxy(request: NextRequest) {
 
   // ---- 2. Pages admin : redirect vers /admin-login ----
   if (pathname.startsWith("/admin") && !PUBLIC_ADMIN.some(p => pathname === p || pathname.startsWith(p + "/"))) {
-    if (!session) {
+    if (!adminSession) {
       const url = new URL("/admin-login", request.url);
       url.searchParams.set("next", pathname);
       return NextResponse.redirect(url);
     }
-    const check = await verifySignature(session);
-    if (!check.valid) {
+    const check = await verifySignature(adminSession);
+    if (!check.valid || check.payload?.role === "merchant") {
       const url = new URL("/admin-login", request.url);
       url.searchParams.set("next", pathname);
       const res = NextResponse.redirect(url);
-      res.cookies.delete(SESSION_COOKIE);
+      res.cookies.delete(ADMIN_COOKIE);
       return res;
     }
     return addSecurityHeaders(NextResponse.next());
   }
 
-  // ---- 3. Tout le reste : security headers ----
+  // ---- 3. API marchand : 401 JSON si pas de session marchand valide ----
+  if (MERCHANT_APIS.some(p => pathname === p || pathname.startsWith(p + "/")) && !isPublicMerchantApi(pathname)) {
+    if (!merchantSession) {
+      const res = NextResponse.json({ error: "unauthorized", message: "Authentification marchand requise" }, { status: 401 });
+      return addSecurityHeaders(res);
+    }
+    const check = await verifySignature(merchantSession);
+    if (!check.valid || check.payload?.role !== "merchant") {
+      const res = NextResponse.json({ error: "unauthorized", message: "Session marchand invalide" }, { status: 401 });
+      res.cookies.delete(MERCHANT_COOKIE);
+      return addSecurityHeaders(res);
+    }
+    return addSecurityHeaders(NextResponse.next());
+  }
+
+  // ---- 4. Pages marchand : redirect vers /login ----
+  if (MERCHANT_PAGES.some(p => pathname === p || pathname.startsWith(p + "/"))) {
+    if (!merchantSession) {
+      const url = new URL("/login", request.url);
+      url.searchParams.set("next", pathname);
+      return NextResponse.redirect(url);
+    }
+    const check = await verifySignature(merchantSession);
+    if (!check.valid || check.payload?.role !== "merchant") {
+      const url = new URL("/login", request.url);
+      url.searchParams.set("next", pathname);
+      const res = NextResponse.redirect(url);
+      res.cookies.delete(MERCHANT_COOKIE);
+      return res;
+    }
+    return addSecurityHeaders(NextResponse.next());
+  }
+
+  // ---- 5. Tout le reste : security headers ----
   return addSecurityHeaders(NextResponse.next());
 }
 

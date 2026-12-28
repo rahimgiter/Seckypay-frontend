@@ -1,12 +1,17 @@
 "use client";
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { X, Home, Receipt, Key, Webhook, FileText, Code2, PieChart, TrendingUp, FileCheck, Users, Palette, Bell, User, HelpCircle, LogOut, Settings } from "lucide-react";
 import BrandAvatar from "./BrandAvatar";
 import { useBrand } from "@/contexts/BrandContext";
 
 export default function MobileDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  const router = useRouter();
+  async function handleLogout() {
+    try { await fetch("/api/auth/merchant/logout", { method: "POST" }); } catch {}
+    router.push("/login");
+  }
   const pathname = usePathname();
   const { branding } = useBrand();
 
@@ -38,7 +43,6 @@ export default function MobileDrawer({ isOpen, onClose }: { isOpen: boolean; onC
   ];
 
   const supportMenu = [
-    { name: "Aide & Support", href: "/aide", icon: HelpCircle },
     { name: "Mon Profil", href: "/profil", icon: User },
   ];
 
@@ -65,7 +69,7 @@ export default function MobileDrawer({ isOpen, onClose }: { isOpen: boolean; onC
         <div className="bg-white p-6 border-b border-neutral-100 relative shadow-sm z-10">
           <div className="flex justify-between items-start mb-6">
             <Link href="/" onClick={onClose}>
-              <img src={branding.logoBase64 || "/logo.png"} alt={branding.brandName} className="h-8 w-auto object-contain max-w-[140px]" />
+              <img src={branding.logoDataUrl || "/logo.png"} alt={branding.brandName} className="h-8 w-auto object-contain max-w-[140px]" />
             </Link>
             <button onClick={onClose} className="w-9 h-9 bg-neutral-100 border border-neutral-200 rounded-full flex items-center justify-center text-secky-blue-900 hover:bg-neutral-200 transition-all">
               <X size={18} />
@@ -100,10 +104,7 @@ export default function MobileDrawer({ isOpen, onClose }: { isOpen: boolean; onC
         </div>
 
         <div className="p-4 border-t border-neutral-100 bg-white">
-          <Link href="/login" onClick={onClose} className="w-full flex items-center justify-center gap-2 h-12 bg-red-50 text-status-error font-bold rounded-xl hover:bg-red-100 transition-colors text-sm">
-            <LogOut size={18} />
-            {"Déconnexion"}
-          </Link>
+          <button onClick={handleLogout} type="button" className="mt-2 w-full flex items-center gap-3 px-3 py-2 rounded-xl font-semibold text-xs text-neutral-500 hover:bg-red-50 hover:text-status-error transition-all"><LogOut size={16} />{"Déconnexion"}</button>
           <p className="text-center text-[10px] text-neutral-400 font-medium mt-3">
             {branding.brandName} {"·"} Propuls{"é"} par SeckyPay
           </p>

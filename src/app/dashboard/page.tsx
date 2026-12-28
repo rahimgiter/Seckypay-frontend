@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, Suspense } from "react";
-import { Bell, ArrowUpRight, ArrowDownLeft, Wallet, Receipt, Lock, PieChart, MoreHorizontal, Loader2, Monitor, RefreshCw, TrendingUp, TrendingDown, Coins, ArrowRightLeft, AlertTriangle } from "lucide-react";
+import { Bell, ArrowUpRight, ArrowDownLeft, Wallet, Receipt, Lock, PieChart, MoreHorizontal, Loader2, RefreshCw, TrendingUp, TrendingDown, Coins, ArrowRightLeft, AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import BottomNav from "@/components/BottomNav";
 import Sidebar from "@/components/Sidebar";
@@ -72,9 +72,6 @@ export default function Dashboard() {
           </div>
 
           <div className="flex items-center gap-2">
-            <Link href="/admin" className="hidden md:flex items-center gap-2 h-10 px-4 bg-[#0A1633] text-white font-bold text-xs rounded-xl hover:bg-secky-blue-600 transition-colors">
-              <Monitor size={14} /> Espace Admin
-            </Link>
             <button onClick={fetchStats} className="w-11 h-11 bg-white border border-neutral-200 rounded-full flex items-center justify-center text-secky-blue-900 shadow-sm hover:bg-neutral-50 active:scale-95 transition-transform">
               <RefreshCw size={16} />
             </button>

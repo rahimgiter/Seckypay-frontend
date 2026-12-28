@@ -1,285 +1,239 @@
-﻿"use client";
-import { useState, useRef } from "react";
-import { ArrowLeft, CheckCircle2, Upload, Palette, Type, Smartphone, Loader2, X, RotateCcw } from "lucide-react";
+"use client";
+import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
+import {
+  ArrowLeft, Palette, Upload, X, Save, Loader2, CheckCircle2,
+  Building2, Image as ImageIcon, Trash2,
+} from "lucide-react";
 import Sidebar from "@/components/Sidebar";
 import BottomNav from "@/components/BottomNav";
+import BrandAvatar from "@/components/BrandAvatar";
 import { useBrand } from "@/contexts/BrandContext";
 
-export default function MaMarque() {
-  const { branding, updateBranding, isLoading } = useBrand();
-  const [brandColor, setBrandColor] = useState(branding.primaryColor);
+export default function MarquePage() {
+  const { branding, setBrandingLocal, reload } = useBrand();
   const [brandName, setBrandName] = useState(branding.brandName);
-  const [logoPreview, setLogoPreview] = useState<string | null>(branding.logoBase64);
-  const [isExtracting, setIsExtracting] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
+  const [primary, setPrimary] = useState(branding.primaryColor);
+  const [secondary, setSecondary] = useState(branding.secondaryColor);
+  const [logoDataUrl, setLogoDataUrl] = useState<string | undefined>(branding.logoDataUrl);
+  const [emailFooter, setEmailFooter] = useState(branding.emailFooter || "");
+  const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [error, setError] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
 
-  const presetColors = [
-    { name: "Bleu SeckyPay", value: "#105BAE" },
-    { name: "Orange", value: "#FF7900" },
-    { name: "Violet", value: "#6D3FB2" },
-    { name: "Vert", value: "#157F3B" },
-    { name: "Noir", value: "#0C1D43" },
-  ];
+  useEffect(() => {
+    setBrandName(branding.brandName);
+    setPrimary(branding.primaryColor);
+    setSecondary(branding.secondaryColor);
+    setLogoDataUrl(branding.logoDataUrl);
+    setEmailFooter(branding.emailFooter || "");
+  }, [branding.brandName, branding.primaryColor, branding.secondaryColor, branding.logoDataUrl, branding.emailFooter]);
 
-  // Upload + Extraction de la couleur dominante
-  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (file.size > 500 * 1024) {
-      alert("Fichier trop lourd. Maximum 500 Ko.");
-      return;
-    }
-
-    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
-      alert("Format refusé. Utilisez PNG, JPG ou WebP.");
-      return;
-    }
-
-    setIsExtracting(true);
-
+  function onLogoPick(e: React.ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    if (!f.type.startsWith("image/")) { setError("Format image uniquement (PNG, JPG, SVG)."); return; }
+    if (f.size > 500 * 1024) { setError("Fichier trop volumineux (max 500 Ko)."); return; }
     const reader = new FileReader();
-    reader.onload = async (event) => {
-      const base64 = event.target?.result as string;
-      setLogoPreview(base64);
-
-      // Extraire la couleur dominante
-      const dominantColor = await extractDominantColor(base64);
-      setBrandColor(dominantColor);
-      setIsExtracting(false);
+    reader.onload = () => {
+      setLogoDataUrl(reader.result as string);
+      setError("");
     };
-    reader.readAsDataURL(file);
-  };
+    reader.readAsDataURL(f);
+  }
 
-  // Algorithme d'extraction de la couleur dominante
-  const extractDominantColor = (imageUrl: string): Promise<string> => {
-    return new Promise((resolve) => {
-      const img = new Image();
-      img.src = imageUrl;
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        canvas.width = 100;
-        canvas.height = 100;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return resolve("#105BAE");
-        ctx.drawImage(img, 0, 0, 100, 100);
-        const data = ctx.getImageData(0, 0, 100, 100).data;
+  function removeLogo() {
+    setLogoDataUrl(undefined);
+    if (fileRef.current) fileRef.current.value = "";
+  }
 
-        let r = 0, g = 0, b = 0, count = 0;
-        for (let i = 0; i < data.length; i += 4) {
-          const pr = data[i], pg = data[i + 1], pb = data[i + 2], pa = data[i + 3];
-          // Ignorer transparent et blanc/gris clair
-          if (pa < 100) continue;
-          if (pr > 240 && pg > 240 && pb > 240) continue;
-          
-          // Garder uniquement les couleurs saturées
-          const max = Math.max(pr, pg, pb);
-          const min = Math.min(pr, pg, pb);
-          const sat = max === 0 ? 0 : (max - min) / max;
-          if (sat > 0.25) {
-            r += pr; g += pg; b += pb; count++;
-          }
-        }
+  async function save() {
+    setSaving(true); setError(""); setSaved(false);
+    try {
+      const res = await fetch("/api/merchant/branding", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          brandName,
+          primaryColor: primary,
+          secondaryColor: secondary,
+          logoDataUrl: logoDataUrl || "",
+          emailFooter,
+        }),
+      });
+      const j = await res.json();
+      if (!res.ok) {
+        setError(j.message || j.error || "Erreur lors de l'enregistrement.");
+        return;
+      }
+      setBrandingLocal({
+        brandName: j.branding.brandName,
+        primaryColor: j.branding.primaryColor,
+        secondaryColor: j.branding.secondaryColor,
+        logoDataUrl: j.branding.logoDataUrl || undefined,
+        emailFooter: j.branding.emailFooter,
+      });
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2500);
+      await reload();
+    } catch {
+      setError("Impossible de contacter le serveur.");
+    } finally {
+      setSaving(false);
+    }
+  }
 
-        if (count === 0) return resolve("#105BAE");
-        const hex = "#" + [r / count, g / count, b / count].map(c => Math.round(c).toString(16).padStart(2, "0")).join("");
-        resolve(hex);
-      };
-      img.onerror = () => resolve("#105BAE");
-    });
-  };
-
-  const handleSave = async () => {
-    setIsSaving(true);
-    await updateBranding({
-      brandName,
-      logoBase64: logoPreview,
-      primaryColor: brandColor,
-      isCustom: logoPreview !== null || brandColor !== "#105BAE",
-    });
-    setIsSaving(false);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2500);
-  };
-
-  const handleReset = async () => {
-    if (!confirm("Revenir à l'identité SeckyPay par défaut ?")) return;
-    setBrandName("Secky Tech");
-    setBrandColor("#105BAE");
-    setLogoPreview(null);
-    await updateBranding({
-      brandName: "Secky Tech",
-      logoBase64: null,
-      primaryColor: "#105BAE",
-      isCustom: false,
-    });
-  };
-
-  if (isLoading) return <div className="min-h-screen flex items-center justify-center"><Loader2 className="animate-spin text-secky-blue-600" size={40} /></div>;
+  const hasChanges =
+    brandName !== branding.brandName ||
+    primary !== branding.primaryColor ||
+    secondary !== branding.secondaryColor ||
+    (logoDataUrl || undefined) !== (branding.logoDataUrl || undefined) ||
+    emailFooter !== (branding.emailFooter || "");
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] md:bg-white flex overflow-x-hidden">
+    <div className="min-h-screen bg-[#F8FAFC] flex">
       <Sidebar />
-
-      <main className="flex-1 md:ml-64 pb-32 md:pb-8 w-full max-w-full">
-        
-        <header className="pt-8 pb-4 px-5 md:px-8 flex items-center justify-between bg-[#F8FAFC] md:bg-transparent border-b border-neutral-100 md:border-none gap-4">
-          <div className="flex items-center gap-4">
-            <Link href="/dashboard" className="w-10 h-10 flex items-center justify-center bg-white border border-neutral-200 text-secky-blue-900 rounded-full hover:bg-neutral-50 transition-colors shrink-0 shadow-sm md:hidden">
-              <ArrowLeft size={20} />
-            </Link>
-            <div>
-              <h1 className="text-2xl font-extrabold text-secky-blue-900 tracking-tight">Ma Marque</h1>
-              <p className="text-sm text-neutral-500 font-medium mt-1">Personnalisez l'expérience de vos clients.</p>
-            </div>
-          </div>
-          <div className="flex gap-2">
-            <button onClick={handleReset} className="h-11 px-4 bg-white border border-neutral-200 text-neutral-600 font-bold text-sm rounded-xl hover:bg-neutral-50 transition-all flex items-center gap-2">
-              <RotateCcw size={16} /> <span className="hidden md:inline">Réinitialiser</span>
-            </button>
-            <button 
-              onClick={handleSave}
-              disabled={isSaving}
-              className={`h-11 px-5 font-bold text-sm rounded-xl flex items-center justify-center shadow-lg transition-all active:scale-95 ${saved ? "bg-status-success text-white" : "bg-secky-blue-600 text-white shadow-secky-blue-600/30 hover:bg-secky-blue-800"}`}
-            >
-              {isSaving ? <><Loader2 size={16} className="mr-2 animate-spin" /> Enregistrement...</> : saved ? <><CheckCircle2 size={18} className="mr-2" /> Enregistré !</> : "Publier"}
-            </button>
+      <main className="flex-1 md:ml-64 pb-32 md:pb-8">
+        <header className="pt-8 pb-4 px-5 md:px-8 flex items-center gap-4">
+          <Link href="/dashboard" className="w-10 h-10 flex items-center justify-center bg-white border border-neutral-200 text-secky-blue-900 rounded-full md:hidden">
+            <ArrowLeft size={20} />
+          </Link>
+          <div>
+            <h1 className="text-2xl font-extrabold text-secky-blue-900 tracking-tight">Ma Marque</h1>
+            <p className="text-sm text-neutral-500 font-medium mt-1">Logo, nom et couleurs visibles sur vos pages et emails</p>
           </div>
         </header>
 
-        <div className="px-5 md:px-8 mt-6 max-w-5xl mx-auto w-full grid grid-cols-1 lg:grid-cols-2 gap-8">
-          
-          <div className="space-y-6">
-            
-            {/* Logo */}
-            <div className="bg-white rounded-[24px] p-6 shadow-sm border border-neutral-100">
-              <h3 className="font-bold text-secky-blue-900 mb-4 flex items-center gap-2"><Upload size={18} /> Logo de l'entreprise</h3>
-              
-              <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleLogoUpload} className="hidden" />
-              
-              {!logoPreview ? (
-                <div 
-                  onClick={() => fileInputRef.current?.click()}
-                  className="border-2 border-dashed border-neutral-200 rounded-2xl p-8 flex flex-col items-center justify-center text-center hover:bg-neutral-50 hover:border-secky-blue-300 transition-colors cursor-pointer"
-                >
-                  <div className="w-16 h-16 bg-secky-blue-50 rounded-full flex items-center justify-center text-secky-blue-600 mb-3">
-                    <Upload size={24} />
-                  </div>
-                  <p className="text-sm font-bold text-secky-blue-900">Cliquez pour uploader</p>
-                  <p className="text-xs text-neutral-500 mt-1">PNG, JPG ou WebP (max 500 Ko)</p>
-                </div>
-              ) : (
-                <div className="relative">
-                  <div className="bg-neutral-50 rounded-2xl p-8 flex items-center justify-center border border-neutral-200">
-                    <img src={logoPreview} alt="Logo" className="max-h-32 max-w-full object-contain" />
-                  </div>
-                  <button 
-                    onClick={() => { setLogoPreview(null); setBrandColor("#105BAE"); }}
-                    className="absolute top-2 right-2 w-8 h-8 bg-red-50 border border-red-200 text-status-error rounded-full flex items-center justify-center hover:bg-red-100"
-                  >
-                    <X size={16} />
-                  </button>
-                  {isExtracting && (
-                    <div className="absolute inset-0 bg-white/80 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center">
-                      <Loader2 size={24} className="animate-spin text-secky-blue-600 mb-2" />
-                      <p className="text-xs font-bold text-secky-blue-900">Extraction de la couleur...</p>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
+        <div className="px-5 md:px-8 mt-4 max-w-3xl mx-auto space-y-4">
 
-            {/* Nom & Couleurs */}
-            <div className="bg-white rounded-[24px] p-6 shadow-sm border border-neutral-100 space-y-5">
-              <div>
-                <h3 className="font-bold text-secky-blue-900 mb-3 flex items-center gap-2"><Type size={18} /> Nom commercial</h3>
-                <input 
-                  type="text" 
-                  value={brandName}
-                  onChange={(e) => setBrandName(e.target.value)}
-                  className="w-full h-12 px-4 bg-neutral-50 border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-secky-blue-600 focus:ring-2 focus:ring-secky-blue-100 transition-all font-medium text-secky-blue-900"
-                />
-              </div>
-
-              <div>
-                <h3 className="font-bold text-secky-blue-900 mb-3 flex items-center gap-2"><Palette size={18} /> Couleur principale</h3>
-                <div className="flex gap-3 flex-wrap">
-                  {presetColors.map((c) => (
-                    <button 
-                      key={c.value}
-                      onClick={() => setBrandColor(c.value)}
-                      className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-transform hover:scale-110 ${brandColor === c.value ? "border-secky-blue-900 scale-110" : "border-transparent"}`}
-                      style={{ backgroundColor: c.value }}
-                      title={c.name}
-                    >
-                      {brandColor === c.value && <CheckCircle2 size={18} className="text-white" />}
-                    </button>
-                  ))}
-                  
-                  {/* Color picker libre */}
-                  <div className="relative">
-                    <input 
-                      type="color" 
-                      value={brandColor}
-                      onChange={(e) => setBrandColor(e.target.value)}
-                      className="w-10 h-10 rounded-full cursor-pointer border-2 border-neutral-200"
-                      style={{ padding: 0 }}
-                    />
-                  </div>
-                </div>
-                <p className="text-[11px] text-neutral-500 font-medium mt-3">
-                  Code Hex : <span className="font-mono font-bold text-secky-blue-900">{brandColor.toUpperCase()}</span>
-                  {logoPreview && <span className="ml-2 text-status-success">· Extraite du logo</span>}
-                </p>
+          {/* Aperçu live */}
+          <div className="bg-white rounded-2xl border border-neutral-100 p-6">
+            <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-4">Aperçu</p>
+            <div className="flex items-center gap-4">
+              <BrandAvatar size="xl" rounded="xl" />
+              <div className="min-w-0">
+                <p className="text-xl font-extrabold text-secky-blue-900 truncate">{brandName || "Mon entreprise"}</p>
+                <p className="text-xs text-neutral-500 font-medium mt-1">Marchand SeckyPay</p>
               </div>
             </div>
-
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <div className="rounded-xl p-3 text-center" style={{ backgroundColor: primary }}>
+                <p className="text-[9px] font-bold text-white/80 uppercase">Primaire</p>
+                <p className="text-xs font-mono text-white font-bold mt-0.5">{primary}</p>
+              </div>
+              <div className="rounded-xl p-3 text-center" style={{ backgroundColor: secondary }}>
+                <p className="text-[9px] font-bold text-secky-blue-900/80 uppercase">Secondaire</p>
+                <p className="text-xs font-mono text-secky-blue-900 font-bold mt-0.5">{secondary}</p>
+              </div>
+            </div>
           </div>
 
-          {/* Aperçu en direct */}
-          <div className="space-y-4">
-            <h3 className="font-bold text-secky-blue-900 flex items-center gap-2"><Smartphone size={18} /> Aperçu en direct</h3>
-            
-            <div className="bg-[#F8FAFC] rounded-[32px] p-6 border border-neutral-200 relative overflow-hidden flex justify-center">
-              <div className="w-full max-w-[280px] bg-white rounded-[24px] shadow-xl overflow-hidden border border-neutral-100">
-                <div className="h-2 w-full" style={{ backgroundColor: brandColor }}></div>
-                <div className="p-6 text-center">
-                  <div className="w-14 h-14 bg-neutral-100 rounded-2xl mx-auto mb-3 flex items-center justify-center border border-neutral-200 shadow-sm overflow-hidden">
-                    {logoPreview ? (
-                      <img src={logoPreview} alt="Logo" className="w-full h-full object-contain p-1" />
-                    ) : (
-                      <img src="/icon.png" alt="Logo" className="w-8 h-8 grayscale" />
-                    )}
-                  </div>
-                  <h4 className="font-extrabold text-secky-blue-900 text-lg">{brandName || "Nom de l'entreprise"}</h4>
-                  <p className="text-xs text-neutral-400 mb-6">Demande de paiement</p>
-                  
-                  <div className="bg-neutral-50 rounded-2xl p-4 mb-6">
-                    <p className="text-[10px] font-bold text-neutral-400 uppercase">Montant</p>
-                    <p className="text-3xl font-extrabold text-secky-blue-900">25 000 <span className="text-sm text-neutral-500">FCFA</span></p>
-                  </div>
-                  
-                  <button 
-                    className="w-full h-12 rounded-xl text-white font-bold text-sm transition-colors"
-                    style={{ backgroundColor: brandColor }}
-                  >
-                    Payer
-                  </button>
+          {/* Formulaire */}
+          <div className="bg-white rounded-2xl border border-neutral-100 p-6 space-y-5">
+            {/* Nom */}
+            <div>
+              <label className="block text-xs font-bold text-secky-blue-900 uppercase mb-2">Nom de la marque</label>
+              <input
+                type="text"
+                value={brandName}
+                onChange={e => setBrandName(e.target.value)}
+                maxLength={80}
+                placeholder="Ex: Ma Belle Entreprise SARL"
+                className="w-full h-11 px-3 bg-neutral-50 border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-secky-blue-600 font-medium text-secky-blue-900"
+              />
+              <p className="text-[11px] text-neutral-400 mt-1">Affiché en haut de la sidebar et dans le dashboard.</p>
+            </div>
+
+            {/* Couleurs */}
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-secky-blue-900 uppercase mb-2">Couleur primaire</label>
+                <div className="flex gap-2">
+                  <input type="color" value={primary} onChange={e => setPrimary(e.target.value)} className="w-12 h-11 rounded-xl border border-neutral-200 cursor-pointer" />
+                  <input type="text" value={primary} onChange={e => setPrimary(e.target.value)} className="flex-1 h-11 px-3 bg-neutral-50 border border-neutral-200 rounded-xl text-sm font-mono text-secky-blue-900" />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-secky-blue-900 uppercase mb-2">Couleur secondaire</label>
+                <div className="flex gap-2">
+                  <input type="color" value={secondary} onChange={e => setSecondary(e.target.value)} className="w-12 h-11 rounded-xl border border-neutral-200 cursor-pointer" />
+                  <input type="text" value={secondary} onChange={e => setSecondary(e.target.value)} className="flex-1 h-11 px-3 bg-neutral-50 border border-neutral-200 rounded-xl text-sm font-mono text-secky-blue-900" />
                 </div>
               </div>
             </div>
-            
-            <p className="text-xs text-neutral-400 text-center font-medium px-4">
-              Les mentions de sécurité "Propulsé par SeckyPay" sont verrouillées et resteront visibles.
+
+            {/* Logo */}
+            <div>
+              <label className="block text-xs font-bold text-secky-blue-900 uppercase mb-2">Logo</label>
+              {logoDataUrl ? (
+                <div className="flex items-center gap-3 p-3 rounded-xl bg-neutral-50 border border-neutral-200">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={logoDataUrl} alt="logo" className="w-16 h-16 rounded-lg object-cover border border-neutral-200 bg-white" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-bold text-secky-blue-900">Logo chargé</p>
+                    <p className="text-[11px] text-neutral-500 mt-0.5">Cliquez sur « Changer » pour remplacer</p>
+                  </div>
+                  <button onClick={() => fileRef.current?.click()} className="h-9 px-3 bg-white border border-neutral-200 text-secky-blue-900 text-xs font-bold rounded-lg hover:bg-neutral-100">
+                    Changer
+                  </button>
+                  <button onClick={removeLogo} className="w-9 h-9 rounded-lg hover:bg-red-50 text-neutral-400 hover:text-status-error flex items-center justify-center" title="Retirer le logo">
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+              ) : (
+                <button onClick={() => fileRef.current?.click()} className="w-full h-24 border-2 border-dashed border-neutral-200 rounded-xl hover:border-secky-blue-600 hover:bg-secky-blue-50/40 transition-all flex flex-col items-center justify-center gap-2">
+                  <Upload size={18} className="text-neutral-400" />
+                  <p className="text-xs font-bold text-neutral-500">Cliquez pour téléverser un logo</p>
+                  <p className="text-[10px] text-neutral-400">PNG, JPG, SVG — max 500 Ko</p>
+                </button>
+              )}
+              <input ref={fileRef} type="file" accept="image/*" onChange={onLogoPick} className="hidden" />
+            </div>
+
+            {/* Footer email */}
+            <div>
+              <label className="block text-xs font-bold text-secky-blue-900 uppercase mb-2">Footer emails (optionnel)</label>
+              <input
+                type="text"
+                value={emailFooter}
+                onChange={e => setEmailFooter(e.target.value)}
+                maxLength={120}
+                placeholder="Ma Belle Entreprise SARL - Ouagadougou"
+                className="w-full h-11 px-3 bg-neutral-50 border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-secky-blue-600 font-medium text-secky-blue-900"
+              />
+            </div>
+
+            {error && (
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-bold text-status-error">{error}</div>
+            )}
+
+            <div className="flex items-center justify-between gap-3 pt-2">
+              {saved && (
+                <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-status-success">
+                  <CheckCircle2 size={14} /> Marque enregistrée
+                </div>
+              )}
+              <button
+                onClick={save}
+                disabled={saving || !hasChanges || !brandName.trim()}
+                className="ml-auto h-11 px-6 bg-secky-blue-600 text-white font-bold text-sm rounded-xl hover:bg-secky-blue-800 disabled:opacity-50 flex items-center gap-2 shadow-lg shadow-secky-blue-600/20"
+              >
+                {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
+                Enregistrer
+              </button>
+            </div>
+          </div>
+
+          <div className="bg-secky-blue-50/70 border border-secky-blue-100 rounded-xl p-4 flex items-start gap-3">
+            <Building2 size={16} className="text-secky-blue-600 shrink-0 mt-0.5" />
+            <p className="text-xs text-neutral-600 leading-relaxed">
+              Votre logo et vos couleurs sont utilisés dans la sidebar, le dashboard, vos reçus et bientôt vos emails transactionnels. Les dimensions recommandées : <strong className="text-secky-blue-900">256×256 px minimum, format carré</strong>.
             </p>
           </div>
 
         </div>
       </main>
-
       <BottomNav />
     </div>
   );

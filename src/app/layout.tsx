@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 import ScrollNav from "@/components/ScrollNav";
+import { EnvProvider } from "@/contexts/EnvContext";
+import { BrandProvider } from "@/contexts/BrandContext";
+import EnvBanner from "@/components/EnvBanner";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -65,8 +68,13 @@ export default function RootLayout({
         />
       </head>
       <body className="font-sans antialiased">
-        {children}
-        <ScrollNav />
+        <EnvProvider>
+          <EnvBanner />
+          <BrandProvider>
+          {children}
+          </BrandProvider>
+          <ScrollNav />
+        </EnvProvider>
       </body>
     </html>
   );

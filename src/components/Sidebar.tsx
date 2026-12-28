@@ -1,13 +1,43 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Home, Receipt, Key, Webhook, FileText, Code2, PieChart, TrendingUp, FileCheck, Users, Bell, Settings, Palette, HelpCircle, User, LogOut } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Home, Receipt, Key, Webhook, FileText, Code2, PieChart, TrendingUp, FileCheck, Users, Bell, Settings, Palette, User, LogOut } from "lucide-react";
 import BrandAvatar from "./BrandAvatar";
-import { useBrand } from "@/contexts/BrandContext";
+import { useBrand, clearBrandCache } from "@/contexts/BrandContext";
+
+type MerchantUser = {
+  id: string;
+  email: string;
+  fullName: string;
+  phone?: string;
+  profileType: "startup" | "entreprise";
+  status: string;
+};
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const router = useRouter();
   const { branding } = useBrand();
+  const [user, setUser] = useState<MerchantUser | null>(null);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/auth/merchant/me", { cache: "no-store" })
+      .then(r => r.ok ? r.json() : null)
+      .then(j => { if (j?.user) setUser(j.user); })
+      .catch(() => {});
+  }, []);
+
+  async function handleLogout() {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      await fetch("/api/auth/merchant/logout", { method: "POST" });
+    } catch {}
+    clearBrandCache();
+    router.push("/login");
+  }
 
   const operationsMenu = [
     { name: "Tableau de bord", href: "/dashboard", icon: Home },
@@ -33,7 +63,6 @@ export default function Sidebar() {
   ];
 
   const supportMenu = [
-    { name: "Aide & Support", href: "/aide", icon: HelpCircle },
     { name: "Mon Profil", href: "/profil", icon: User },
   ];
 
@@ -48,6 +77,11 @@ export default function Sidebar() {
     );
   };
 
+  const initials = user?.fullName
+    ? user.fullName.split(/\s+/).map(s => s[0]).filter(Boolean).slice(0, 2).join("").toUpperCase()
+    : "…";
+  const roleLabel = user?.profileType === "startup" ? "Marchand · Startup" : "Marchand";
+
   return (
     <aside className="hidden md:flex flex-col w-64 h-screen bg-white border-r border-neutral-100 shadow-[4px_0_24px_rgba(0,0,0,0.02)] fixed left-0 top-0 z-50">
       <div className="p-6 flex items-center gap-3 border-b border-neutral-100">
@@ -57,7 +91,7 @@ export default function Sidebar() {
 
       <div className="flex-1 overflow-y-auto py-4 px-3 space-y-6">
         <div>
-          <p className="px-4 mb-2 text-[10px] font-bold text-neutral-400 uppercase tracking-wider">{"Opérations API"}</p>
+          <p className="px-4 mb-2 text-[10px] font-bold text-neutral-400 uppercase tracking-wider">Opérations API</p>
           <div className="space-y-1">{operationsMenu.map(renderLink)}</div>
         </div>
         <div>
@@ -76,16 +110,22 @@ export default function Sidebar() {
 
       <div className="p-4 border-t border-neutral-100">
         <Link href="/profil" className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-neutral-50 transition-all cursor-pointer">
-          <BrandAvatar size="md" />
+          <div className="w-9 h-9 rounded-full bg-secky-blue-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0">
+            {initials}
+          </div>
           <div className="min-w-0">
-            <p className="text-sm font-bold text-secky-blue-900 truncate">{branding.brandName}</p>
-            <p className="text-xs text-neutral-500 font-medium">Admin</p>
+            <p className="text-sm font-bold text-secky-blue-900 truncate">{user?.fullName || "Mon compte"}</p>
+            <p className="text-xs text-neutral-500 font-medium">{roleLabel}</p>
           </div>
         </Link>
-        <Link href="/login" className="mt-2 flex items-center gap-3 px-3 py-2 rounded-xl font-semibold text-xs text-neutral-500 hover:bg-red-50 hover:text-status-error transition-all">
+        <button
+          onClick={handleLogout}
+          disabled={loggingOut}
+          className="mt-2 w-full flex items-center gap-3 px-3 py-2 rounded-xl font-semibold text-xs text-neutral-500 hover:bg-red-50 hover:text-status-error transition-all disabled:opacity-50"
+        >
           <LogOut size={16} />
-          {"Déconnexion"}
-        </Link>
+          {loggingOut ? "Déconnexion..." : "Déconnexion"}
+        </button>
       </div>
     </aside>
   );

@@ -1,66 +1,57 @@
-﻿"use client";
+"use client";
 import { useBrand } from "@/contexts/BrandContext";
 
-interface BrandAvatarProps {
-  size?: "sm" | "md" | "lg" | "xl";
-  rounded?: "full" | "xl" | "2xl";
-  showRing?: boolean;
-  className?: string;
-}
+type Size = "sm" | "md" | "lg" | "xl";
+type Rounded = "full" | "xl" | "lg" | "md";
 
-const sizeClasses = {
-  sm: "w-8 h-8",
-  md: "w-10 h-10",
-  lg: "w-12 h-12",
-  xl: "w-16 h-16",
+const SIZES: Record<Size, string> = {
+  sm: "w-8 h-8 text-[10px]",
+  md: "w-10 h-10 text-xs",
+  lg: "w-12 h-12 text-sm",
+  xl: "w-16 h-16 text-lg",
 };
 
-const roundedClasses = {
+const RADII: Record<Rounded, string> = {
   full: "rounded-full",
   xl: "rounded-xl",
-  "2xl": "rounded-2xl",
+  lg: "rounded-lg",
+  md: "rounded-md",
 };
 
-export default function BrandAvatar({ 
-  size = "md", 
+export default function BrandAvatar({
+  size = "md",
   rounded = "full",
   showRing = false,
-  className = "" 
-}: BrandAvatarProps) {
+}: {
+  size?: Size;
+  rounded?: Rounded;
+  showRing?: boolean;
+}) {
   const { branding } = useBrand();
 
-  // Si la marque a un logo, on l'affiche
-  // Sinon, on affiche une initiale de la marque sur un fond coloré
-  const hasLogo = !!branding.logoBase64;
-  const initial = branding.brandName ? branding.brandName.charAt(0).toUpperCase() : "S";
+  const initials = (branding.brandName || "?")
+    .split(/\s+/)
+    .map(s => s[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+
+  if (branding.logoDataUrl) {
+    return (
+      <div className={`${SIZES[size]} ${RADII[rounded]} overflow-hidden flex items-center justify-center bg-white border border-neutral-200 shrink-0` + (showRing ? " ring-2 ring-secky-blue-600 ring-offset-2" : "")}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={branding.logoDataUrl} alt={branding.brandName} className="w-full h-full object-cover" />
+      </div>
+    );
+  }
 
   return (
-    <div 
-      className={`
-        ${sizeClasses[size]} 
-        ${roundedClasses[rounded]} 
-        overflow-hidden 
-        ${showRing ? "border-2 border-white shadow-sm" : "border border-neutral-200"}
-        bg-white flex items-center justify-center shrink-0
-        ${className}
-      `}
+    <div
+      className={`${SIZES[size]} ${RADII[rounded]} flex items-center justify-center text-white font-extrabold shrink-0 shadow-sm` + (showRing ? " ring-2 ring-secky-blue-600 ring-offset-2" : "")}
+      style={{ backgroundImage: `linear-gradient(135deg, ${branding.primaryColor} 0%, ${branding.secondaryColor} 100%)` }}
     >
-      {hasLogo ? (
-        <img 
-          src={branding.logoBase64!} 
-          alt={branding.brandName} 
-          className="w-full h-full object-contain p-1" 
-        />
-      ) : (
-        <div 
-          className="w-full h-full flex items-center justify-center font-extrabold text-white"
-          style={{ backgroundColor: branding.primaryColor }}
-        >
-          <span className={size === "xl" ? "text-2xl" : size === "lg" ? "text-lg" : "text-sm"}>
-            {initial}
-          </span>
-        </div>
-      )}
+      {initials}
     </div>
   );
 }
