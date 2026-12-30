@@ -1,4 +1,4 @@
-﻿import { defaultCompanyInfo, getDocumentMetadata, CompanyInfo } from "./company";
+import { defaultCompanyInfo, getDocumentMetadata, CompanyInfo } from "./company";
 
 interface CsvExportData {
   title: string;

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useState, useEffect, Suspense } from "react";
 import { ArrowLeft, Download, FileText, Calendar, CheckCircle2, Loader2, FileSpreadsheet, TrendingUp, TrendingDown, Coins, Filter, X, ChevronDown } from "lucide-react";
 import Link from "next/link";

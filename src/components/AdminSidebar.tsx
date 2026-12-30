@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutDashboard, Building2, ShieldCheck, Activity, AlertTriangle, FileText, Settings, LogOut, ArrowLeft, Plug, Users, CreditCard, Palette, Bell } from "lucide-react";

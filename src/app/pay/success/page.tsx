@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { generateReceiptPDF } from "@/lib/pdf";
 import Link from "next/link";
 import { CheckCircle2, Download, QrCode, ArrowRight, ShieldCheck } from "lucide-react";

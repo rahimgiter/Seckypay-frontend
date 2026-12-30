@@ -1,4 +1,4 @@
-﻿// Base de données simulée - MVP SeckyPay v1.1 + Sprint 4
+// Base de données simulée - MVP SeckyPay v1.1 + Sprint 4
 
 // =========================================================
 // TYPES TRANSACTIONS

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import Link from "next/link";
 import { CheckCircle2, ShieldCheck, Download, ArrowLeft, QrCode } from "lucide-react";
 

@@ -1,4 +1,4 @@
-﻿// Informations de l'entreprise pour les en-têtes et pieds de page des documents
+// Informations de l'entreprise pour les en-têtes et pieds de page des documents
 // Ces données seraient normalement récupérées depuis l'API de l'entreprise
 
 export interface CompanyInfo {

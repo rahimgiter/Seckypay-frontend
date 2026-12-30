@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import Link from "next/link";
 import { ArrowLeft, Copy, RefreshCw, XCircle, AlertCircle, CheckCircle2, Clock, Send, Loader2, Zap } from "lucide-react";
 import Sidebar from "@/components/Sidebar";

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useState } from "react";
 import { User, Lock, Bell, Smartphone, ChevronRight, LogOut, Shield, HelpCircle } from "lucide-react";
 import Sidebar from "@/components/Sidebar";

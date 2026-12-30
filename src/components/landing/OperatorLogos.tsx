@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 // Logos SVG stylisés des opérateurs (sans copyright, formes inspirées)
 

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useState, useEffect } from "react";
 import { Moon, Sun, Smartphone, Download, CheckCircle2, X, Share, PlusSquare, MoreVertical, AlertTriangle } from "lucide-react";
 

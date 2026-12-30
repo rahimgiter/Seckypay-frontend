@@ -1,4 +1,4 @@
-﻿import * as XLSX from "xlsx";
+import * as XLSX from "xlsx";
 import { defaultCompanyInfo, getDocumentMetadata, CompanyInfo } from "./company";
 
 interface ExcelExportData {

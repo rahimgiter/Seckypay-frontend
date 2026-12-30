@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useState, Suspense } from "react";
 import { ArrowLeft, CheckCheck, CreditCard, ShieldAlert, FileText, Settings, TrendingUp, TrendingDown, Bell, CheckCircle2, AlertCircle, Users, Palette, Moon, Info, Loader2 } from "lucide-react";
 import Link from "next/link";

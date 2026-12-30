@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useState } from "react";
 import { ArrowLeft, UserPlus, Shield, User, Mail, MoreVertical, X, Check } from "lucide-react";
 import Link from "next/link";
