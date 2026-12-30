@@ -1,0 +1,348 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  role         String
+  status       String   @default("active")
+  passwordHash String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  @@map("admins")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  fullName     String
+  phone        String
+  profileType  String
+  status       String   @default("active")
+  profileData  Json?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  brand        MerchantBrand?
+  dossier      ComplianceDossier?
+  @@map("users")
+}
+
+model MerchantBrand {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  brandName      String
+  primaryColor   String   @default("#0049F5")
+  secondaryColor String   @default("#00C2FD")
+  logoDataUrl    String?  @db.Text
+  emailFooter    String?
+  updatedAt      DateTime @updatedAt
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@map("merchant_brands")
+}
+
+model ComplianceDossier {
+  id                  String    @id @default(cuid())
+  userId              String    @unique
+  profileType         String
+  status              String    @default("DRAFT")
+  companyName         String
+  rccm                String?
+  ifu                 String?
+  city                String
+  sector              String
+  legalRepName        String
+  legalRepEmail       String
+  legalRepPhone       String
+  projectName         String?
+  projectDescription  String?   @db.Text
+  projectUrl          String?
+  legalForm           String?
+  creationDate        String?
+  country             String?
+  headquartersAddress String?
+  legalRepRole        String?
+  legalRepAuthority   String?
+  activityDescription String?   @db.Text
+  productsServices    String?   @db.Text
+  targetCustomers     String?   @db.Text
+  countriesServed     String[]  @default([])
+  sectorLicenses      String?
+  websiteUrl          String?
+  appUrl              String?
+  socialPages         String?
+  refundPolicy        String?   @db.Text
+  supportContact      String?
+  settlementAccount   Json?
+  declarations        Json?
+  startup             Json?
+  documents           Json?
+  beneficialOwners    Json?
+  notes               String?   @db.Text
+  submittedAt         DateTime?
+  reviewedAt          DateTime?
+  decisionAt          DateTime?
+  expiresAt           DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@map("compliance_dossiers")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actor      String
+  actorRole  String
+  action     String
+  targetId   String
+  targetType String
+  details    String   @db.Text
+  ip         String?
+  timestamp  DateTime @default(now())
+  @@index([actor])
+  @@index([action])
+  @@index([timestamp])
+  @@map("audit_logs")
+}
+
+model Transaction {
+  id          String   @id @default(cuid())
+  reference   String   @unique
+  userId      String
+  subject     String
+  operator    String
+  amount      Float
+  partnerFee  Float    @default(0)
+  seckypayFee Float    @default(0)
+  net         Float
+  status      String   @default("PENDING")
+  env         String   @default("sandbox")
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("transactions")
+}
+// ============================================================
+// API KEYS
+// ============================================================
+model ApiKey {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  env         String   @default("sandbox") // sandbox, production
+  keyPrefix   String   // pk_live_xxx (masked)
+  secretHash  String   // hash du secret (jamais en clair)
+  secretMask  String   // "sk_live_...abcd"
+  status      String   @default("active") // active, revoked
+  lastUsedAt  DateTime?
+  createdAt   DateTime @default(now())
+  revokedAt   DateTime?
+
+  @@index([userId])
+  @@index([env])
+  @@map("api_keys")
+}
+
+// ============================================================
+// WEBHOOKS
+// ============================================================
+model Webhook {
+  id          String   @id @default(cuid())
+  userId      String
+  url         String
+  events      String[] @default([])
+  active      Boolean  @default(true)
+  secret      String   // HMAC secret
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  deliveries  WebhookDelivery[]
+
+  @@index([userId])
+  @@map("webhooks")
+}
+
+model WebhookDelivery {
+  id          String   @id @default(cuid())
+  webhookId   String
+  event       String
+  payload     Json
+  status      String   @default("pending") // pending, delivered, failed
+  statusCode  Int?
+  latencyMs   Int?
+  error       String?
+  attempts    Int      @default(1)
+  createdAt   DateTime @default(now())
+
+  webhook     Webhook  @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+
+  @@index([webhookId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("webhook_deliveries")
+}
+
+// ============================================================
+// API LOGS
+// ============================================================
+model ApiLog {
+  id          String   @id @default(cuid())
+  userId      String?
+  method      String
+  path        String
+  statusCode  Int
+  latencyMs   Int
+  ip          String?
+  userAgent   String?
+  requestBody Json?
+  responseBody Json?
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+  @@index([statusCode])
+  @@map("api_logs")
+}
+
+// ============================================================
+// CONNECTORS + ROUTING
+// ============================================================
+model Connector {
+  id          String   @id @default(cuid())
+  code        String   @unique // orange_money, moov_money, ...
+  name        String
+  type        String   // mobile_money, card
+  status      String   @default("active") // active, degraded, down
+  priority    Int      @default(1)
+  successRate Float    @default(0)
+  latencyMs   Int      @default(0)
+  tx24h       Int      @default(0)
+  fails24h    Int      @default(0)
+  config      Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("connectors")
+}
+
+model RoutingRule {
+  id          String   @id @default(cuid())
+  operator    String   // "Orange Money", "Moov Money", ...
+  primary     String   // connector code
+  fallback    String?  // connector code
+  threshold   Float    @default(95)
+  cooldown    Int      @default(300)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("routing_rules")
+}
+
+model Incident {
+  id          String   @id @default(cuid())
+  connectorId String
+  title       String
+  description String   @db.Text
+  severity    String   @default("medium") // low, medium, high, critical
+  status      String   @default("open")   // open, resolved
+  startedAt   DateTime @default(now())
+  resolvedAt  DateTime?
+  resolution  String?  @db.Text
+
+  @@index([connectorId])
+  @@index([status])
+  @@map("incidents")
+}
+
+// ============================================================
+// PLANS + NOTIFICATIONS + SETTINGS + INTEGRATIONS
+// ============================================================
+model Plan {
+  id             String   @id @default(cuid())
+  code           String   @unique // STARTER, BUSINESS, ENTERPRISE
+  name           String
+  description    String   @db.Text
+  commissionPct  Float
+  fixedFee       Float    @default(0)
+  monthlyFee     Float    @default(0)
+  minVolume      Float    @default(0)
+  maxVolume      Float    @default(-1)
+  features       String[] @default([])
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+
+  @@map("plans")
+}
+
+model NotificationTemplate {
+  id         String   @id @default(cuid())
+  code       String   @unique
+  name       String
+  subject    String
+  body       String   @db.Text
+  category   String   // auth, transaction, kyc, admin, marketing
+  variables  String[] @default([])
+  active     Boolean  @default(true)
+  updatedAt  DateTime @updatedAt
+
+  @@map("notifications_templates")
+}
+
+model PlatformSettings {
+  id                       String   @id @default("singleton")
+  supportEmail             String
+  noReplyEmail             String
+  alertEmail               String
+  defaultCurrency          String   @default("XOF")
+  defaultLocale            String   @default("fr-FR")
+  maintenanceMode          Boolean  @default(false)
+  maintenanceMessage       String   @db.Text
+  signupOpen               Boolean  @default(true)
+  requireKybForProduction  Boolean  @default(true)
+  minWithdrawalAmount      Float    @default(1000)
+  maxWebhooksPerMerchant   Int      @default(10)
+  rateLimitPerKey          Int      @default(100)
+  updatedAt                DateTime @updatedAt
+
+  @@map("platform_settings")
+}
+
+model Integration {
+  id          String   @id @default(cuid())
+  code        String   @unique // RESEND, SLACK, SENTRY, CLOUDFLARE, ZAPIER
+  name        String
+  category    String   // communication, monitoring, automation, payment, storage
+  description String
+  enabled     Boolean  @default(false)
+  config      Json?
+  connectedAt DateTime?
+  lastError   String?
+
+  @@map("integrations")
+}
+
+model SupportTicket {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  category  String   // bug, question, feature, billing, other
+  subject   String
+  message   String   @db.Text
+  status    String   @default("open") // open, in_progress, closed
+  createdAt DateTime @default(now())
+
+  @@index([status])
+  @@map("support_tickets")
+}

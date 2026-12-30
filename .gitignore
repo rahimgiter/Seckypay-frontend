@@ -62,3 +62,5 @@ data/*.txt
 .secrets-local.txt
 
 *.bak*
+
+/src/generated/prisma
