@@ -64,3 +64,8 @@ data/*.txt
 *.bak*
 
 /src/generated/prisma
+
+.agents/
+.claude/
+.cursor/
+.devin/
