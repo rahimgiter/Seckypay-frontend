@@ -18,7 +18,7 @@ export async function GET(req: Request) {
   if (!user) return NextResponse.json({ error: "user_not_found" }, { status: 401 });
 
   const companyName = user.profileData?.companyName || user.profileData?.projectName || user.fullName;
-  const brand = getOrInitBrand(user.id, companyName);
+  const brand = await getOrInitBrand(user.id, companyName);
 
   return NextResponse.json({
     branding: brand,
@@ -56,7 +56,7 @@ export async function PATCH(req: Request) {
     }
     if (typeof body.emailFooter === "string") patch.emailFooter = body.emailFooter.trim();
 
-    const brand = upsertBrand(payload.adminId, patch);
+    const brand = await upsertBrand(payload.adminId, patch);
     return NextResponse.json({ branding: brand });
   } catch (err: any) {
     console.error("[PATCH /api/merchant/branding] ERROR:", err?.message || err);
