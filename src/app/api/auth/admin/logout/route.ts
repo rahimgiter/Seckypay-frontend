@@ -9,7 +9,7 @@ export async function POST(req: Request) {
   if (m) {
     const payload = verifyToken(m[1]);
     if (payload) {
-      addAuditLog({
+      await addAuditLog({
         actor: payload.email, actorRole: payload.role,
         action: "company_decision",
         targetId: payload.adminId, targetType: "auth",

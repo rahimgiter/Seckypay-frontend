@@ -29,7 +29,7 @@ export async function POST(req: Request) {
   } catch (e) { console.log("  (lecture last-2fa-code.txt: " + e + ")"); }
   console.log("============================================================");
   if (!check.ok) {
-    addAuditLog({
+    await addAuditLog({
       actor: email, actorRole: admin.role,
       action: "company_decision",
       targetId: admin.id, targetType: "auth",
@@ -51,7 +51,7 @@ export async function POST(req: Request) {
   resetRateLimit(ip);
   resetEmailRateLimit(email);
 
-  addAuditLog({
+  await addAuditLog({
     actor: email, actorRole: admin.role,
     action: "company_decision",
     targetId: admin.id, targetType: "auth",

@@ -40,7 +40,7 @@ export async function POST(req: Request) {
   // Email rate limit (anti brute-force cross-IP)
   const emailRl = checkEmailRateLimit(email);
   if (!emailRl.allowed) {
-    addAuditLog({
+    await addAuditLog({
       actor: email, actorRole: "unknown",
       action: "admin_login_failed",
       targetId: "-", targetType: "auth",
@@ -56,7 +56,7 @@ export async function POST(req: Request) {
   const admin = await getAdminByEmail(email);
   if (!admin) {
     // Ne pas révéler si l'email existe ou pas
-    addAuditLog({
+    await addAuditLog({
       actor: email, actorRole: "unknown",
       action: "admin_login_failed",
       targetId: "-", targetType: "auth",
@@ -71,7 +71,7 @@ export async function POST(req: Request) {
   }
 
   if (!(await checkAdminPassword(email, password))) {
-    addAuditLog({
+    await addAuditLog({
       actor: email, actorRole: admin.role,
       action: "admin_login_failed",
       targetId: admin.id, targetType: "auth",
@@ -84,7 +84,7 @@ export async function POST(req: Request) {
   // OK - issue 2FA code
   const code = issue2FACode(email, admin.id);
 
-  addAuditLog({
+  await addAuditLog({
     actor: email, actorRole: admin.role,
     action: "admin_login_2fa_issued",
     targetId: admin.id, targetType: "auth",

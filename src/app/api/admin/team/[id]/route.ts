@@ -13,7 +13,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
   if (!adm) return NextResponse.json({ error: "not_found" }, { status: 404 });
 
   const actorEmail = req.headers.get("x-admin-email") || "admin@seckypay.bf";
-  addAuditLog({
+  await addAuditLog({
     actor: actorEmail,
     actorRole: "super_admin",
     action: "team_update",
@@ -34,7 +34,7 @@ export async function DELETE(req: Request, ctx: { params: Promise<{ id: string }
   if (!ok) return NextResponse.json({ error: "not_found" }, { status: 404 });
 
   const actorEmail = req.headers.get("x-admin-email") || "admin@seckypay.bf";
-  addAuditLog({
+  await addAuditLog({
     actor: actorEmail,
     actorRole: "super_admin",
     action: "team_remove",

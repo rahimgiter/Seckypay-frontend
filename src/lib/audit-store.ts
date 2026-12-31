@@ -1,6 +1,8 @@
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from "fs";
-import { join } from "path";
-import { randomBytes } from "crypto";
+import { PrismaClient } from "@prisma/client";
+
+const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
+const prisma = globalForPrisma.prisma ?? new PrismaClient();
+if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
 
 export type AuditAction =
   | "company_decision"
@@ -26,20 +28,31 @@ export type AuditLog = {
   timestamp: string;
 };
 
-const DATA_DIR = (process.env.DATA_DIR || join(process.cwd(), "data"));
-const FILE = join(DATA_DIR, "audit-log.json");
+type DbLog = Awaited<ReturnType<typeof prisma.auditLog.findFirst>>;
 
-function ensure() {
-  if (!existsSync(/*turbopackIgnore: true*/ DATA_DIR)) mkdirSync(/*turbopackIgnore: true*/ DATA_DIR, { recursive: true });
-  if (!existsSync(FILE)) writeFileSync(FILE, "[]", "utf8");
+function toAuditLog(a: NonNullable<DbLog>): AuditLog {
+  return {
+    id: a.id,
+    actor: a.actor,
+    actorRole: a.actorRole,
+    action: a.action as AuditAction,
+    targetId: a.targetId,
+    targetType: a.targetType,
+    details: a.details,
+    ip: a.ip || "0.0.0.0",
+    timestamp: a.timestamp.toISOString(),
+  };
 }
 
-export function listAuditLogs(): AuditLog[] {
-  ensure();
-  try { return JSON.parse(readFileSync(FILE, "utf8")); } catch { return []; }
+export async function listAuditLogs(): Promise<AuditLog[]> {
+  const logs = await prisma.auditLog.findMany({
+    orderBy: { timestamp: "desc" },
+    take: 1000,
+  });
+  return logs.map(toAuditLog);
 }
 
-export function addAuditLog(input: {
+export async function addAuditLog(input: {
   actor: string;
   actorRole?: string;
   action: AuditAction;
@@ -47,21 +60,17 @@ export function addAuditLog(input: {
   targetType: string;
   details: string;
   ip?: string;
-}): AuditLog {
-  ensure();
-  const arr = listAuditLogs();
-  const entry: AuditLog = {
-    id: "aud_" + randomBytes(6).toString("hex"),
-    actor: input.actor || "system",
-    actorRole: input.actorRole || "unknown",
-    action: input.action,
-    targetId: input.targetId,
-    targetType: input.targetType,
-    details: input.details,
-    ip: input.ip || "0.0.0.0",
-    timestamp: new Date().toISOString(),
-  };
-  arr.unshift(entry);
-  writeFileSync(FILE, JSON.stringify(arr.slice(0, 1000), null, 2), "utf8");
-  return entry;
+}): Promise<AuditLog> {
+  const entry = await prisma.auditLog.create({
+    data: {
+      actor: input.actor || "system",
+      actorRole: input.actorRole || "unknown",
+      action: input.action,
+      targetId: input.targetId,
+      targetType: input.targetType,
+      details: input.details,
+      ip: input.ip || "0.0.0.0",
+    },
+  });
+  return toAuditLog(entry);
 }

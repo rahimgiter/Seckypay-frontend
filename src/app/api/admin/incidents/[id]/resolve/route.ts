@@ -10,7 +10,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
 
   const actorEmail = req.headers.get("x-admin-email") || "admin@seckypay.bf";
   const actor = await getAdminByEmail(actorEmail);
-  addAuditLog({
+  await addAuditLog({
     actor: actorEmail,
     actorRole: actor?.role || "unknown",
     action: "incident_resolve",

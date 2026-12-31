@@ -18,7 +18,7 @@ export async function POST(req: Request) {
   const adm = await addAdmin(email, name, role);
 
   const actorEmail = req.headers.get("x-admin-email") || "admin@seckypay.bf";
-  addAuditLog({
+  await addAuditLog({
     actor: actorEmail,
     actorRole: "super_admin",
     action: "team_add",
