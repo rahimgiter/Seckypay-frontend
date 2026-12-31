@@ -14,7 +14,7 @@ export async function GET(req: Request) {
   const payload = getSession(req);
   if (!payload) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
-  const user = getUserById(payload.adminId);
+  const user = await getUserById(payload.adminId);
   if (!user) return NextResponse.json({ error: "user_not_found" }, { status: 401 });
 
   const companyName = user.profileData?.companyName || user.profileData?.projectName || user.fullName;

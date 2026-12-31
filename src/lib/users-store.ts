@@ -1,7 +1,9 @@
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from "fs";
-import { join } from "path";
-import { randomBytes } from "crypto";
+import { PrismaClient } from "@prisma/client";
 import { hashPassword, verifyPassword } from "./auth-store";
+
+const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
+const prisma = globalForPrisma.prisma ?? new PrismaClient();
+if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
 
 export type MerchantUser = {
   id: string;
@@ -15,71 +17,61 @@ export type MerchantUser = {
   createdAt: string;
 };
 
-const DATA_DIR = (process.env.DATA_DIR || join(process.cwd(), "data"));
-const FILE = join(DATA_DIR, "users.json");
+type DbUser = Awaited<ReturnType<typeof prisma.user.findFirst>>;
 
-function ensure() {
-  if (!existsSync(/*turbopackIgnore: true*/ DATA_DIR)) mkdirSync(/*turbopackIgnore: true*/ DATA_DIR, { recursive: true });
-  if (!existsSync(FILE)) {
-    const seedPwd = process.env.MERCHANT_SEED_PASSWORD || "demo-merchant-CHANGE-ME";
-    const seed: MerchantUser[] = [
-      {
-        id: "usr_" + randomBytes(6).toString("hex"),
-        email: "demo@seckypay.bf",
-        passwordHash: hashPassword(seedPwd),
-        fullName: "Demo Marchand",
-        phone: "+22670000000",
-        profileType: "entreprise",
-        status: "active",
-        createdAt: new Date().toISOString(),
-      },
-    ];
-    writeFileSync(FILE, JSON.stringify(seed, null, 2), "utf8");
-  }
+function toMerchantUser(u: NonNullable<DbUser>): MerchantUser {
+  return {
+    id: u.id,
+    email: u.email,
+    passwordHash: u.passwordHash,
+    fullName: u.fullName,
+    phone: u.phone,
+    profileType: u.profileType as "startup" | "entreprise",
+    status: u.status as "active" | "suspended",
+    profileData: (u.profileData as Record<string, any>) || {},
+    createdAt: u.createdAt.toISOString(),
+  };
 }
 
-export function listUsers(): MerchantUser[] {
-  ensure();
-  try { return JSON.parse(readFileSync(FILE, "utf8")); } catch { return []; }
+export async function listUsers(): Promise<MerchantUser[]> {
+  const users = await prisma.user.findMany({ orderBy: { createdAt: "desc" } });
+  return users.map(toMerchantUser);
 }
 
-export function getUserByEmail(email: string): MerchantUser | null {
-  const e = email.toLowerCase().trim();
-  return listUsers().find(u => u.email.toLowerCase() === e) || null;
+export async function getUserByEmail(email: string): Promise<MerchantUser | null> {
+  const u = await prisma.user.findUnique({ where: { email: email.toLowerCase().trim() } });
+  return u ? toMerchantUser(u) : null;
 }
 
-export function getUserById(id: string): MerchantUser | null {
-  return listUsers().find(u => u.id === id) || null;
+export async function getUserById(id: string): Promise<MerchantUser | null> {
+  const u = await prisma.user.findUnique({ where: { id } });
+  return u ? toMerchantUser(u) : null;
 }
 
-export function addUser(input: {
+export async function addUser(input: {
   email: string;
   password: string;
   fullName: string;
   phone: string;
   profileType: "startup" | "entreprise";
   profileData?: Record<string, any>;
-}): MerchantUser {
-  ensure();
-  const arr = listUsers();
-  const user: MerchantUser = {
-    id: "usr_" + randomBytes(6).toString("hex"),
-    email: input.email.toLowerCase().trim(),
-    passwordHash: hashPassword(input.password),
-    fullName: input.fullName.trim(),
-    phone: input.phone.trim(),
-    profileType: input.profileType,
-    status: "active",
-    profileData: input.profileData,
-    createdAt: new Date().toISOString(),
-  };
-  arr.push(user);
-  writeFileSync(FILE, JSON.stringify(arr, null, 2), "utf8");
-  return user;
+}): Promise<MerchantUser> {
+  const u = await prisma.user.create({
+    data: {
+      email: input.email.toLowerCase().trim(),
+      passwordHash: hashPassword(input.password),
+      fullName: input.fullName.trim(),
+      phone: input.phone.trim(),
+      profileType: input.profileType,
+      status: "active",
+      profileData: input.profileData || {},
+    },
+  });
+  return toMerchantUser(u);
 }
 
-export function verifyMerchantPassword(email: string, pw: string): MerchantUser | null {
-  const user = getUserByEmail(email);
+export async function verifyMerchantPassword(email: string, pw: string): Promise<MerchantUser | null> {
+  const user = await getUserByEmail(email);
   if (!user) return null;
   return verifyPassword(pw, user.passwordHash) ? user : null;
 }

@@ -21,7 +21,7 @@ export async function POST(req: Request) {
     if (password.length < 10) {
       return NextResponse.json({ error: "password_too_short", message: "Le mot de passe doit contenir au moins 10 caractères." }, { status: 400 });
     }
-    if (getUserByEmail(email)) {
+    if (await getUserByEmail(email)) {
       return NextResponse.json({ error: "email_taken", message: "Un compte existe déjà avec cet email." }, { status: 409 });
     }
 
@@ -43,7 +43,7 @@ export async function POST(req: Request) {
       referralOther: body.referralOther || "",
     };
 
-    const user = addUser({ email, password, fullName, phone, profileType, profileData });
+    const user = await addUser({ email, password, fullName, phone, profileType, profileData });
     upsertDossierFromSignup(profileType, { ...profileData, fullName, email, phone });
 
     const token = signMerchantToken({ id: user.id, email: user.email, fullName: user.fullName });

@@ -12,7 +12,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "missing_fields" }, { status: 400 });
     }
 
-    const user = verifyMerchantPassword(email, password);
+    const user = await verifyMerchantPassword(email, password);
     if (!user) {
       return NextResponse.json({ error: "invalid_credentials" }, { status: 401 });
     }
