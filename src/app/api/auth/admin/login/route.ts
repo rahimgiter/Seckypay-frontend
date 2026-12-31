@@ -53,7 +53,7 @@ export async function POST(req: Request) {
     }, { status: 429 });
   }
 
-  const admin = getAdminByEmail(email);
+  const admin = await getAdminByEmail(email);
   if (!admin) {
     // Ne pas révéler si l'email existe ou pas
     addAuditLog({
@@ -70,7 +70,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "account_suspended" }, { status: 403 });
   }
 
-  if (!checkAdminPassword(email, password)) {
+  if (!(await checkAdminPassword(email, password))) {
     addAuditLog({
       actor: email, actorRole: admin.role,
       action: "admin_login_failed",

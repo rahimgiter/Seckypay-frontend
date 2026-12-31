@@ -9,7 +9,7 @@ export async function POST(req: Request) {
   const email = String(body.email || "").trim().toLowerCase();
   const code = String(body.code || "").trim();
 
-  const admin = getAdminByEmail(email);
+  const admin = await getAdminByEmail(email);
   if (!admin) return NextResponse.json({ error: "invalid_credentials" }, { status: 401 });
 
   const check = verify2FACode(email, code);

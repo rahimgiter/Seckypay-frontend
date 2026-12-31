@@ -9,7 +9,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   if (!inc) return NextResponse.json({ error: "not_found" }, { status: 404 });
 
   const actorEmail = req.headers.get("x-admin-email") || "admin@seckypay.bf";
-  const actor = getAdminByEmail(actorEmail);
+  const actor = await getAdminByEmail(actorEmail);
   addAuditLog({
     actor: actorEmail,
     actorRole: actor?.role || "unknown",

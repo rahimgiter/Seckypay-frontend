@@ -9,7 +9,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
   if (typeof body.name === "string") patch.name = body.name;
   if (typeof body.role === "string") patch.role = body.role;
   if (typeof body.status === "string") patch.status = body.status;
-  const adm = updateAdmin(id, patch);
+  const adm = await updateAdmin(id, patch);
   if (!adm) return NextResponse.json({ error: "not_found" }, { status: 404 });
 
   const actorEmail = req.headers.get("x-admin-email") || "admin@seckypay.bf";
@@ -27,10 +27,10 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
 
 export async function DELETE(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
-  const adm = getAdmin(id);
+  const adm = await getAdmin(id);
   if (!adm) return NextResponse.json({ error: "not_found" }, { status: 404 });
   if (adm.email === "admin@seckypay.bf") return NextResponse.json({ error: "cannot_remove_main_admin" }, { status: 400 });
-  const ok = removeAdmin(id);
+  const ok = await removeAdmin(id);
   if (!ok) return NextResponse.json({ error: "not_found" }, { status: 404 });
 
   const actorEmail = req.headers.get("x-admin-email") || "admin@seckypay.bf";
